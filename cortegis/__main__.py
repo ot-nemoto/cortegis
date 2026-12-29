@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from . import batch, report, strategists
-from .board import SIDES
+from .board import SIDES, merge
 from .record import dump, load, load_battle, save_battle
 from .runner import run_battle
 
@@ -33,6 +33,8 @@ def main(argv=None):
         a.add_argument("folder")
     o = p.parse_args(argv)
     cfg, sc = load(o.config), load(o.scenario)
+    if sc.get("balance"):  # 戦場ごとの数値の上書き
+        cfg = merge(cfg, load(Path(o.scenario).parent / sc["balance"]))
     if o.cmd == "battle":
         names = {s: getattr(o, s) or sc["armies"][s]["strategist"] for s in SIDES}
         b = run_battle(sc, cfg, o.seed, names)

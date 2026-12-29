@@ -45,7 +45,7 @@ def summarize(rows, scenario):
 
 def markdown(s, scenario, seeds):
     n, name = s["battles"], {x: scenario["armies"][x]["name"] for x in SIDES}
-    out = [f"# {n}合戦の集計", "", f"乱数の種 {seeds[0]}〜{seeds[-1]}。両軍とも仮の軍師。`python -m cortegis batch` で作り直せる。", "",
+    out = [f"# {n}合戦の集計", "", f"乱数の種 {seeds[0]}〜{seeds[-1]}。両軍とも仮の軍師。`python -m cortegis batch`（戦場は `--scenario` で指定）で作り直せる。", "",
            "| 項目 | 値 |", "|---|---|"]
     out += [f"| {name[x]}の勝ち | {s['wins'][x]}（{s['wins'][x] / n:.1%}） |" for x in SIDES]
     out.append(f"| 引き分け | {s['draws']} |")

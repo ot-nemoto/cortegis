@@ -1,0 +1,633 @@
+{
+ "turn": 7,
+ "armies": {
+  "west": {
+   "plan": "誘い込みから総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "attack",
+     "aim": "浪川宗八隊を破る",
+     "target": "namikawa"
+    },
+    {
+     "unit": "fukami",
+     "action": "attack",
+     "aim": "鷹取豪介隊と力を合わせて浪川宗八隊を破る",
+     "target": "namikawa"
+    },
+    {
+     "unit": "hayase",
+     "action": "attack",
+     "aim": "鷹取豪介隊と力を合わせて浪川宗八隊を破る",
+     "target": "namikawa"
+    },
+    {
+     "unit": "sawatari",
+     "action": "attack",
+     "aim": "鷹取豪介隊と力を合わせて浪川宗八隊を破る",
+     "target": "namikawa"
+    },
+    {
+     "unit": "kuroyanagi",
+     "action": "move",
+     "aim": "大橋を押さえる",
+     "target": [
+      15,
+      9
+     ]
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "裏道からの奇襲。本隊が大橋で敵を止めるあいだに、騎馬が下の瀬から回り込む",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "ambush",
+     "aim": "狐火の森に伏せて橋を見張る"
+    },
+    {
+     "unit": "sakomizu",
+     "action": "trap",
+     "aim": "大橋のたもとに罠を張る"
+    },
+    {
+     "unit": "shiomi",
+     "action": "ambush",
+     "aim": "狐火の森から橋を射る"
+    },
+    {
+     "unit": "isogai",
+     "action": "ambush",
+     "aim": "狐火の森に伏せて橋を見張る"
+    },
+    {
+     "unit": "namikawa",
+     "action": "move",
+     "aim": "下の瀬を渡り、敵本陣の裏へ回る",
+     "target": [
+      16,
+      15
+     ]
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t07-01",
+   "type": "pincer",
+   "drama": 25,
+   "text": "鷹取豪介と沢渡伊織が浪川宗八隊を大橋近くの街道で前後から挟み撃ちにした",
+   "attackers": [
+    "takatori",
+    "sawatari"
+   ],
+   "target": "namikawa",
+   "full": true,
+   "place": "大橋近くの街道"
+  },
+  {
+   "id": "t07-02",
+   "type": "ambush",
+   "drama": 52,
+   "text": "身を隠していた早瀬小夜と鷹取豪介の隊が大橋近くの街道で浪川宗八隊に奇襲をかけた",
+   "unit": "hayase",
+   "attackers": [
+    "hayase",
+    "takatori"
+   ],
+   "target": "namikawa",
+   "place": "大橋近くの街道"
+  },
+  {
+   "id": "t07-03",
+   "type": "first_clash",
+   "drama": 15,
+   "text": "鷹取豪介隊と浪川宗八隊がぶつかり、合戦の口火が切られた",
+   "unit": "takatori",
+   "target": "namikawa"
+  },
+  {
+   "id": "t07-04",
+   "type": "duel",
+   "drama": 55,
+   "text": "浪川宗八と沢渡伊織が大橋近くの街道で一騎打ち。浪川宗八が勝ち、沢渡伊織は無傷のまま退いた",
+   "units": [
+    "namikawa",
+    "sawatari"
+   ],
+   "winner": "namikawa",
+   "loser": "sawatari",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  {
+   "id": "t07-05",
+   "type": "isolated",
+   "drama": 18,
+   "text": "浪川宗八隊が大橋近くの街道で孤立した。近くに戦える味方がいない",
+   "unit": "namikawa",
+   "place": "大橋近くの街道",
+   "foes": [
+    "takatori",
+    "hayase",
+    "sawatari"
+   ]
+  },
+  {
+   "id": "t07-06",
+   "type": "rout",
+   "drama": 45,
+   "text": "沢渡伊織隊が浪川宗八隊を大橋近くの街道で破り、壊走させた（鷹取豪介・早瀬小夜も攻めに加わる）",
+   "unit": "namikawa",
+   "by": "sawatari",
+   "helpers": [
+    "takatori",
+    "hayase"
+   ],
+   "place": "大橋近くの街道"
+  },
+  {
+   "id": "t07-07",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「下の瀬を渡り、敵本陣の裏へ回る」は外れた。浪川宗八隊は壊走した",
+   "unit": "namikawa",
+   "aim": "下の瀬を渡り、敵本陣の裏へ回る",
+   "outcome": "失敗"
+  },
+  {
+   "id": "t07-08",
+   "type": "sighted",
+   "drama": 14,
+   "text": "朱浜軍の浪川宗八隊が、大橋近くの街道に早瀬小夜隊を見つけた",
+   "unit": "namikawa",
+   "target": "hayase",
+   "side": "east"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "hayase",
+    "namikawa"
+   ],
+   "names": [
+    "早瀬小夜",
+    "浪川宗八"
+   ],
+   "melee": false,
+   "place": "大橋近くの街道",
+   "damage_by": {
+    "hayase": 146,
+    "namikawa": 0
+   },
+   "factors": {
+    "hayase": {
+     "相性": 0.85,
+     "地形": 1.0,
+     "将": 1.012,
+     "士気": 1.15,
+     "構え": 1.053,
+     "高低": 0.92,
+     "奇襲": 1.45,
+     "運": 0.91
+    }
+   }
+  },
+  {
+   "units": [
+    "namikawa",
+    "sawatari"
+   ],
+   "names": [
+    "浪川宗八",
+    "沢渡伊織"
+   ],
+   "melee": true,
+   "place": "大橋近くの街道",
+   "damage_by": {
+    "namikawa": 138,
+    "sawatari": 316
+   },
+   "factors": {
+    "namikawa": {
+     "相性": 0.8,
+     "地形": 1.0,
+     "将": 0.996,
+     "士気": 1.105,
+     "構え": 0.85,
+     "高低": 1.08,
+     "運": 1.105
+    },
+    "sawatari": {
+     "相性": 1.3,
+     "地形": 1.0,
+     "将": 0.996,
+     "士気": 1.15,
+     "構え": 1.053,
+     "挟撃": 1.3,
+     "高低": 0.92,
+     "運": 1.09
+    }
+   }
+  },
+  {
+   "units": [
+    "namikawa",
+    "takatori"
+   ],
+   "names": [
+    "浪川宗八",
+    "鷹取豪介"
+   ],
+   "melee": true,
+   "place": "鴉の森近くの街道",
+   "damage_by": {
+    "namikawa": 0,
+    "takatori": 316
+   },
+   "factors": {
+    "takatori": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.016,
+     "士気": 1.15,
+     "構え": 1.053,
+     "挟撃": 1.3,
+     "高低": 1.0,
+     "奇襲": 1.45,
+     "運": 0.881
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "attack",
+   "target": "namikawa",
+   "aim": "浪川宗八隊を破る",
+   "outcome": "成就",
+   "note": "浪川宗八隊は壊走した"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "attack",
+   "target": "namikawa",
+   "aim": "鷹取豪介隊と力を合わせて浪川宗八隊を破る",
+   "outcome": "途上",
+   "note": "浪川宗八隊にはまだ届かなかった"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "attack",
+   "target": "namikawa",
+   "aim": "鷹取豪介隊と力を合わせて浪川宗八隊を破る",
+   "outcome": "成就",
+   "note": "浪川宗八隊は壊走した"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "attack",
+   "target": "namikawa",
+   "aim": "鷹取豪介隊と力を合わせて浪川宗八隊を破る",
+   "outcome": "成就",
+   "note": "浪川宗八隊は壊走した"
+  },
+  {
+   "unit": "kuroyanagi",
+   "name": "黒柳団蔵",
+   "side": "west",
+   "action": "move",
+   "target": [
+    15,
+    9
+   ],
+   "aim": "大橋を押さえる",
+   "outcome": "途上",
+   "note": "鴉の森近くの街道まで進んだ"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "ambush",
+   "target": null,
+   "aim": "狐火の森に伏せて橋を見張る",
+   "outcome": "途上",
+   "note": "息をひそめて待っている"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "trap",
+   "target": null,
+   "aim": "大橋のたもとに罠を張る",
+   "outcome": "途上",
+   "note": "罠を仕掛けている"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "ambush",
+   "target": null,
+   "aim": "狐火の森から橋を射る",
+   "outcome": "途上",
+   "note": "息をひそめて待っている"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "ambush",
+   "target": null,
+   "aim": "狐火の森に伏せて橋を見張る",
+   "outcome": "途上",
+   "note": "息をひそめて待っている"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "move",
+   "target": [
+    16,
+    15
+   ],
+   "aim": "下の瀬を渡り、敵本陣の裏へ回る",
+   "outcome": "失敗",
+   "note": "浪川宗八隊は壊走した"
+  }
+ ],
+ "highlights": [
+  "t07-04",
+  "t07-02",
+  "t07-03"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    16,
+    12
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    9,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    12,
+    11
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "sawatari": {
+   "pos": [
+    14,
+    11
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    8,
+    12
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "nada": {
+   "pos": [
+    18,
+    7
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    21,
+    8
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    14,
+    6
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    7
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    15,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    15,
+    12
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "fukami": {
+   "pos": [
+    13,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "hayase": {
+   "pos": [
+    14,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "sawatari": {
+   "pos": [
+    15,
+    10
+   ],
+   "troops": 862,
+   "morale": 79.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "kuroyanagi": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "nada": {
+   "pos": [
+    18,
+    7
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "狐火の森近くの森"
+  },
+  "sakomizu": {
+   "pos": [
+    21,
+    8
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "上里村近くの街道"
+  },
+  "shiomi": {
+   "pos": [
+    14,
+    6
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "上の瀬近くの森"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    7
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの森"
+  },
+  "namikawa": {
+   "pos": [
+    15,
+    11
+   ],
+   "troops": 222,
+   "morale": 0,
+   "state": "routed",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.467,
+   "troops": 0.972,
+   "active": 5,
+   "total": 0.77
+  },
+  "east": {
+   "approach": 0.433,
+   "troops": 0.844,
+   "active": 4,
+   "total": 0.68
+  }
+ },
+ "result": null,
+ "traps": [
+  {
+   "pos": [
+    12,
+    10
+   ],
+   "side": "west",
+   "by": "fukami",
+   "turn": 4
+  },
+  {
+   "pos": [
+    18,
+    8
+   ],
+   "side": "east",
+   "by": "sakomizu",
+   "turn": 5
+  }
+ ],
+ "seen": {
+  "west": [
+   "namikawa"
+  ],
+  "east": [
+   "fukami",
+   "hayase",
+   "kuroyanagi",
+   "sawatari",
+   "takatori"
+  ]
+ }
+}

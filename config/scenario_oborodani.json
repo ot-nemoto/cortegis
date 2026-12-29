@@ -1,0 +1,506 @@
+{
+ "id": "oborodani",
+ "name": "朧谷の戦い",
+ "place": "朧谷",
+ "description": "朧川の流れる谷。渡れるのは大橋と二つの浅瀬だけで、街道のわきには森と山が迫る。遠くの敵や森に潜む敵は見えない。地形は180度の点対称で、両軍の条件は同じ。",
+ "legend": {
+  ".": "plain",
+  "F": "forest",
+  "M": "mountain",
+  "R": "river",
+  "D": "ford",
+  "B": "bridge",
+  "S": "marsh",
+  "=": "road",
+  "V": "village",
+  "W": "hq",
+  "E": "hq"
+ },
+ "map": [
+  "M.........FFF...RR......FFFFF..",
+  "MF........FFFF..RR......FFFF..F",
+  "FFFFFFF....FFF.RR.FF..FFFFFF..F",
+  "FFFFFFF....FF.DD.FFF..FFFFFF..F",
+  "FFFFFFF....FFRR=FFFF..FFFFF..FF",
+  "..FFFFFFM..FRRF=FFFFFFFFFF...FF",
+  "..FF..FFFFFFR.F=FFFFF.V...=E.FF",
+  "..FFF..FFFF.RR.=FFFF..V====FFFF",
+  "..FFF........RR=========...FFFF",
+  "..FFF.........RBR.........FFF..",
+  "FFFF...=========RR........FFF..",
+  "FFFF====V..FFFF=.RR.FFFF..FFF..",
+  "FF.W=...V.FFFFF=F.RFFFFFF..FF..",
+  "FF...FFFFFFFFFF=FRRF..MFFFFFF..",
+  "FF..FFFFF..FFFF=RRFF....FFFFFFF",
+  "F..FFFFFF..FFF.DD.FF....FFFFFFF",
+  "F..FFFFFF..FF.RR.FFF....FFFFFFF",
+  "F..FFFF......RR..FFFF........FM",
+  "..FFFFF......RR...FFF.........M"
+ ],
+ "landmarks": [
+  {
+   "id": "north_bridge",
+   "name": "上の瀬",
+   "kind": "crossing",
+   "pos": [
+    14,
+    3
+   ]
+  },
+  {
+   "id": "center_bridge",
+   "name": "大橋",
+   "kind": "crossing",
+   "pos": [
+    15,
+    9
+   ]
+  },
+  {
+   "id": "south_bridge",
+   "name": "下の瀬",
+   "kind": "crossing",
+   "pos": [
+    16,
+    15
+   ]
+  },
+  {
+   "id": "washinomine",
+   "name": "鷲ノ峰",
+   "kind": "hill",
+   "pos": [
+    8,
+    5
+   ]
+  },
+  {
+   "id": "ryukotsu",
+   "name": "竜骨山",
+   "kind": "hill",
+   "pos": [
+    22,
+    13
+   ]
+  },
+  {
+   "id": "goishi",
+   "name": "碁石山",
+   "kind": "hill",
+   "pos": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "shoro",
+   "name": "鐘楼山",
+   "kind": "hill",
+   "pos": [
+    20,
+    4
+   ]
+  },
+  {
+   "id": "karasu",
+   "name": "鴉の森",
+   "kind": "forest",
+   "pos": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "kitsunebi",
+   "name": "狐火の森",
+   "kind": "forest",
+   "pos": [
+    18,
+    6
+   ]
+  },
+  {
+   "id": "shimozato",
+   "name": "下里村",
+   "kind": "village",
+   "pos": [
+    8,
+    11
+   ]
+  },
+  {
+   "id": "kamizato",
+   "name": "上里村",
+   "kind": "village",
+   "pos": [
+    22,
+    7
+   ]
+  }
+ ],
+ "armies": {
+  "west": {
+   "name": "白嶺軍",
+   "mark": "白",
+   "hq": [
+    3,
+    12
+   ],
+   "strategist": "scheme",
+   "units": [
+    {
+     "id": "takatori",
+     "name": "鷹取豪介",
+     "kana": "たかとり ごうすけ",
+     "glyph": "鷹",
+     "arm": "cavalry",
+     "pos": [
+      5,
+      11
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "rush",
+     "persona": "曲がったことと待つことが嫌いな猛将。先頭を駆けねば気が済まない。",
+     "valor": 88,
+     "command": 58,
+     "wit": 42,
+     "skill": {
+      "name": "鷹落とし",
+      "phase": "strike",
+      "chance": 0.2,
+      "when": {
+       "moved_min": 3,
+       "melee": true
+      },
+      "effect": {
+       "attack": 1.6,
+       "target_morale": -8
+      },
+      "text": "駆けた勢いのまま敵陣へ突き入る"
+     }
+    },
+    {
+     "id": "fukami",
+     "name": "深見静馬",
+     "kana": "ふかみ しずま",
+     "glyph": "深",
+     "arm": "spear",
+     "pos": [
+      6,
+      12
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "calm",
+     "persona": "口数の少ない守りの名手。崩れた隊を立て直すのがうまい。",
+     "valor": 60,
+     "command": 86,
+     "wit": 66,
+     "skill": {
+      "name": "岩根の陣",
+      "phase": "guard",
+      "chance": 0.25,
+      "when": {
+       "attackers_min": 2
+      },
+      "effect": {
+       "guard": 1.8,
+       "self_morale": 10
+      },
+      "text": "囲まれてなお槍の輪を崩さない"
+     }
+    },
+    {
+     "id": "hayase",
+     "name": "早瀬小夜",
+     "kana": "はやせ さよ",
+     "glyph": "早",
+     "arm": "bow",
+     "pos": [
+      4,
+      12
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "caution",
+     "persona": "勝てる間合いでしか射ない弓の名人。無駄な矢を嫌う。",
+     "valor": 52,
+     "command": 64,
+     "wit": 84,
+     "skill": {
+      "name": "葉隠れの矢",
+      "phase": "strike",
+      "chance": 0.15,
+      "when": {
+       "terrain": [
+        "forest",
+        "hill"
+       ],
+       "ranged": true
+      },
+      "effect": {
+       "attack": 1.3,
+       "target_morale": -14
+      },
+      "text": "身を隠した高みや木立から、将の旗を狙い撃つ"
+     }
+    },
+    {
+     "id": "sawatari",
+     "name": "沢渡伊織",
+     "kana": "さわたり いおり",
+     "glyph": "沢",
+     "arm": "spear",
+     "pos": [
+      5,
+      13
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "chivalry",
+     "persona": "味方の苦境を見過ごせない情の将。兵に慕われる。",
+     "valor": 68,
+     "command": 76,
+     "wit": 56,
+     "skill": {
+      "name": "呼び声",
+      "phase": "aid",
+      "chance": 0.25,
+      "when": {
+       "ally_morale_max": 30,
+       "ally_within": 3
+      },
+      "effect": {
+       "ally_morale": 22
+      },
+      "text": "崩れかけた味方に声を届かせ、踏みとどまらせる"
+     }
+    },
+    {
+     "id": "kuroyanagi",
+     "name": "黒柳団蔵",
+     "kana": "くろやなぎ だんぞう",
+     "glyph": "黒",
+     "arm": "cavalry",
+     "pos": [
+      4,
+      11
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "glory",
+     "persona": "手柄に目がない野心家。逃げる背中を見ると追わずにいられない。",
+     "valor": 78,
+     "command": 54,
+     "wit": 62,
+     "skill": {
+      "name": "一番首",
+      "phase": "strike",
+      "chance": 0.2,
+      "when": {
+       "target_weak": true,
+       "melee": true
+      },
+      "effect": {
+       "attack": 1.6,
+       "target_morale": -6
+      },
+      "text": "弱った敵を見極め、一気に喰らいつく"
+     }
+    }
+   ]
+  },
+  "east": {
+   "name": "朱浜軍",
+   "mark": "朱",
+   "hq": [
+    27,
+    6
+   ],
+   "strategist": "scheme",
+   "units": [
+    {
+     "id": "nada",
+     "name": "灘梓",
+     "kana": "なだ あずさ",
+     "glyph": "灘",
+     "arm": "cavalry",
+     "pos": [
+      25,
+      7
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "glory",
+     "persona": "負けず嫌いの若武者。追い込まれるほど目が輝く。",
+     "valor": 82,
+     "command": 56,
+     "wit": 52,
+     "skill": {
+      "name": "逆波",
+      "phase": "brink",
+      "chance": 0.3,
+      "when": {},
+      "effect": {
+       "set_morale": 32
+      },
+      "text": "崩れる寸前で踏みとどまり、隊を押し返す"
+     }
+    },
+    {
+     "id": "sakomizu",
+     "name": "迫水烈",
+     "kana": "さこみず れつ",
+     "glyph": "迫",
+     "arm": "spear",
+     "pos": [
+      25,
+      5
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "rush",
+     "persona": "燃えるような闘志の槍使い。強い相手ほど向かっていく。",
+     "valor": 86,
+     "command": 60,
+     "wit": 44,
+     "skill": {
+      "name": "火の穂先",
+      "phase": "strike",
+      "chance": 0.15,
+      "when": {
+       "outnumbered": true,
+       "melee": true
+      },
+      "effect": {
+       "attack": 1.6,
+       "target_morale": -8
+      },
+      "text": "兵の少なさをものともせず、一点を突き破る"
+     }
+    },
+    {
+     "id": "shiomi",
+     "name": "潮見千景",
+     "kana": "しおみ ちかげ",
+     "glyph": "潮",
+     "arm": "bow",
+     "pos": [
+      26,
+      6
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "calm",
+     "persona": "戦の潮目を読む弓将。敵が前のめりになる瞬間を待つ。",
+     "valor": 50,
+     "command": 68,
+     "wit": 86,
+     "skill": {
+      "name": "引き潮の計",
+      "phase": "strike",
+      "chance": 0.2,
+      "when": {
+       "target_moved_min": 3,
+       "ranged": true
+      },
+      "effect": {
+       "attack": 1.3,
+       "target_morale": -14
+      },
+      "text": "突出した敵の足が止まる一瞬に矢を集める"
+     }
+    },
+    {
+     "id": "isogai",
+     "name": "磯貝巌",
+     "kana": "いそがい いわお",
+     "glyph": "磯",
+     "arm": "spear",
+     "pos": [
+      24,
+      6
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "caution",
+     "persona": "石橋を叩いて渡る古強者。地の利なしには動かない。",
+     "valor": 62,
+     "command": 84,
+     "wit": 64,
+     "skill": {
+      "name": "干潟の守り",
+      "phase": "guard",
+      "chance": 0.2,
+      "when": {
+       "terrain": [
+        "bridge",
+        "hill",
+        "forest",
+        "hq"
+       ]
+      },
+      "effect": {
+       "guard": 1.7,
+       "self_morale": 8
+      },
+      "text": "地の利に根を張り、寄せ手の勢いを吸い取る"
+     }
+    },
+    {
+     "id": "namikawa",
+     "name": "浪川宗八",
+     "kana": "なみかわ そうはち",
+     "glyph": "浪",
+     "arm": "cavalry",
+     "pos": [
+      26,
+      7
+     ],
+     "troops": 1000,
+     "morale": 72,
+     "trait": "chivalry",
+     "persona": "恩義に厚い騎馬武者。呼ばれる前に駆けつける。",
+     "valor": 72,
+     "command": 72,
+     "wit": 56,
+     "skill": {
+      "name": "早駆けの加勢",
+      "phase": "move",
+      "chance": 0.3,
+      "when": {
+       "ally_danger_within": 9
+      },
+      "effect": {
+       "move": 4
+      },
+      "text": "味方の危機に、馬を飛ばして駆けつける"
+     }
+    }
+   ]
+  }
+ },
+ "balance": "balance_wide.json",
+ "height": [
+  "4332211111111000000122333332100",
+  "4333211111111100000123333332111",
+  "3332222222211100001233333322111",
+  "3332222222221000012333322222111",
+  "2222122333211000112333222111122",
+  "2221122343210011112222111101112",
+  "2221112332110011111111000000112",
+  "1221111222100001111100000001111",
+  "1111111111100000000000001111111",
+  "1111111100000000000000011111111",
+  "1111111000000000000011111111111",
+  "1111000000011111000012221111221",
+  "2110000001111111100112332111222",
+  "2111011112222111100123432211222",
+  "2211112223332110001123332212222",
+  "1112222233332100001222222222333",
+  "1112233333321000011122222222333",
+  "1112333333210000011111111123334",
+  "0012333332210000001111111122334"
+ ]
+}

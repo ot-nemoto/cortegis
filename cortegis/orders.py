@@ -2,6 +2,7 @@
 from .board import active
 
 ACTIONS = {"attack": "攻撃", "move": "進軍", "defend": "守備", "support": "援護", "retreat": "後退", "wait": "待機"}
+FIELD_ACTIONS = {"ambush": "伏兵", "trap": "罠"}  # 視界のある戦場だけで使える
 
 
 def _wait(uid, aim=""):
@@ -18,6 +19,7 @@ def validate(state, board, side, reply):
     どんな壊れた返答が来ても例外を出さない（AI軍師の出力を直接受けるため）。
     """
     units = state["units"]
+    seen = board.visible(units, side)
     mine = [u for u in units.values() if u["side"] == side and active(u)]
     bad, orders = [], {}
     if not isinstance(reply, dict):
@@ -43,7 +45,7 @@ def validate(state, board, side, reply):
         if reason:
             bad.append({"unit": uid if unit else None, "reason": reason, "raw": repr(o)[:200], "ignored": True})
             continue
-        reason = _check(units, board, side, unit, o)
+        reason = _check(units, board, side, unit, o, seen)
         if reason:
             bad.append({"unit": uid, "reason": reason, "raw": repr(o)[:200]})
             orders[uid] = _wait(uid, _text(o.get("aim"), 80))
@@ -60,14 +62,23 @@ def validate(state, board, side, reply):
     return orders, _text(reply.get("plan"), 120), _text(reply.get("memo"), 2000), bad
 
 
-def _check(units, board, side, unit, o):
+def _check(units, board, side, unit, o, seen):
     action, target = o.get("action"), o.get("target")
-    if not isinstance(action, str) or action not in ACTIONS:
+    if not isinstance(action, str) or action not in ACTIONS and not (board.field and action in FIELD_ACTIONS):
         return "知らない命令"
+    if action == "trap":
+        if unit.get("traps_made", 0) >= board.field["traps_per_unit"]:
+            return "もう罠の材料がない"
+        if board.terrain(unit["pos"]) in ("river", "ford", "bridge", "hq"):
+            return "罠を仕掛けられない場所"
+    if action == "ambush" and not board.tdata(unit["pos"]).get("conceal"):
+        return "身を隠せない場所"
     if action in ("attack", "support"):
         t = units.get(target) if isinstance(target, str) else None
         if t is None or t["state"] == "destroyed":
             return "対象の部隊がいない"
+        if action == "attack" and t["side"] != side and t["id"] not in seen:
+            return "見えていない敵への攻撃"
         if action == "attack" and t["side"] == side:
             return "味方を攻撃しようとした"
         if action == "support" and (t["side"] != side or t["id"] == unit["id"]):

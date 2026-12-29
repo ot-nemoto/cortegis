@@ -1,7 +1,8 @@
 """文字だけの戦況図。1マスを全角2文字で描き、どの環境でも桁がずれにくくする。"""
 from .board import SIDES
 
-MARK = {"plain": "　・", "forest": "　森", "hill": "　丘", "river": "～～", "bridge": "＝＝"}
+MARK = {"plain": "　・", "forest": "　森", "hill": "　丘", "river": "～～", "bridge": "＝＝",
+        "mountain": "　山", "ford": "～瀬", "marsh": "　沼", "road": "　－", "village": "　村"}
 LEGEND = "白＝白嶺軍　朱＝朱浜軍（続く1字は部隊長の姓）　走＝壊走中　・平地　森　丘　～～川　＝＝橋　本陣"
 
 

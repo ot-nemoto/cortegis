@@ -4,8 +4,7 @@ from pathlib import Path
 
 from .board import SIDES
 from .draw import draw_map, roster
-from .engine import STATE_NAME
-from .orders import ACTIONS
+from .engine import ACTION_NAME, STATE_NAME
 
 KANJI = "〇一二三四五六七八九"
 
@@ -62,7 +61,7 @@ def digest(b):
             out.append(f"- {sc['armies'][s]['name']}の作戦: {r['armies'][s]['plan']}")
         out += ["", "命令と結果", ""]
         for x in r["order_results"]:
-            out.append(f"- {x['name']}: {ACTIONS[x['action']]}「{x['aim']}」→ {x['outcome']}。{x['note']}")
+            out.append(f"- {x['name']}: {ACTION_NAME[x['action']]}「{x['aim']}」→ {x['outcome']}。{x['note']}")
         out += ["", "出来事", ""]
         for e in r["events"]:
             out.append(f"- {'★' if e['id'] in r['highlights'] else ''}[{e['type']}] {e['text']}")

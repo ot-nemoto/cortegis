@@ -19,6 +19,8 @@ PLANS = {
 
 
 class RuleStrategist:
+    scale = 1  # 戦場の広さに合わせて、敵を気にかける距離を伸ばす倍率
+
     def decide(self, view):
         rng = random.Random(f"{view['seed']}:{view['side']}:{view['turn']}:rule")
         mine = [u for u in view["units"] if u["can_order"]]
@@ -35,11 +37,11 @@ class RuleStrategist:
             orders[u["id"]] = o
 
         # 1. 本陣に迫る敵へ、近い隊から二つまで当てる
-        threat = sorted((e for e in fighting if _d(e["pos"], hq) <= 3), key=lambda e: _d(e["pos"], hq))
+        threat = sorted((e for e in fighting if _d(e["pos"], hq) <= 3 * self.scale), key=lambda e: _d(e["pos"], hq))
         for e in threat[:2]:
             free = sorted((u for u in mine if u["id"] not in orders), key=lambda u: _d(u["pos"], e["pos"]))
             for u in free[:2]:
-                if _d(u["pos"], e["pos"]) <= 7:
+                if _d(u["pos"], e["pos"]) <= 7 * self.scale:
                     give(u, "attack", f"本陣に迫る{e['name']}隊を討つ", e["id"])
         for u in mine:
             if u["id"] in orders:
@@ -48,7 +50,7 @@ class RuleStrategist:
             touching = [e for e in near if _d(u["pos"], e["pos"]) <= 1]
             weak = u["morale"] <= 26 or u["troops"] < u["initial"] * 0.3
             # 2. 弱った隊は下げて立て直す
-            if weak and near and _d(u["pos"], near[0]["pos"]) <= 3 and _d(u["pos"], hq) > 1:
+            if weak and near and _d(u["pos"], near[0]["pos"]) <= 3 * self.scale and _d(u["pos"], hq) > 1:
                 give(u, "retreat", "いったん下げて立て直す")
                 continue
             if weak and len(fighting) > 1:
@@ -58,18 +60,18 @@ class RuleStrategist:
             if u["pos"] == goal:
                 give(u, "defend", "敵本陣に居座り、制圧する")
                 continue
-            if not touching and _d(u["pos"], goal) <= 5 and all(_d(e["pos"], goal) >= _d(u["pos"], goal) for e in fighting):
+            if not touching and _d(u["pos"], goal) <= 5 * self.scale and all(_d(e["pos"], goal) >= _d(u["pos"], goal) for e in fighting):
                 give(u, "move", "手薄な敵本陣を突く", goal)
                 continue
             # 3. 崩れそうな味方が近くにいれば助ける
-            needy = [v for v in mine if v is not u and v["morale"] <= 30 and _d(u["pos"], v["pos"]) <= 4
+            needy = [v for v in mine if v is not u and v["morale"] <= 30 and _d(u["pos"], v["pos"]) <= 4 * self.scale
                      and any(_d(v["pos"], e["pos"]) <= 1 for e in fighting)]
             if needy and not touching:
                 v = min(needy, key=lambda v: v["morale"])
                 give(u, "support", f"崩れかけた{v['name']}隊を救う", v["id"])
                 continue
             # 4. 手の届く敵を、相性・弱り具合・味方との挟撃を見て選ぶ
-            sight = [e for e in foes if _d(u["pos"], e["pos"]) <= 4 and (e["state"] != "routed" or _d(u["pos"], e["pos"]) <= 2)]
+            sight = [e for e in foes if _d(u["pos"], e["pos"]) <= 4 * self.scale and (e["state"] != "routed" or _d(u["pos"], e["pos"]) <= 2)]
             if sight:
                 e = max(sight, key=lambda e: self._worth(view, u, e, mine, orders) + rng.random() * 0.25)
                 give(u, "attack", self._aim(u, e, mine, orders), e["id"])

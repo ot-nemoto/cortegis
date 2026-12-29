@@ -22,6 +22,14 @@ def active(unit):
     return unit["state"] in ("normal", "wavering")
 
 
+def merge(base, extra):
+    """設定の上書き。extra にある項目だけを差し替えた新しい辞書を返す。"""
+    out = dict(base)
+    for k, v in extra.items():
+        out[k] = merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
 def alive(unit):
     return unit["state"] != "destroyed"
 
@@ -31,6 +39,8 @@ class Board:
         self.rows = scenario["map"]
         self.legend = scenario["legend"]
         self.cfg = cfg
+        self.field = cfg.get("field", {})  # 広い戦場用の設定。ない戦場では標高も視界も働かない
+        self.heights = scenario.get("height")
         self.w, self.h = len(self.rows[0]), len(self.rows)
         self.landmarks = {tuple(m["pos"]): m for m in scenario["landmarks"]}
         self.hq = {s: tuple(scenario["armies"][s]["hq"]) for s in SIDES}
@@ -48,6 +58,50 @@ class Board:
     def cost(self, p):
         return self.tdata(p)["cost"]
 
+    def height(self, p):
+        return int(self.heights[p[1]][p[0]]) if self.heights else 0
+
+    def ground(self, p):
+        """スキルの条件などに使う地形の種類。高い場所は、草木に関係なく「丘」としても扱う。"""
+        kinds = {self.terrain(p)}
+        if self.heights and self.height(p) >= self.field["hill_height"]:
+            kinds.add("hill")
+        return kinds
+
+    def enter_cost(self, a, b, arm=None):
+        c = self.cost(b)
+        if arm == "cavalry" and self.terrain(b) == "forest":
+            c += self.field.get("cavalry_forest", 1)
+        return c + max(0, self.height(b) - self.height(a)) * self.field.get("climb_cost", 0)
+
+    def can_see(self, a, target, reach=None):
+        """a にいる部隊から target が見えるか。遠すぎる、身を隠している、間の高みに遮られると見えない。"""
+        f, b = self.field, pos(target)
+        d = dist(a, b)
+        if d <= 1:
+            return True
+        far = reach or f["sight"] + f["sight_per_height"] * self.height(a)
+        hide = self.tdata(b).get("conceal")
+        if hide:
+            far = min(far, f["ambush_conceal"] if target.get("lurking") else hide)
+        if d > far:
+            return False
+        ha, hb, n = self.height(a), self.height(b), max(abs(a[0] - b[0]), abs(a[1] - b[1]))
+        for k in range(1, n):
+            q = (round(a[0] + (b[0] - a[0]) * k / n), round(a[1] + (b[1] - a[1]) * k / n))
+            if self.height(q) > ha + (hb - ha) * k / n + 0.9:
+                return False
+        return True
+
+    def visible(self, units, side):
+        """side の軍に見えている敵の部隊ID。視界の仕組みがない戦場では全部見える。"""
+        foes = [u for u in units.values() if u["side"] != side and alive(u)]
+        if not self.field:
+            return {u["id"] for u in foes}
+        eyes = [pos(u) for u in units.values() if u["side"] == side and alive(u)]
+        return {u["id"] for u in foes if any(self.can_see(p, u) for p in eyes)
+                or self.can_see(self.hq[side], u, self.field["hq_sight"])}
+
     def place(self, p):
         """報告に使う地名。"""
         p = tuple(p)
@@ -61,15 +115,15 @@ class Board:
         for s in SIDES:
             if dist(p, self.hq[s]) <= 2:
                 return f"{self.army_name[s]}本陣近くの{t}"
-        if dist(p, near) <= 2:
+        if dist(p, near) <= self.field.get("near_place", 2):
             return f"{self.landmarks[near]['name']}近くの{t}"
         bank = "川中" if t == "川" else ("西岸" if self._west_bank(p) else "東岸")
         return f"{bank}の{t}"
 
     def _west_bank(self, p):
-        return not any(self.terrain((x, p[1])) in ("river", "bridge") for x in range(0, p[0]))
+        return not any(self.terrain((x, p[1])) in ("river", "bridge", "ford") for x in range(0, p[0]))
 
-    def next_step(self, start, goal, blocked, slow, flip=False):
+    def next_step(self, start, goal, blocked, slow, flip=False, arm=None):
         """start から goal への最短路の次の一歩。goal 自体は塞がっていても目指せる。
 
         flip は同点時の選び方を点対称にするためのもの（東軍で True）。
@@ -84,14 +138,15 @@ class Board:
                 continue
             if p == start:
                 break
-            enter = self.cost(p) + (3 if p in slow else 0)
+            crowd = self.field.get("slow_cost", 3) if p in slow else 0
             for dx, dy in DIRS:
                 q = (p[0] + dx, p[1] + dy)
                 if not self.inside(q) or (q in blocked and q != start):
                     continue
-                if d + enter < best.get(q, 1e9):
-                    best[q] = d + enter
-                    heapq.heappush(heap, (d + enter, q))
+                enter = d + crowd + (self.enter_cost(q, p, arm) if self.heights else self.cost(p))
+                if enter < best.get(q, 1e9):
+                    best[q] = enter
+                    heapq.heappush(heap, (enter, q))
         if start not in best:
             return None
         options = []
@@ -99,5 +154,6 @@ class Board:
             q = (start[0] + dx, start[1] + dy)
             if q in best and (q == goal or q not in blocked):
                 tie = (-q[0], -q[1]) if flip else q
-                options.append((best[q] + self.cost(q) + (3 if q in slow else 0), dist(q, goal), tie, q))
+                options.append((best[q] + (self.enter_cost(start, q, arm) if self.heights else self.cost(q))
+                                + (self.field.get("slow_cost", 3) if q in slow else 0), dist(q, goal), tie, q))
         return min(options)[3] if options else None

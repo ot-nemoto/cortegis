@@ -1,0 +1,590 @@
+{
+ "turn": 14,
+ "armies": {
+  "west": {
+   "plan": "誘い込みから総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "attack",
+     "aim": "潮見千景隊を破る",
+     "target": "shiomi"
+    },
+    {
+     "unit": "fukami",
+     "action": "attack",
+     "aim": "迫水烈隊を破る",
+     "target": "sakomizu"
+    },
+    {
+     "unit": "sawatari",
+     "action": "attack",
+     "aim": "深見静馬隊と力を合わせて迫水烈隊を破る",
+     "target": "sakomizu"
+    },
+    {
+     "unit": "kuroyanagi",
+     "action": "attack",
+     "aim": "深見静馬隊と力を合わせて迫水烈隊を破る",
+     "target": "sakomizu"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "裏道からの奇襲から総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "attack",
+     "aim": "黒柳団蔵隊を破る",
+     "target": "kuroyanagi"
+    },
+    {
+     "unit": "sakomizu",
+     "action": "attack",
+     "aim": "灘梓隊と力を合わせて黒柳団蔵隊を破る",
+     "target": "kuroyanagi"
+    },
+    {
+     "unit": "shiomi",
+     "action": "attack",
+     "aim": "灘梓隊と力を合わせて黒柳団蔵隊を破る",
+     "target": "kuroyanagi"
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t14-01",
+   "type": "pincer",
+   "drama": 25,
+   "text": "深見静馬と黒柳団蔵が迫水烈隊を大橋近くの川で二方向から攻め立てた",
+   "attackers": [
+    "fukami",
+    "kuroyanagi"
+   ],
+   "target": "sakomizu",
+   "full": false,
+   "place": "大橋近くの川"
+  },
+  {
+   "id": "t14-02",
+   "type": "pincer",
+   "drama": 25,
+   "text": "灘梓と迫水烈が黒柳団蔵隊を大橋で二方向から攻め立てた",
+   "attackers": [
+    "nada",
+    "sakomizu"
+   ],
+   "target": "kuroyanagi",
+   "full": false,
+   "place": "大橋"
+  },
+  {
+   "id": "t14-03",
+   "type": "destroyed",
+   "drama": 60,
+   "text": "灘梓隊が黒柳団蔵隊を大橋で潰滅させた（潮見千景・迫水烈も攻めに加わる）。黒柳団蔵は残兵21とともに戦場を離れた",
+   "unit": "kuroyanagi",
+   "by": "nada",
+   "helpers": [
+    "shiomi",
+    "sakomizu"
+   ],
+   "place": "大橋",
+   "was": "normal"
+  },
+  {
+   "id": "t14-04",
+   "type": "rout",
+   "drama": 45,
+   "text": "深見静馬隊が迫水烈隊を大橋近くの川で破り、壊走させた（黒柳団蔵も攻めに加わる）",
+   "unit": "sakomizu",
+   "by": "fukami",
+   "helpers": [
+    "kuroyanagi"
+   ],
+   "place": "大橋近くの川"
+  },
+  {
+   "id": "t14-05",
+   "type": "gap",
+   "drama": 12,
+   "text": "白嶺軍の狙い「深見静馬隊と力を合わせて迫水烈隊を破る」は外れた。黒柳団蔵隊は潰滅した",
+   "unit": "kuroyanagi",
+   "aim": "深見静馬隊と力を合わせて迫水烈隊を破る",
+   "outcome": "失敗"
+  },
+  {
+   "id": "t14-06",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「灘梓隊と力を合わせて黒柳団蔵隊を破る」は外れた。迫水烈隊は壊走した",
+   "unit": "sakomizu",
+   "aim": "灘梓隊と力を合わせて黒柳団蔵隊を破る",
+   "outcome": "失敗"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "fukami",
+    "sakomizu"
+   ],
+   "names": [
+    "深見静馬",
+    "迫水烈"
+   ],
+   "melee": true,
+   "place": "大橋近くの川",
+   "damage_by": {
+    "fukami": 191,
+    "sakomizu": 0
+   },
+   "factors": {
+    "fukami": {
+     "相性": 1.0,
+     "地形": 1.071,
+     "将": 1.0,
+     "士気": 1.127,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "高低": 1.0,
+     "運": 0.915
+    }
+   }
+  },
+  {
+   "units": [
+    "kuroyanagi",
+    "sakomizu"
+   ],
+   "names": [
+    "黒柳団蔵",
+    "迫水烈"
+   ],
+   "melee": true,
+   "place": "大橋近くの川",
+   "damage_by": {
+    "kuroyanagi": 88,
+    "sakomizu": 96
+   },
+   "factors": {
+    "kuroyanagi": {
+     "相性": 0.8,
+     "地形": 1.429,
+     "将": 1.018,
+     "士気": 0.861,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "高低": 1.0,
+     "運": 1.104
+    },
+    "sakomizu": {
+     "相性": 1.3,
+     "地形": 0.75,
+     "将": 1.032,
+     "士気": 0.896,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "高低": 1.0,
+     "運": 1.019
+    }
+   }
+  },
+  {
+   "units": [
+    "kuroyanagi",
+    "nada"
+   ],
+   "names": [
+    "黒柳団蔵",
+    "灘梓"
+   ],
+   "melee": true,
+   "place": "大橋近くの街道",
+   "damage_by": {
+    "kuroyanagi": 0,
+    "nada": 227
+   },
+   "factors": {
+    "nada": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.028,
+     "士気": 1.15,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "高低": 1.0,
+     "運": 1.108
+    }
+   }
+  },
+  {
+   "units": [
+    "kuroyanagi",
+    "shiomi"
+   ],
+   "names": [
+    "黒柳団蔵",
+    "潮見千景"
+   ],
+   "melee": false,
+   "place": "大橋近くの街道",
+   "damage_by": {
+    "kuroyanagi": 0,
+    "shiomi": 118
+   },
+   "factors": {
+    "shiomi": {
+     "相性": 0.85,
+     "地形": 1.0,
+     "将": 1.032,
+     "士気": 1.15,
+     "構え": 1.0,
+     "高低": 1.08,
+     "運": 0.937
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "attack",
+   "target": "shiomi",
+   "aim": "潮見千景隊を破る",
+   "outcome": "途上",
+   "note": "潮見千景隊にはまだ届かなかった"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "attack",
+   "target": "sakomizu",
+   "aim": "迫水烈隊を破る",
+   "outcome": "成就",
+   "note": "迫水烈隊は壊走した"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "attack",
+   "target": "sakomizu",
+   "aim": "深見静馬隊と力を合わせて迫水烈隊を破る",
+   "outcome": "途上",
+   "note": "迫水烈隊にはまだ届かなかった"
+  },
+  {
+   "unit": "kuroyanagi",
+   "name": "黒柳団蔵",
+   "side": "west",
+   "action": "attack",
+   "target": "sakomizu",
+   "aim": "深見静馬隊と力を合わせて迫水烈隊を破る",
+   "outcome": "失敗",
+   "note": "黒柳団蔵隊は潰滅した"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "attack",
+   "target": "kuroyanagi",
+   "aim": "黒柳団蔵隊を破る",
+   "outcome": "成就",
+   "note": "黒柳団蔵隊は潰滅した"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "attack",
+   "target": "kuroyanagi",
+   "aim": "灘梓隊と力を合わせて黒柳団蔵隊を破る",
+   "outcome": "失敗",
+   "note": "迫水烈隊は壊走した"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "attack",
+   "target": "kuroyanagi",
+   "aim": "灘梓隊と力を合わせて黒柳団蔵隊を破る",
+   "outcome": "成就",
+   "note": "黒柳団蔵隊は潰滅した"
+  }
+ ],
+ "highlights": [
+  "t14-03",
+  "t14-04"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    15,
+    10
+   ],
+   "troops": 1000,
+   "morale": 95,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    16,
+    10
+   ],
+   "troops": 1000,
+   "morale": 95,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "sawatari": {
+   "pos": [
+    15,
+    11
+   ],
+   "troops": 862,
+   "morale": 91.7,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 462,
+   "morale": 35.7,
+   "state": "normal"
+  },
+  "nada": {
+   "pos": [
+    16,
+    8
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 605,
+   "morale": 43.6,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    15,
+    7
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "namikawa": {
+   "pos": [
+    16,
+    11
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    14,
+    10
+   ],
+   "troops": 1000,
+   "morale": 98,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "fukami": {
+   "pos": [
+    16,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの川"
+  },
+  "hayase": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "sawatari": {
+   "pos": [
+    15,
+    10
+   ],
+   "troops": 862,
+   "morale": 94.7,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "kuroyanagi": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋"
+  },
+  "nada": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 1000,
+   "morale": 95,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "sakomizu": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 326,
+   "morale": 3.7,
+   "state": "routed",
+   "wounded": false,
+   "place": "大橋近くの川"
+  },
+  "shiomi": {
+   "pos": [
+    15,
+    7
+   ],
+   "troops": 1000,
+   "morale": 95,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの川"
+  },
+  "namikawa": {
+   "pos": [
+    16,
+    11
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの平地"
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.5,
+   "troops": 0.572,
+   "active": 3,
+   "total": 0.543
+  },
+  "east": {
+   "approach": 0.467,
+   "troops": 0.465,
+   "active": 2,
+   "total": 0.466
+  }
+ },
+ "result": null,
+ "traps": [
+  {
+   "pos": [
+    12,
+    10
+   ],
+   "side": "west",
+   "by": "fukami",
+   "turn": 4
+  },
+  {
+   "pos": [
+    18,
+    8
+   ],
+   "side": "east",
+   "by": "sakomizu",
+   "turn": 5
+  },
+  {
+   "pos": [
+    21,
+    8
+   ],
+   "side": "east",
+   "by": "sakomizu",
+   "turn": 8
+  }
+ ],
+ "seen": {
+  "west": [
+   "nada",
+   "sakomizu",
+   "shiomi"
+  ],
+  "east": [
+   "fukami",
+   "sawatari",
+   "takatori"
+  ]
+ }
+}

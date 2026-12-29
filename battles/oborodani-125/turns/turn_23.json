@@ -1,0 +1,460 @@
+{
+ "turn": 23,
+ "armies": {
+  "west": {
+   "plan": "誘い込みから総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "attack",
+     "aim": "潮見千景隊を破る",
+     "target": "shiomi"
+    },
+    {
+     "unit": "fukami",
+     "action": "defend",
+     "aim": "傷ついた隊を休ませる"
+    },
+    {
+     "unit": "sawatari",
+     "action": "attack",
+     "aim": "迫水烈隊を破る",
+     "target": "sakomizu"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "裏道からの奇襲から総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "sakomizu",
+     "action": "retreat",
+     "aim": "いったん下げて立て直す"
+    },
+    {
+     "unit": "shiomi",
+     "action": "attack",
+     "aim": "鷹取豪介隊を破る",
+     "target": "takatori"
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t23-01",
+   "type": "trap_sprung",
+   "drama": 48,
+   "text": "鷹取豪介隊が上里村近くの街道で迫水烈の仕掛けた罠にかかり、47を失って足を止められた",
+   "unit": "takatori",
+   "by": "sakomizu",
+   "loss": 47,
+   "place": "上里村近くの街道"
+  },
+  {
+   "id": "t23-02",
+   "type": "skill",
+   "drama": 50,
+   "text": "迫水烈の「火の穂先」が発動。兵の少なさをものともせず、一点を突き破る。沢渡伊織隊への攻めが60%強まり、相手の士気を8くじいた",
+   "unit": "sakomizu",
+   "skill": "火の穂先",
+   "effect": "沢渡伊織隊への攻めが60%強まり、相手の士気を8くじいた",
+   "target": "sawatari"
+  },
+  {
+   "id": "t23-03",
+   "type": "isolated",
+   "drama": 18,
+   "text": "潮見千景隊が上里村近くの街道で孤立した。近くに戦える味方がいない",
+   "unit": "shiomi",
+   "place": "上里村近くの街道",
+   "foes": [
+    "takatori"
+   ]
+  },
+  {
+   "id": "t23-04",
+   "type": "destroyed",
+   "drama": 60,
+   "text": "沢渡伊織隊が迫水烈隊を大橋近くの街道で潰滅させた。迫水烈は残兵69とともに戦場を離れた",
+   "unit": "sakomizu",
+   "by": "sawatari",
+   "helpers": [],
+   "place": "大橋近くの街道",
+   "was": "normal"
+  },
+  {
+   "id": "t23-05",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「いったん下げて立て直す」は外れた。迫水烈隊は潰滅した",
+   "unit": "sakomizu",
+   "aim": "いったん下げて立て直す",
+   "outcome": "失敗"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "sakomizu",
+    "sawatari"
+   ],
+   "names": [
+    "迫水烈",
+    "沢渡伊織"
+   ],
+   "melee": true,
+   "place": "狐火の森近くの街道",
+   "damage_by": {
+    "sakomizu": 16,
+    "sawatari": 113
+   },
+   "factors": {
+    "sakomizu": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.01,
+     "士気": 0.813,
+     "構え": 0.4,
+     "高低": 1.0,
+     "運": 1.118,
+     "スキル": 1.6
+    },
+    "sawatari": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.008,
+     "士気": 1.019,
+     "構え": 1.053,
+     "高低": 1.0,
+     "運": 0.967
+    }
+   }
+  },
+  {
+   "units": [
+    "shiomi",
+    "takatori"
+   ],
+   "names": [
+    "潮見千景",
+    "鷹取豪介"
+   ],
+   "melee": false,
+   "place": "上里村近くの街道",
+   "damage_by": {
+    "shiomi": 23,
+    "takatori": 0
+   },
+   "factors": {
+    "shiomi": {
+     "相性": 0.85,
+     "地形": 1.0,
+     "将": 1.028,
+     "士気": 0.82,
+     "構え": 1.0,
+     "高低": 1.0,
+     "運": 0.927
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "attack",
+   "target": "shiomi",
+   "aim": "潮見千景隊を破る",
+   "outcome": "途上",
+   "note": "潮見千景隊にはまだ届かなかった"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "傷ついた隊を休ませる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "attack",
+   "target": "sakomizu",
+   "aim": "迫水烈隊を破る",
+   "outcome": "成就",
+   "note": "迫水烈隊は潰滅した"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "retreat",
+   "target": null,
+   "aim": "いったん下げて立て直す",
+   "outcome": "失敗",
+   "note": "迫水烈隊は潰滅した"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "attack",
+   "target": "takatori",
+   "aim": "鷹取豪介隊を破る",
+   "outcome": "前進",
+   "note": "鷹取豪介隊に損害23を与え、0を失った"
+  }
+ ],
+ "highlights": [
+  "t23-04",
+  "t23-01",
+  "t23-03"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    19,
+    8
+   ],
+   "troops": 591,
+   "morale": 80.5,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 276,
+   "morale": 51.5,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "sawatari": {
+   "pos": [
+    18,
+    9
+   ],
+   "troops": 699,
+   "morale": 78.8,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "nada": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "sakomizu": {
+   "pos": [
+    17,
+    9
+   ],
+   "troops": 182,
+   "morale": 25.1,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    23,
+    7
+   ],
+   "troops": 300,
+   "morale": 26.6,
+   "state": "wavering"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "namikawa": {
+   "pos": [
+    16,
+    11
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    20,
+    8
+   ],
+   "troops": 521,
+   "morale": 65.6,
+   "state": "normal",
+   "wounded": false,
+   "place": "上里村近くの街道"
+  },
+  "fukami": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 276,
+   "morale": 59.5,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "hayase": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "sawatari": {
+   "pos": [
+    18,
+    8
+   ],
+   "troops": 683,
+   "morale": 81.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "狐火の森近くの街道"
+  },
+  "kuroyanagi": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋"
+  },
+  "nada": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋"
+  },
+  "sakomizu": {
+   "pos": [
+    17,
+    8
+   ],
+   "troops": 0,
+   "morale": 4.0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "shiomi": {
+   "pos": [
+    22,
+    8
+   ],
+   "troops": 300,
+   "morale": 25.6,
+   "state": "wavering",
+   "wounded": false,
+   "place": "上里村近くの街道"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの川"
+  },
+  "namikawa": {
+   "pos": [
+    16,
+    11
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの平地"
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.7,
+   "troops": 0.296,
+   "active": 3,
+   "total": 0.458
+  },
+  "east": {
+   "approach": 0.233,
+   "troops": 0.06,
+   "active": 1,
+   "total": 0.129
+  }
+ },
+ "result": null,
+ "traps": [
+  {
+   "pos": [
+    12,
+    10
+   ],
+   "side": "west",
+   "by": "fukami",
+   "turn": 4
+  }
+ ],
+ "seen": {
+  "west": [
+   "shiomi"
+  ],
+  "east": [
+   "sawatari",
+   "takatori"
+  ]
+ }
+}

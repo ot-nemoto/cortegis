@@ -6,8 +6,9 @@
 新しい軍師（将来のAI軍師など）は REGISTRY に名前を足すだけで使える。
 """
 from .rule import RuleStrategist
+from .scheme import SchemeStrategist
 
-REGISTRY = {"rule": RuleStrategist}
+REGISTRY = {"rule": RuleStrategist, "scheme": SchemeStrategist}
 
 
 def create(name, **options):

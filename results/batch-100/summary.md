@@ -1,6 +1,6 @@
 # 100合戦の集計
 
-乱数の種 1〜100。両軍とも仮の軍師。`python -m cortegis batch` で作り直せる。
+乱数の種 1〜100。両軍とも仮の軍師。`python -m cortegis batch`（戦場は `--scenario` で指定）で作り直せる。
 
 | 項目 | 値 |
 |---|---|

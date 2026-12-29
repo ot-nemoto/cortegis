@@ -1,0 +1,420 @@
+{
+ "turn": 22,
+ "armies": {
+  "west": {
+   "plan": "誘い込みから総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "attack",
+     "aim": "潮見千景隊を破る",
+     "target": "shiomi"
+    },
+    {
+     "unit": "fukami",
+     "action": "defend",
+     "aim": "傷ついた隊を休ませる"
+    },
+    {
+     "unit": "sawatari",
+     "action": "attack",
+     "aim": "鷹取豪介隊と力を合わせて潮見千景隊を破る",
+     "target": "shiomi"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "裏道からの奇襲から総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "sakomizu",
+     "action": "support",
+     "aim": "崩れかけた潮見千景隊を救う",
+     "target": "shiomi"
+    },
+    {
+     "unit": "shiomi",
+     "action": "retreat",
+     "aim": "いったん下げて立て直す"
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t22-01",
+   "type": "isolated",
+   "drama": 18,
+   "text": "迫水烈隊が大橋近くの平地で孤立した。近くに戦える味方がいない",
+   "unit": "sakomizu",
+   "place": "大橋近くの平地",
+   "foes": [
+    "sawatari"
+   ]
+  },
+  {
+   "id": "t22-02",
+   "type": "relief",
+   "drama": 28,
+   "text": "迫水烈隊が駆けつけ、潮見千景隊に迫っていた沢渡伊織隊に攻めかかった",
+   "unit": "sakomizu",
+   "ally": "shiomi",
+   "enemy": "sawatari"
+  },
+  {
+   "id": "t22-03",
+   "type": "gap",
+   "drama": 12,
+   "text": "白嶺軍の狙い「鷹取豪介隊と力を合わせて潮見千景隊を破る」は外れた。潮見千景隊に届く前に、迫水烈隊に行く手を阻まれた",
+   "unit": "sawatari",
+   "aim": "鷹取豪介隊と力を合わせて潮見千景隊を破る",
+   "outcome": "阻止"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "sakomizu",
+    "sawatari"
+   ],
+   "names": [
+    "迫水烈",
+    "沢渡伊織"
+   ],
+   "melee": true,
+   "place": "大橋近くの平地",
+   "damage_by": {
+    "sakomizu": 46,
+    "sawatari": 119
+   },
+   "factors": {
+    "sakomizu": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.01,
+     "士気": 0.911,
+     "構え": 1.0,
+     "高低": 1.0,
+     "運": 1.089
+    },
+    "sawatari": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.008,
+     "士気": 1.067,
+     "構え": 1.0,
+     "高低": 1.0,
+     "運": 0.961
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "attack",
+   "target": "shiomi",
+   "aim": "潮見千景隊を破る",
+   "outcome": "途上",
+   "note": "潮見千景隊にはまだ届かなかった"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "傷ついた隊を休ませる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "attack",
+   "target": "shiomi",
+   "aim": "鷹取豪介隊と力を合わせて潮見千景隊を破る",
+   "outcome": "阻止",
+   "note": "潮見千景隊に届く前に、迫水烈隊に行く手を阻まれた"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "support",
+   "target": "shiomi",
+   "aim": "崩れかけた潮見千景隊を救う",
+   "outcome": "成就",
+   "note": "潮見千景隊を支えた"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "retreat",
+   "target": null,
+   "aim": "いったん下げて立て直す",
+   "outcome": "成就",
+   "note": "無事に間合いを取った"
+  }
+ ],
+ "highlights": [
+  "t22-02",
+  "t22-03"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    17,
+    7
+   ],
+   "troops": 591,
+   "morale": 79.9,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 276,
+   "morale": 46.5,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "sawatari": {
+   "pos": [
+    17,
+    8
+   ],
+   "troops": 745,
+   "morale": 81.6,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "nada": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "sakomizu": {
+   "pos": [
+    18,
+    9
+   ],
+   "troops": 301,
+   "morale": 47.0,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    18,
+    8
+   ],
+   "troops": 300,
+   "morale": 21.6,
+   "state": "wavering"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "namikawa": {
+   "pos": [
+    16,
+    11
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    19,
+    8
+   ],
+   "troops": 591,
+   "morale": 80.5,
+   "state": "normal",
+   "wounded": false,
+   "place": "狐火の森近くの街道"
+  },
+  "fukami": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 276,
+   "morale": 51.5,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "hayase": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "sawatari": {
+   "pos": [
+    18,
+    9
+   ],
+   "troops": 699,
+   "morale": 78.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの平地"
+  },
+  "kuroyanagi": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋"
+  },
+  "nada": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋"
+  },
+  "sakomizu": {
+   "pos": [
+    17,
+    9
+   ],
+   "troops": 182,
+   "morale": 25.1,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの平地"
+  },
+  "shiomi": {
+   "pos": [
+    23,
+    7
+   ],
+   "troops": 300,
+   "morale": 26.6,
+   "state": "wavering",
+   "wounded": false,
+   "place": "上里村近くの街道"
+  },
+  "isogai": {
+   "pos": [
+    16,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの川"
+  },
+  "namikawa": {
+   "pos": [
+    16,
+    11
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "大橋近くの平地"
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.667,
+   "troops": 0.313,
+   "active": 3,
+   "total": 0.455
+  },
+  "east": {
+   "approach": 0.433,
+   "troops": 0.096,
+   "active": 2,
+   "total": 0.231
+  }
+ },
+ "result": null,
+ "traps": [
+  {
+   "pos": [
+    12,
+    10
+   ],
+   "side": "west",
+   "by": "fukami",
+   "turn": 4
+  },
+  {
+   "pos": [
+    21,
+    8
+   ],
+   "side": "east",
+   "by": "sakomizu",
+   "turn": 8
+  }
+ ],
+ "seen": {
+  "west": [
+   "sakomizu",
+   "shiomi"
+  ],
+  "east": [
+   "fukami",
+   "sawatari",
+   "takatori"
+  ]
+ }
+}
