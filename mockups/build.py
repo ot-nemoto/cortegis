@@ -1,4 +1,8 @@
-"""観戦画面のサンプルを合戦の記録から作る: python3 mockups/build.py battles/seed-58 [出力名] [最初に開くターン]"""
+"""観戦画面を合戦の記録から作る。
+
+python3 mockups/build.py battles/seed-58 [出力名] [最初に開くターン]
+python3 mockups/build.py battles/live --site <フォルダー>   毎時進む合戦の画面（index.html と、開いたままの画面が読みに来る data.json、latest.json）
+"""
 import json
 import sys
 from pathlib import Path
@@ -11,6 +15,9 @@ from cortegis.report import read_narration  # noqa: E402
 from cortegis.board import SIDES, Board  # noqa: E402
 from cortegis.view import _told  # noqa: E402
 
+site = Path(sys.argv[3]) if sys.argv[2:3] == ["--site"] else None
+if site:
+    del sys.argv[2:]
 folder, out = Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "viewer.html"
 start = int(sys.argv[3]) if len(sys.argv) > 3 else 12
 b = load_battle(folder)
@@ -58,12 +65,21 @@ for r in b["records"]:
                   "ev": [[e["text"], [s for s in SIDES if _told(e, s, by_side[s], bool(board.field))]] for e in top],
                   "fight": [[*c["units"], c["melee"]] for c in r["clashes"]], "after": now, **field(now, r),
                   **({} if told else {"plans": {s: r["armies"][s]["plan"] for s in SIDES}})})
-data = {"map": sc["map"], "height": sc.get("height"), "start": start, "marks": sc["landmarks"], "turns": turns, "review": text["総評"], "units": {i: {
+if b.get("live"):
+    start = len(turns) - 1
+data = {"live": {**b["live"], "over": bool(b["result"])} if b.get("live") else None, "map": sc["map"], "height": sc.get("height"), "start": start, "marks": sc["landmarks"], "turns": turns, "review": text["総評"], "units": {i: {
     **{k: u[k] for k in ("name", "kana", "glyph", "side", "arm", "initial", "persona")}, "armname": cfg["arms"][u["arm"]]["name"],
     "trait": cfg["traits"][u["trait"]]["name"], "skill": u["skill"]["name"], "skilltext": u["skill"]["text"]} for i, u in units.items()}}
 extra = "" if told else "戦況報告の本文はまだなく、両軍の策と記録の出来事をそのまま出しています。×印の丸は罠です。" + ("1ターンは1時間です。" if cfg.get("field", {}).get("calendar") else "")
 page = (HERE / "template.html").read_text("utf-8")
 for k, v in {"/*DIORAMA*/": (HERE / "diorama.js").read_text("utf-8") if board.field else "", "/*DATA*/": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"), "/*NAME*/": sc["name"], "/*SEED*/": str(b["seed"]), "/*EXTRA*/": extra}.items():
     page = page.replace(k, v)
-(HERE / out).write_text(page, "utf-8")
-print(f"作成: mockups/{out}")
+if site:
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "index.html").write_text(page, "utf-8")
+    (site / "data.json").write_text(json.dumps(data, ensure_ascii=False), "utf-8")
+    (site / "latest.json").write_text(json.dumps({"turn": len(turns) - 1}), "utf-8")
+    print(f"作成: {site}")
+else:
+    (HERE / out).write_text(page, "utf-8")
+    print(f"作成: mockups/{out}")

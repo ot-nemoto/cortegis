@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import batch, report, strategists
+from . import batch, live, report, strategists
 from .board import SIDES
 from .record import dump, load, load_battle, load_setting, save_battle
 from .runner import run_battle
@@ -31,6 +31,13 @@ def main(argv=None):
     for name, text in (("verify", "記録を同じ種で再現し、一致を確かめる"), ("report", "narration.md と記録から report.md を作る"), ("check", "報告と記録の食い違いを調べる")):
         a = sub.add_parser(name, help=text)
         a.add_argument("folder")
+    a = sub.add_parser("start", help="実際の時刻に合わせて1時間に1ターン進む合戦を用意する")
+    a.add_argument("folder")
+    a.add_argument("--at", help="開戦の日時。例 2027-01-01T06:00+09:00（省略時は次の朝6時、日本時間）")
+    a.add_argument("--seed", type=int, help="省略時は無作為")
+    a = sub.add_parser("tick", help="今の時刻までの分だけ合戦を進める。遅れていれば追いつく")
+    a.add_argument("folder")
+    a.add_argument("--now", help="今の日時の代わりに使う日時（試し用）")
     o = p.parse_args(argv)
     cfg, sc = load_setting(o.config, o.scenario)
     if o.cmd == "battle":
@@ -61,10 +68,17 @@ def main(argv=None):
         print(text)
     elif o.cmd == "verify":
         old = load_battle(o.folder)
-        new = json.loads(json.dumps(run_battle(old["scenario"], old["config"], old["seed"], old["strategists"])))
+        new = json.loads(json.dumps(run_battle(old["scenario"], old["config"], old["seed"], old["strategists"], old["turns"])))
         same = new["records"] == old["records"] and new["final"] == old["final"]
         print("一致: 同じ種で全ターンが再現できた" if same else "不一致: 記録を再現できない")
         return 0 if same else 1
+    elif o.cmd == "start":
+        b = live.start(o.folder, sc, cfg, o.at, o.seed)
+        print(f"用意した: {o.folder}（開戦 {b['live']['start']}）")
+    elif o.cmd == "tick":
+        n, b = live.tick(o.folder, o.now)
+        end = b["final"]["result"]
+        print(f"{n}ターン進めた。今は{b['final']['turn']}ターン目。" + (end["text"] if end else "合戦は続いている"))
     elif o.cmd == "report":
         print(f"作成: {report.build(o.folder)}")
     elif o.cmd == "check":

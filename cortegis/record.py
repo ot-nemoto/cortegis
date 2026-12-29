@@ -56,8 +56,8 @@ def save_battle(out, battle, scenario, cfg):
     f = battle["final"]
     dump(out / "battle.json", {
         "format": 1, "scenario": scenario, "config": cfg, "seed": f["seed"], "strategists": battle["strategists"],
-        "turns": f["turn"], "result": f["result"], "score": f["score"], "initial": battle["initial"], "final": f,
-        "rivalries": f["rivalries"]})
+        "turns": f["turn"], "result": f["result"], "score": f.get("score"), "initial": battle["initial"], "final": f,
+        "rivalries": f["rivalries"], **({"live": battle["live"]} if "live" in battle else {})})
     for r in battle["records"]:
         dump(out / "turns" / f"turn_{r['turn']:02d}.json", r)
     (out / "digest.md").write_text(digest(load_battle(out)), encoding="utf-8")
@@ -98,11 +98,11 @@ def digest(b):
                 moved = "" if a["pos"] == r["before"][i]["pos"] else "（移動）"
                 out.append(f"- {unit_line(units[i], a)}{moved} ←兵{r['before'][i]['troops']}")
         out += ["", "```", draw_map(sc, units, r["after"]), "```", ""]
-    out += ["## 決着", "", b["result"]["text"], "", "## 主な対戦履歴", ""]
+    out += ["## 決着", "", b["result"]["text"] if b["result"] else "まだ決着していない。", "", "## 主な対戦履歴", ""]
     for v in sorted(b["rivalries"].values(), key=lambda v: -sum(v["damage"].values()))[:10]:
         (i, x), (j, y) = v["names"].items()
         duel = "".join(f"、一騎打ち{turn_name(d['turn'])}（{'引き分け' if not d['winner'] else v['names'][d['winner']] + 'の勝ち'}）" for d in v["duels"])
         rout = "".join(f"、{turn_name(d['turn'])}に{v['names'][d['winner']]}が{'破る' if d['how'] == 'routed' else '潰滅させる'}" for d in v["routs"])
         out.append(f"- {x}×{y}: 交戦{len(v['turns'])}回、{x}が与えた損害{v['damage'][i]}、{y}が与えた損害{v['damage'][j]}{duel}{rout}")
-    out += ["", "## 最終の兵力", "", roster(sc, units, b["records"][-1]["after"]), ""]
+    out += ["", "## 最終の兵力", "", roster(sc, units, b["records"][-1]["after"] if b["records"] else b["initial"]["units"]), ""]
     return "\n".join(out)

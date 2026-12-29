@@ -84,6 +84,30 @@ python3 -m cortegis --scenario config/scenario_oborodani_week.json battle --seed
 
 観戦画面は `mockups/build.py` で作る（`mockups/oborodani-week.html`、`mockups/viewer.html`、`mockups/oborodani.html`）。
 
+## 毎時進む合戦
+
+実際の時刻に合わせて、1時間に1ターンずつ進める。開戦を朝6時にすると、合戦の中の時刻と実際の時刻がそろう。
+
+合戦を用意する（一度だけ。開戦は次の朝6時、日本時間）:
+
+```bash
+python3 -m cortegis --scenario config/scenario_oborodani_week.json start battles/live
+```
+
+今の時刻まで進める（毎時）:
+
+```bash
+python3 -m cortegis tick battles/live
+```
+
+画面を作り直す（毎時）:
+
+```bash
+python3 mockups/build.py battles/live --site site
+```
+
+`tick` は経過時間から進めるターン数を決めるので、実行が遅れても抜けても次で追いつく。続けて二度動かしても余分には進まない。`site/` を同じ場所に置き直せば、開いたままの画面も1分ごとに確かめて続きを取り込む。毎時の実行と、画面の置き場所は、まだ用意していない。
+
 ## 1合戦の記録
 
 | ファイル | 中身 |

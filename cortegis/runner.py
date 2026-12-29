@@ -22,12 +22,13 @@ def advance(state, records, scenario, cfg, generals):
     return step(state, replies, scenario, cfg)
 
 
-def run_battle(scenario, cfg, seed, names=None):
+def run_battle(scenario, cfg, seed, names=None, until=None):
+    """until を渡すと、そのターンまでで止める。"""
     names = names or {s: scenario["armies"][s]["strategist"] for s in SIDES}
     generals = {s: strategists.create(names[s]) for s in SIDES}
     state = new_battle(scenario, cfg, seed)
     initial, records = copy.deepcopy(state), []
-    while state["result"] is None:
+    while state["result"] is None and (until is None or state["turn"] < until):
         state, rec = advance(state, records, scenario, cfg, generals)
         records.append(rec)
     return {"initial": initial, "final": state, "records": records, "strategists": names}
