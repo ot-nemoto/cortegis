@@ -1,0 +1,1026 @@
+{
+ "turn": 144,
+ "armies": {
+  "west": {
+   "plan": "岬は壊走寸前、岩代と雪代で今度こそ仕留める。東には灘の馬が加勢に現れたので、早瀬はもう一射だけして中里村へ引く用意をする。",
+   "orders": [
+    {
+     "unit": "fukami",
+     "action": "defend",
+     "aim": "旗の下を守り、傷んだ隊の最後の役目を果たす"
+    },
+    {
+     "unit": "hayase",
+     "action": "attack",
+     "aim": "最後の一射で鮫島の兵をさらに散らす",
+     "target": "samejima"
+    },
+    {
+     "unit": "iwashiro",
+     "action": "attack",
+     "aim": "追い詰めた岬の旗を地に落とす",
+     "target": "misaki"
+    },
+    {
+     "unit": "yukishiro",
+     "action": "attack",
+     "aim": "南へ駆け、壊れた岬を逃がさない",
+     "target": "misaki"
+    },
+    {
+     "unit": "kuzumi",
+     "action": "move",
+     "aim": "木立に伏せ、早瀬を追う灘の馬を待つ",
+     "target": [
+      15,
+      22
+     ]
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "日が昇った。灘が南の野から早瀬へ突撃し、潮見と帆坂が北から射て支える。残り七時間、最後の一隊を取りに行く。",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "attack",
+     "aim": "目を輝かせ、朝日を背に弓の列へ突っ込む",
+     "target": "hayase"
+    },
+    {
+     "unit": "sakomizu",
+     "action": "move",
+     "aim": "癒えた隊を連れ、中浜村まで前へ戻る",
+     "target": [
+      46,
+      15
+     ]
+    },
+    {
+     "unit": "shiomi",
+     "action": "move",
+     "aim": "鮫島に道を空け、口の北から矢を合わせる",
+     "target": [
+      21,
+      20
+     ]
+    },
+    {
+     "unit": "isogai",
+     "action": "move",
+     "aim": "崩れた鮫島の代わりに後ろの盾となる",
+     "target": [
+      24,
+      20
+     ]
+    },
+    {
+     "unit": "nagisa",
+     "action": "defend",
+     "aim": "傷を癒しながら本陣の留守を預かる"
+    },
+    {
+     "unit": "misaki",
+     "action": "retreat",
+     "aim": "馬を捨てずに南西の隅へ逃れる",
+     "target": [
+      2,
+      31
+     ]
+    },
+    {
+     "unit": "hosaka",
+     "action": "move",
+     "aim": "突き崩された早瀬への追い討ちを狙う",
+     "target": [
+      22,
+      21
+     ]
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t144-01",
+   "type": "isolated",
+   "drama": 18,
+   "text": "早瀬小夜隊が西岸の街道で孤立した。近くに戦える味方がいない",
+   "unit": "hayase",
+   "place": "西岸の街道",
+   "foes": [
+    "nada",
+    "shiomi",
+    "hosaka"
+   ]
+  },
+  {
+   "id": "t144-02",
+   "type": "rout",
+   "drama": 45,
+   "text": "岩代重蔵隊が岬隼人隊を西岸の平地で破り、壊走させた",
+   "unit": "misaki",
+   "by": "iwashiro",
+   "helpers": [],
+   "place": "西岸の平地"
+  },
+  {
+   "id": "t144-03",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「馬を捨てずに南西の隅へ逃れる」は外れた。岬隼人隊は壊走した",
+   "unit": "misaki",
+   "aim": "馬を捨てずに南西の隅へ逃れる",
+   "outcome": "失敗"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "hayase",
+    "samejima"
+   ],
+   "names": [
+    "早瀬小夜",
+    "鮫島鉄心"
+   ],
+   "melee": false,
+   "place": "木霊の森近くの焼け跡",
+   "damage_by": {
+    "hayase": 99,
+    "samejima": 0
+   },
+   "factors": {
+    "hayase": {
+     "相性": 1.25,
+     "地形": 1.0,
+     "将": 1.0,
+     "士気": 1.12,
+     "構え": 1.0,
+     "追撃": 1.4,
+     "高低": 0.92,
+     "疲れ": 0.828,
+     "運": 0.915
+    }
+   }
+  },
+  {
+   "units": [
+    "hayase",
+    "hosaka"
+   ],
+   "names": [
+    "早瀬小夜",
+    "帆坂律"
+   ],
+   "melee": false,
+   "place": "西岸の平地",
+   "damage_by": {
+    "hayase": 0,
+    "hosaka": 40
+   },
+   "factors": {
+    "hosaka": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.01,
+     "士気": 1.038,
+     "構え": 0.85,
+     "高低": 1.0,
+     "疲れ": 0.936,
+     "運": 0.946
+    }
+   }
+  },
+  {
+   "units": [
+    "iwashiro",
+    "misaki"
+   ],
+   "names": [
+    "岩代重蔵",
+    "岬隼人"
+   ],
+   "melee": true,
+   "place": "西岸の平地",
+   "damage_by": {
+    "iwashiro": 124,
+    "misaki": 9
+   },
+   "factors": {
+    "iwashiro": {
+     "相性": 1.3,
+     "地形": 1.0,
+     "将": 1.004,
+     "士気": 1.116,
+     "構え": 1.053,
+     "高低": 0.92,
+     "疲れ": 0.78,
+     "運": 1.063
+    },
+    "misaki": {
+     "相性": 0.8,
+     "地形": 1.0,
+     "将": 0.998,
+     "士気": 0.804,
+     "構え": 0.4,
+     "高低": 1.08,
+     "疲れ": 0.748,
+     "運": 1.056
+    }
+   }
+  },
+  {
+   "units": [
+    "hayase",
+    "nada"
+   ],
+   "names": [
+    "早瀬小夜",
+    "灘梓"
+   ],
+   "melee": true,
+   "place": "西岸の街道",
+   "damage_by": {
+    "hayase": 0,
+    "nada": 125
+   },
+   "factors": {
+    "nada": {
+     "相性": 1.35,
+     "地形": 1.0,
+     "将": 1.018,
+     "士気": 1.074,
+     "構え": 1.0,
+     "高低": 1.0,
+     "疲れ": 0.932,
+     "運": 1.082
+    }
+   }
+  },
+  {
+   "units": [
+    "hayase",
+    "shiomi"
+   ],
+   "names": [
+    "早瀬小夜",
+    "潮見千景"
+   ],
+   "melee": false,
+   "place": "西岸の街道",
+   "damage_by": {
+    "hayase": 0,
+    "shiomi": 63
+   },
+   "factors": {
+    "shiomi": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.022,
+     "士気": 1.129,
+     "構え": 0.85,
+     "高低": 1.0,
+     "疲れ": 0.836,
+     "運": 0.944
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "旗の下を守り、傷んだ隊の最後の役目を果たす",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "attack",
+   "target": "samejima",
+   "aim": "最後の一射で鮫島の兵をさらに散らす",
+   "outcome": "成就",
+   "note": "鮫島鉄心隊は壊走を続けている"
+  },
+  {
+   "unit": "iwashiro",
+   "name": "岩代重蔵",
+   "side": "west",
+   "action": "attack",
+   "target": "misaki",
+   "aim": "追い詰めた岬の旗を地に落とす",
+   "outcome": "成就",
+   "note": "岬隼人隊は壊走した"
+  },
+  {
+   "unit": "yukishiro",
+   "name": "雪代冬馬",
+   "side": "west",
+   "action": "attack",
+   "target": "misaki",
+   "aim": "南へ駆け、壊れた岬を逃がさない",
+   "outcome": "途上",
+   "note": "岬隼人隊にはまだ届かなかった"
+  },
+  {
+   "unit": "kuzumi",
+   "name": "葛見凛",
+   "side": "west",
+   "action": "move",
+   "target": [
+    15,
+    22
+   ],
+   "aim": "木立に伏せ、早瀬を追う灘の馬を待つ",
+   "outcome": "途上",
+   "note": "中里村近くの街道まで進んだ"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "attack",
+   "target": "hayase",
+   "aim": "目を輝かせ、朝日を背に弓の列へ突っ込む",
+   "outcome": "前進",
+   "note": "早瀬小夜隊に損害125を与え、0を失った"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "move",
+   "target": [
+    46,
+    15
+   ],
+   "aim": "癒えた隊を連れ、中浜村まで前へ戻る",
+   "outcome": "成就",
+   "note": "中浜村に着いた"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "move",
+   "target": [
+    21,
+    20
+   ],
+   "aim": "鮫島に道を空け、口の北から矢を合わせる",
+   "outcome": "成就",
+   "note": "西岸の街道に着いた"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "move",
+   "target": [
+    24,
+    20
+   ],
+   "aim": "崩れた鮫島の代わりに後ろの盾となる",
+   "outcome": "途上",
+   "note": "西岸の街道まで進んだ"
+  },
+  {
+   "unit": "nagisa",
+   "name": "渚蔵之介",
+   "side": "east",
+   "action": "defend",
+   "target": null,
+   "aim": "傷を癒しながら本陣の留守を預かる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "misaki",
+   "name": "岬隼人",
+   "side": "east",
+   "action": "retreat",
+   "target": [
+    2,
+    31
+   ],
+   "aim": "馬を捨てずに南西の隅へ逃れる",
+   "outcome": "失敗",
+   "note": "岬隼人隊は壊走した"
+  },
+  {
+   "unit": "hosaka",
+   "name": "帆坂律",
+   "side": "east",
+   "action": "move",
+   "target": [
+    22,
+    21
+   ],
+   "aim": "突き崩された早瀬への追い討ちを狙う",
+   "outcome": "成就",
+   "note": "西岸の平地に着いた"
+  }
+ ],
+ "highlights": [
+  "t144-02",
+  "t144-01"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    30,
+    16
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "fukami": {
+   "pos": [
+    5,
+    24
+   ],
+   "troops": 339,
+   "morale": 63.2,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    18,
+    21
+   ],
+   "troops": 806,
+   "morale": 93.4,
+   "state": "normal"
+  },
+  "sawatari": {
+   "pos": [
+    11,
+    22
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "kuroyanagi": {
+   "pos": [
+    37,
+    15
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "kirishima": {
+   "pos": [
+    23,
+    17
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "iwashiro": {
+   "pos": [
+    5,
+    29
+   ],
+   "troops": 890,
+   "morale": 92.5,
+   "state": "normal"
+  },
+  "yukishiro": {
+   "pos": [
+    5,
+    26
+   ],
+   "troops": 761,
+   "morale": 90.7,
+   "state": "normal"
+  },
+  "hiyama": {
+   "pos": [
+    10,
+    21
+   ],
+   "troops": 0,
+   "morale": 0.8,
+   "state": "destroyed"
+  },
+  "kuzumi": {
+   "pos": [
+    16,
+    21
+   ],
+   "troops": 507,
+   "morale": 75.4,
+   "state": "normal"
+  },
+  "nada": {
+   "pos": [
+    22,
+    22
+   ],
+   "troops": 704,
+   "morale": 83.2,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    47,
+    15
+   ],
+   "troops": 495,
+   "morale": 74.7,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    21,
+    21
+   ],
+   "troops": 905,
+   "morale": 95.3,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    27,
+    18
+   ],
+   "troops": 267,
+   "morale": 61.0,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    7,
+    26
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "shiota": {
+   "pos": [
+    34,
+    17
+   ],
+   "troops": 0,
+   "morale": 2.0,
+   "state": "destroyed"
+  },
+  "samejima": {
+   "pos": [
+    20,
+    21
+   ],
+   "troops": 447,
+   "morale": 9.9,
+   "state": "routed"
+  },
+  "nagisa": {
+   "pos": [
+    55,
+    12
+   ],
+   "troops": 480,
+   "morale": 73.8,
+   "state": "normal"
+  },
+  "misaki": {
+   "pos": [
+    4,
+    29
+   ],
+   "troops": 349,
+   "morale": 23.1,
+   "state": "wavering"
+  },
+  "hosaka": {
+   "pos": [
+    22,
+    20
+   ],
+   "troops": 568,
+   "morale": 75.1,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    30,
+    16
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "八谷大橋近くの平地"
+  },
+  "fukami": {
+   "pos": [
+    5,
+    24
+   ],
+   "troops": 347,
+   "morale": 65.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "白嶺軍本陣"
+  },
+  "hayase": {
+   "pos": [
+    20,
+    21
+   ],
+   "troops": 578,
+   "morale": 65.9,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の街道"
+  },
+  "sawatari": {
+   "pos": [
+    11,
+    22
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "西岸の森"
+  },
+  "kuroyanagi": {
+   "pos": [
+    37,
+    15
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "東岸の平地"
+  },
+  "kirishima": {
+   "pos": [
+    23,
+    17
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "西岸の平地"
+  },
+  "iwashiro": {
+   "pos": [
+    4,
+    29
+   ],
+   "troops": 881,
+   "morale": 97.9,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の平地"
+  },
+  "yukishiro": {
+   "pos": [
+    5,
+    28
+   ],
+   "troops": 761,
+   "morale": 90.7,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の街道"
+  },
+  "hiyama": {
+   "pos": [
+    10,
+    21
+   ],
+   "troops": 0,
+   "morale": 0.8,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "西岸の街道"
+  },
+  "kuzumi": {
+   "pos": [
+    15,
+    21
+   ],
+   "troops": 507,
+   "morale": 75.4,
+   "state": "normal",
+   "wounded": false,
+   "place": "中里村近くの街道"
+  },
+  "nada": {
+   "pos": [
+    21,
+    21
+   ],
+   "troops": 704,
+   "morale": 84.2,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の街道"
+  },
+  "sakomizu": {
+   "pos": [
+    46,
+    15
+   ],
+   "troops": 495,
+   "morale": 74.7,
+   "state": "normal",
+   "wounded": false,
+   "place": "中浜村"
+  },
+  "shiomi": {
+   "pos": [
+    21,
+    20
+   ],
+   "troops": 905,
+   "morale": 96.3,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の街道"
+  },
+  "isogai": {
+   "pos": [
+    25,
+    18
+   ],
+   "troops": 267,
+   "morale": 61.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の街道"
+  },
+  "namikawa": {
+   "pos": [
+    7,
+    26
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "西岸の平地"
+  },
+  "shiota": {
+   "pos": [
+    34,
+    17
+   ],
+   "troops": 0,
+   "morale": 2.0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "東岸の平地"
+  },
+  "samejima": {
+   "pos": [
+    20,
+    19
+   ],
+   "troops": 348,
+   "morale": 0,
+   "state": "routed",
+   "wounded": false,
+   "place": "木霊の森近くの焼け跡"
+  },
+  "nagisa": {
+   "pos": [
+    55,
+    12
+   ],
+   "troops": 480,
+   "morale": 73.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "朱浜軍本陣"
+  },
+  "misaki": {
+   "pos": [
+    4,
+    30
+   ],
+   "troops": 225,
+   "morale": 5.6,
+   "state": "routed",
+   "wounded": false,
+   "place": "西岸の平地"
+  },
+  "hosaka": {
+   "pos": [
+    22,
+    21
+   ],
+   "troops": 568,
+   "morale": 76.1,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の平地"
+  }
+ },
+ "day": 7,
+ "hour": 5,
+ "night": false,
+ "condition": {
+  "takatori": {
+   "fatigue": 56,
+   "scattered": 395
+  },
+  "fukami": {
+   "fatigue": 0,
+   "scattered": 42
+  },
+  "hayase": {
+   "fatigue": 50,
+   "scattered": 134
+  },
+  "sawatari": {
+   "fatigue": 62,
+   "scattered": 339
+  },
+  "kuroyanagi": {
+   "fatigue": 92,
+   "scattered": 333
+  },
+  "kirishima": {
+   "fatigue": 37,
+   "scattered": 362
+  },
+  "iwashiro": {
+   "fatigue": 62,
+   "scattered": 45
+  },
+  "yukishiro": {
+   "fatigue": 43,
+   "scattered": 0
+  },
+  "hiyama": {
+   "fatigue": 49,
+   "scattered": 314
+  },
+  "kuzumi": {
+   "fatigue": 15,
+   "scattered": 104
+  },
+  "nada": {
+   "fatigue": 24,
+   "scattered": 0
+  },
+  "sakomizu": {
+   "fatigue": 16,
+   "scattered": 102
+  },
+  "shiomi": {
+   "fatigue": 48,
+   "scattered": 37
+  },
+  "isogai": {
+   "fatigue": 8,
+   "scattered": 232
+  },
+  "namikawa": {
+   "fatigue": 42,
+   "scattered": 283
+  },
+  "shiota": {
+   "fatigue": 56,
+   "scattered": 370
+  },
+  "samejima": {
+   "fatigue": 60,
+   "scattered": 213
+  },
+  "nagisa": {
+   "fatigue": 0,
+   "scattered": 0
+  },
+  "misaki": {
+   "fatigue": 70,
+   "scattered": 225
+  },
+  "hosaka": {
+   "fatigue": 23,
+   "scattered": 152
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.29,
+   "troops": 0.307,
+   "active": 5,
+   "total": 0.301
+  },
+  "east": {
+   "approach": 0.694,
+   "troops": 0.399,
+   "active": 6,
+   "total": 0.517
+  }
+ },
+ "result": null,
+ "traps": [
+  {
+   "pos": [
+    5,
+    23
+   ],
+   "side": "west",
+   "by": "iwashiro",
+   "turn": 43
+  },
+  {
+   "pos": [
+    13,
+    21
+   ],
+   "side": "west",
+   "by": "kuzumi",
+   "turn": 117
+  },
+  {
+   "pos": [
+    12,
+    21
+   ],
+   "side": "west",
+   "by": "kuzumi",
+   "turn": 123
+  }
+ ],
+ "seen": {
+  "west": [
+   "hosaka",
+   "misaki",
+   "nada",
+   "samejima",
+   "shiomi"
+  ],
+  "east": [
+   "fukami",
+   "hayase",
+   "iwashiro",
+   "kuzumi",
+   "yukishiro"
+  ]
+ },
+ "decoys": [],
+ "fires": [],
+ "burnt": [
+  [
+   24,
+   16
+  ],
+  [
+   25,
+   16
+  ],
+  [
+   24,
+   15
+  ],
+  [
+   24,
+   14
+  ],
+  [
+   25,
+   15
+  ],
+  [
+   20,
+   20
+  ],
+  [
+   20,
+   19
+  ],
+  [
+   19,
+   19
+  ]
+ ],
+ "fooled": {
+  "west": [],
+  "east": []
+ },
+ "angry": []
+}

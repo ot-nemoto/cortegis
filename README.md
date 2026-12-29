@@ -108,6 +108,16 @@ python3 tools/duel.py host /tmp/duel --until 150 --save battles/yatsudani-duel-1
 
 最初の対決の記録は `battles/yatsudani-duel-1`（[戦況報告](battles/yatsudani-duel-1/report.md)は、大きく動いた24の時刻だけ）、画面は `mockups/yatsudani-duel.html`。
 
+二戦目は `battles/yatsudani-duel-2`（[戦況報告](battles/yatsudani-duel-2/report.md)は25回分）、画面は `mockups/yatsudani-duel-2.html`。両軍師には一戦目のことを教えていない。
+
+| | 一戦目 | 二戦目 |
+|---|---|---|
+| 勝者 | 朱浜軍（本陣制圧） | 朱浜軍（時間切れの判定） |
+| 長さ | 97ターン | 150ターン |
+| 残る兵（白嶺・朱浜） | 39%・34% | 25%・37% |
+| 潰滅した隊（両軍計） | 6 | 9 |
+| 目立った手 | 橋への挑発、本陣への単騎駆け | 罠と伏兵の応酬、騎馬二隊の大迂回、森ごと焼く火計 |
+
 朧谷と八谷の観戦画面は立体で、回す、寄る、上や低くから見ることができる（`mockups/diorama.js`。描画に three.js 0.170.0 を配信元から読むため、開くときに通信が要る。読めないときは平面の地図になる）。山の高さと人の大きさは見やすく誇張し、小さな兵ひとりが約50人を表す。
 
 観戦画面は `mockups/build.py` で作る（`mockups/yatsudani.html`、`mockups/oborodani-week.html`、`mockups/viewer.html`、`mockups/oborodani.html`）。
