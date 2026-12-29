@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .draw import LEGEND, draw_map, roster
 from .engine import STATE_NAME
-from .record import load_battle, turn_name
+from .record import clock_name, load_battle, turn_name
 
 SPECIAL = ["序", "総評", "最も印象に残った部隊長"]
 
@@ -37,9 +37,14 @@ def build(folder):
         out.append(f"| {sc['armies'][u['side']]['name']} | {u['name']}（{u['kana']}） | {b['config']['arms'][u['arm']]['name']} | "
                    f"{b['config']['traits'][u['trait']]['name']} | {u['skill']['name']} |")
     out.append("")
+    sparse = any(r["turn"] not in text for r in b["records"])
+    if sparse:
+        out += ["大きく動いた時刻だけの報告。あいだの時刻は digest.md にある。", ""]
     for r in b["records"]:
         n = r["turn"]
-        out += [f"## {turn_name(n)}　{titles.get(n, '')}".rstrip("　"), "", text.get(n, "（報告なし）"), "", "```", draw_map(sc, units, r["after"]), "```", "",
+        if sparse and n not in text:
+            continue
+        out += [f"## {clock_name(r)}　{turn_name(n)}　{titles.get(n, '')}".replace("## 　", "## ").rstrip("　"), "", text.get(n, "（報告なし）"), "", "```", draw_map(sc, units, r["after"]), "```", "",
                 roster(sc, units, r["after"]), ""]
     out += ["## 決着", "", b["result"]["text"] + "。", ""]
     for k in SPECIAL[1:]:
@@ -56,14 +61,26 @@ def check(folder):
     skills = [u["skill"]["name"] for u in units.values()]
     keyword = {"一騎打ち": ("duel",), "孤立": ("isolated",), "挟み撃ち": ("pincer",), "挟撃": ("pincer",), "潰滅": ("destroyed", "army_broken"),
                "負傷": ("duel",), "手傷": ("duel",)}
+    spans, first = {}, 0  # 飛び飛びの報告は、前の報告のあとからそのターンまでを受け持つ
+    for n in sorted(k for k in text if isinstance(k, int)):
+        spans[n], first = b["records"][first:n], n
+    sparse = len(spans) < len(b["records"])
     types = set()  # これまでに起きた出来事の種類。前のターンの振り返りは食い違いとしない
     for r in b["records"]:
         n, t = r["turn"], text.get(r["turn"], "")
+        if sparse and n not in spans:
+            types |= {e["type"] for e in r["events"]}
+            continue
+        span = spans[n] if sparse else [r]
+        story = "".join(e["text"] for x in span for e in x["events"])
+        if sparse:  # 軍師が作戦で名を挙げた相手は、去ったあとでも語ってよい
+            plans = "".join(a["plan"] for x in span for a in x["armies"].values())
+            story += "".join(u["name"] for u in units.values() if u["name"][:2] in plans)
         size = len(re.sub(r"\s", "", t))
         if not 200 <= size <= 300:
             bad.append(f"{turn_name(n)}: 文字数が{size}字")
         types |= {e["type"] for e in r["events"]}
-        fired = {e["skill"] for e in r["events"] if e["type"] == "skill"}
+        fired = {e["skill"] for x in span for e in x["events"] if e["type"] == "skill"}
         for name in skills:  # スキルは発動したターンにだけ書く
             if name in t and name not in fired:
                 bad.append(f"{turn_name(n)}: 発動していないスキル「{name}」")
@@ -74,9 +91,14 @@ def check(folder):
             if word in t and not types & set(kinds):
                 bad.append(f"{turn_name(n)}: 「{word}」にあたる出来事が記録にない")
         for i, u in units.items():
-            if (u["name"] in t or u["name"][:2] in t) and r["before"][i]["state"] == "destroyed":
+            if (u["name"] in t or u["name"][:2] in t) and span[0]["before"][i]["state"] == "destroyed" and u["name"] not in story:
                 bad.append(f"{turn_name(n)}: すでに潰滅した{u['name']}が登場")
-        known = numbers(r)
+        known = set().union(*map(numbers, span))
+        if sparse:  # 何刻かにまたがる損害と、両軍の兵の合計も事実として扱う
+            for i in units:
+                line = [span[0]["before"][i]["troops"]] + [x["after"][i]["troops"] for x in span]
+                known |= {a - c for k, a in enumerate(line) for c in line[k:]}
+            known |= {sum(r["after"][i]["troops"] for i, u in units.items() if u["side"] == s) for s in ("west", "east")}
         for v in re.findall(r"\d+", t):
             if int(v) not in known:
                 bad.append(f"{turn_name(n)}: 数字{v}が記録に見当たらない")

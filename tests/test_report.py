@@ -17,6 +17,14 @@ class TestReport(unittest.TestCase):
             report.build(copy)
             self.assertEqual((copy / "report.md").read_text("utf-8"), (SAMPLE / "report.md").read_text("utf-8"))
 
+    def test_sparse_report(self):
+        """大きく動いた時刻だけの報告も検査でき、その時刻だけが載る。"""
+        duel = SAMPLE.parent / "yatsudani-duel-1"
+        self.assertEqual(report.check(duel), [])
+        text = (duel / "report.md").read_text("utf-8")
+        self.assertIn("第九十七刻", text)
+        self.assertNotIn("（報告なし）", text)
+
     def test_check_finds_errors(self):
         with tempfile.TemporaryDirectory() as d:
             copy = Path(d) / "b"

@@ -106,7 +106,7 @@ python3 tools/duel.py host /tmp/duel --until 150 --save battles/yatsudani-duel-1
 
 軍師には `/tmp/duel/west`（または `east`）の `brief.md` を読ませ、`wait` と `send` をくり返させる。命令書は `replies.json`、軍師の読みは `councils.json` に残り、`verify` はその命令書から合戦を再現する。フォルダーは分けてあるが、互いのファイルを読めないように閉じてはいない。
 
-最初の対決の記録は `battles/yatsudani-duel-1`、画面は `mockups/yatsudani-duel.html`。
+最初の対決の記録は `battles/yatsudani-duel-1`（[戦況報告](battles/yatsudani-duel-1/report.md)は、大きく動いた24の時刻だけ）、画面は `mockups/yatsudani-duel.html`。
 
 朧谷と八谷の観戦画面は立体で、回す、寄る、上や低くから見ることができる（`mockups/diorama.js`。描画に three.js 0.170.0 を配信元から読むため、開くときに通信が要る。読めないときは平面の地図になる）。山の高さと人の大きさは見やすく誇張し、小さな兵ひとりが約50人を表す。
 
