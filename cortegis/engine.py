@@ -47,6 +47,9 @@ class _Turn:
         self.events, self.clashes, self.results = [], [], []
         self.moved = {i: 0 for i in self.units}
         self.field = self.board.field
+        self.long = self.field.get("calendar")  # 何日も続く戦だけの決まり（昼夜、疲れ、回復）
+        self.board.set_turn(self.turn)
+        self.fought0 = {i for i, u in self.units.items() if u.get("fought")}
         self.seen0 = {s: self.board.visible(self.units, s) for s in SIDES}
         self.hidden0 = {i for i, u in self.units.items() if alive(u) and i not in self.seen0[foe(u["side"])]
                         and self.board.tdata(u["pos"]).get("conceal")} if self.field else set()
@@ -114,6 +117,8 @@ class _Turn:
         self.combat()
         if self.field:
             self.set_traps()
+        if self.long:
+            self.weariness()
         self.morale_phase()
         self.rally()
         self.rescues()
@@ -128,8 +133,43 @@ class _Turn:
             "order_results": self.results, "highlights": self.highlights(), "before": self.start,
             "after": {i: {"pos": u["pos"], "troops": u["troops"], "morale": u["morale"], "state": u["state"], "wounded": u["wounded"],
                           "place": self.board.place(u["pos"])} for i, u in self.units.items()},
+            **({"day": self.board.day, "hour": self.board.hour, "night": self.board.night,
+                "condition": {i: {"fatigue": u.get("fatigue", 0), "scattered": u.get("scattered", 0)} for i, u in self.units.items()}} if self.long else {}),
             "score": self.s["score"], "result": self.s["result"],
             **({"traps": copy.deepcopy(self.s["traps"]), "seen": {s: sorted(self.board.visible(self.units, s)) for s in SIDES}} if self.field else {})}
+
+    # ---- 疲れと回復（何日も続く戦だけ） ----
+    def weariness(self):
+        """戦いと行軍で疲れ、休むと癒える。本陣や押さえた村で休めば、散った兵の一部が戻る。"""
+        c = self.long
+        for u in self.units.values():
+            if not alive(u):
+                continue
+            uid, lost = u["id"], sum(self.taken[u["id"]].values())
+            busy = bool(lost or self.dealt[uid])
+            u["fought"] = busy
+            u["scattered"] = u.get("scattered", 0) + int(lost * c["return_rate"])
+            tired = u.get("fatigue", 0)
+            if busy or self.moved[uid] or u["state"] == "routed":
+                tired += (c["tire_fight"] if busy else 0) + (c["tire_march"] if self.moved[uid] else 0) + (c["tire_night"] if self.board.night else 0)
+            elif u.get("trap_work") or self.stance[uid]["action"] == "trap":
+                tired += c["tire_march"]
+            else:
+                home = self.shelter(u)
+                tired -= c["rest_shelter"] if home else c["rest"]
+                if home and u["scattered"]:
+                    back = min(u["scattered"], c["return_per_turn"])
+                    u["scattered"] -= back
+                    u["troops"] = min(u["initial"], u["troops"] + back)
+            u["fatigue"] = max(0, min(100, tired))
+
+    def shelter(self, u):
+        """休める場所にいるか。自軍の本陣か、自軍が押さえている村の近く。"""
+        r = self.long["shelter_range"]
+        if dist(pos(u), self.board.hq[u["side"]]) <= r:
+            return True
+        return any(m.get("kind") == "village" and self.s["landmark_owner"].get(m["id"]) == u["side"] and dist(pos(u), p) <= r
+                   for p, m in self.board.landmarks.items())
 
     # ---- 視界と罠（広い戦場だけ） ----
     def scout(self):
@@ -200,7 +240,7 @@ class _Turn:
                 if prey:
                     v = min(prey, key=lambda v: (dist(pos(u), pos(v)), v["troops"]))
                     new, why = {"action": "attack", "target": v["id"]}, f"逃げる{v['name']}隊の首を追った"
-            if new and self.rng.random() < t["chance"]:
+            if new and self.rng.random() < t["chance"] * self.field.get("trait_rate", 1):
                 new.update(unit=uid, aim=order.get("aim", ""))
                 self.stance[uid] = new
                 self.ev("defiance", f"{u['name']}は{ACTION_NAME[order['action']]}の命令に従わず、{why}", unit=uid, trait=t["name"],
@@ -223,17 +263,25 @@ class _Turn:
                 target = self.stance[uid]["target"]
                 helped = [v for v in needy if target == v["id"] or target in self.danger0[v["id"]]]
                 if fired and helped:
-                    mp[uid] += sk["effect"]["move"]
+                    mp[uid] += self.field.get("skill_move", sk["effect"]["move"])
                     v = min(helped, key=lambda v: v["morale"])
-                    self.skill_event(u, f"危機の{v['name']}隊へ向け、行軍力が{sk['effect']['move']}増した", ally=v["id"])
-        self.walk(mp, first)
+                    self.skill_event(u, f"危機の{v['name']}隊へ向け、行軍力が{self.field.get('skill_move', sk['effect']['move'])}増した", ally=v["id"])
+        if self.long:  # 1時間で越えられない地形は、何時間もかけて越える
+            for uid in mp:
+                mp[uid] = min(self.long["march_cap"], mp[uid] + self.units[uid].get("march", 0))
+        short = self.walk(mp, first)
+        if self.long:
+            for uid in mp:
+                self.units[uid]["march"] = mp[uid] if uid in short else 0
         for u in self.units.values():
             if u["state"] == "routed" and not self.moved[u["id"]] and dist(pos(u), self.board.hq[u["side"]]) > 1:
                 self.ev("trapped", f"壊走中の{u['name']}隊は{self.board.place(pos(u))}で退路を塞がれ、逃げられなかった", unit=u["id"],
                         place=self.board.place(pos(u)))
 
     def walk(self, mp, first):
-        for _ in range(int(max(mp.values(), default=0))):
+        short = set()
+        for _ in range(int(max(mp.values(), default=0)) + bool(self.long)):
+            short = set()
             occ = {pos(u): u for u in self.units.values() if alive(u)}
             want = {}
             for uid, left in mp.items():
@@ -243,8 +291,10 @@ class _Turn:
                 if nxt is None:
                     continue
                 cost = self.board.enter_cost(pos(self.units[uid]), nxt, self.units[uid]["arm"])
-                if left >= cost or first[uid]:
+                if left >= cost or (first[uid] and not self.long):
                     want[uid] = (nxt, cost)
+                else:
+                    short.add(uid)
             if not want:
                 break
             for uid in self.resolve_steps(want, occ):
@@ -259,6 +309,7 @@ class _Turn:
                 u = self.units[uid]
                 if self.moved[uid] and active(u) and self.foes(u, 1, True):
                     mp[uid] = 0
+        return short
 
     def want(self, u, occ):
         """この部隊が次に入りたいマス。動かないなら None。"""
@@ -345,7 +396,7 @@ class _Turn:
     def fire(self, u):
         if u["id"] in self.skill_used or not active(u):
             return False
-        if self.rng.random() < u["skill"]["chance"]:
+        if self.rng.random() < u["skill"]["chance"] * self.field.get("skill_rate", 1):
             self.skill_used.add(u["id"])
             return True
         return False
@@ -367,11 +418,11 @@ class _Turn:
                 self.skill_event(u, f"{v['name']}隊の士気が{old:.0f}から{v['morale']:.0f}へ上がった", ally=v["id"])
 
     def strike_skill(self, u, t, melee):
-        w = u["skill"]["when"]
+        w, cap = u["skill"]["when"], self.field.get("moved_cap", 99)
         if u["skill"]["phase"] != "strike" or not active(t):
             return False
         ok = ((not w.get("melee") or melee) and (not w.get("ranged") or not melee)
-              and self.moved[u["id"]] >= w.get("moved_min", 0) and self.moved[t["id"]] >= w.get("target_moved_min", 0)
+              and self.moved[u["id"]] >= min(w.get("moved_min", 0), cap) and self.moved[t["id"]] >= min(w.get("target_moved_min", 0), cap)
               and ("terrain" not in w or self.board.ground(pos(u)) & set(w["terrain"]))
               and (not w.get("target_weak") or t["state"] == "wavering" or t["troops"] <= t["initial"] * 0.55)
               and (not w.get("outnumbered") or u["troops"] < t["troops"] * 0.9))
@@ -445,7 +496,16 @@ class _Turn:
 
     def surprises(self, aims):
         """身を隠せる場所で、相手に気づかれていなかった隊の最初の一撃は奇襲になる。"""
-        self.surprise = set()
+        self.surprise, self.raid = set(), set()
+        if self.board.night:
+            for a, b in sorted(aims.items()):
+                if a in self.fought0 or b in self.fought0 or self.stance[a]["action"] not in ("attack", "move") or not active(self.units[b]):
+                    continue
+                if self.stance[b]["action"] in ("defend", "wait") and b not in self.raid:
+                    self.raid.add(a)
+                    self.shift(self.units[b], self.long["night_raid_morale"])
+                    place = self.board.place(pos(self.units[b]))
+                    self.ev("night_raid", f"{self.n(a)}隊が夜の闇にまぎれ、{place}で休む{self.n(b)}隊に夜襲をかけた", unit=a, target=b, place=place)
         by = {}
         for a, b in sorted(aims.items()):
             u, t = self.units[a], self.units[b]
@@ -522,6 +582,12 @@ class _Turn:
             m["高低"] = round(1 + max(-f["height_attack_max"], min(f["height_attack_max"], gap)), 3)
             if u["id"] in self.surprise:
                 m["奇襲"] = f["ambush_attack"]
+        if self.long:
+            m["疲れ"] = round(1 - self.long["tired_attack"] * u.get("fatigue", 0) / 100, 3)
+            if self.board.night:
+                m["夜"] = self.long["night_attack"] if melee else self.long["night_shot"]
+            if u["id"] in self.raid:
+                m["夜襲"] = self.long["night_raid_attack"]
         m["運"] = round(1 + self.rng.uniform(-1, 1) * c["random_spread"], 3)
         used = self.strike_skill(u, t, melee)
         if used:

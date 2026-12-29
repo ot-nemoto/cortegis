@@ -66,7 +66,21 @@ python3 -m cortegis --scenario config/scenario_oborodani.json battle --seed 125 
 - 数値は `config/balance_wide.json`（`balance.json` への上書き）にある。地形は `python3 tools/make_map.py 5 --write` で作った。種を変えると別の地形になるが、地名と布陣は手で合わせる。
 - [100合戦の集計](results/batch-100-oborodani/summary.md)
 
-観戦画面は `mockups/build.py` で作る（`mockups/viewer.html`、`mockups/oborodani.html`）。
+### 七日間の戦（1ターン1時間、最大150ターン）
+
+朧谷と同じ地形で、何日も続く戦を動かす。1マスは約1km、戦場は約31×19kmとみなす。
+
+```bash
+python3 -m cortegis --scenario config/scenario_oborodani_week.json battle --seed 57 --out battles/oborodani-week-57
+```
+
+- **行軍**: 1ターンに槍・弓は街道2マス、平地1マス。騎馬は街道3マス、平地1マス。森や山は何時間もかけて越える。
+- **昼と夜**: 開戦は朝6時。19時から翌5時までは夜で、視界は3マス、攻撃は弱まる。戦っていない敵の陣に忍び寄れば夜襲になる。
+- **疲れと回復**: 戦いと行軍で疲れ、攻撃が最大4割弱まる。本陣や押さえた村の近くで休むと、失った兵の4割までが少しずつ戻る。
+- **軍議**: 仮の軍師 `campaign` は毎朝5時に策を選び直す。五日目からは決戦を挑む（大きく優勢なら三日目から）。
+- 数値は `config/balance_week.json`。[100合戦の集計](results/batch-100-oborodani-week/summary.md)
+
+観戦画面は `mockups/build.py` で作る（`mockups/oborodani-week.html`、`mockups/viewer.html`、`mockups/oborodani.html`）。
 
 ## 1合戦の記録
 

@@ -5,11 +5,12 @@ from .board import SIDES, Board, active, alive, foe
 from .orders import ACTIONS, FIELD_ACTIONS
 
 _PUBLIC_EVENTS = {"skill", "duel", "rout", "destroyed", "rally", "steadied", "wavering", "isolated", "trapped", "pincer", "rescue",
-                  "relief", "landmark", "first_clash", "hq_breach", "ambush", "trap_sprung", "trap_spotted"}
+                  "relief", "landmark", "first_clash", "hq_breach", "ambush", "trap_sprung", "trap_spotted", "night_raid"}
 
 
 def build_view(state, scenario, cfg, side, records):
-    board = Board(scenario, cfg)
+    board = Board(scenario, cfg).set_turn(state["turn"] + 1)
+    long = board.field.get("calendar")
     fog, seen = bool(board.field), board.visible(state["units"], side)
     mine = {i for i, u in state["units"].items() if u["side"] == side}
     units = []
@@ -20,9 +21,11 @@ def build_view(state, scenario, cfg, side, records):
         d["mine"], d["can_order"] = u["side"] == side, u["side"] == side and active(u)
         if u["side"] == side:
             d.update({k: copy.deepcopy(u[k]) for k in ("trait", "persona", "valor", "command", "wit", "wounded", "skill")})
+            if long:
+                d.update(fatigue=u.get("fatigue", 0), scattered=u.get("scattered", 0))
         units.append(d)
     history = []
-    for r in records:
+    for r in records[-long["history_turns"]:] if long else records:
         history.append({
             "turn": r["turn"], "my_plan": r["armies"][side]["plan"], "my_orders": copy.deepcopy(r["armies"][side]["orders"]),
             "my_results": [copy.deepcopy(x) for x in r["order_results"] if x["side"] == side],
@@ -37,6 +40,8 @@ def build_view(state, scenario, cfg, side, records):
                  "last_seen": {i: k for i, k in copy.deepcopy(state["known"][side]).items() if i not in seen and k["state"] != "destroyed"},
                  "my_traps": [copy.deepcopy(t) for t in state["traps"] if t["side"] == side],
                  "traps_made": {i: state["units"][i].get("traps_made", 0) for i in sorted(mine)}}
+    if long:
+        extra.update(day=board.day, hour=board.hour, night=board.night, landmark_owner=dict(state["landmark_owner"]))
     return {
         **extra,
         "turn": state["turn"] + 1, "max_turns": cfg["max_turns"], "seed": state["seed"], "side": side,

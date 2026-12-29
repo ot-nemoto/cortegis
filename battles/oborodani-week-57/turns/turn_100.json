@@ -1,0 +1,487 @@
+{
+ "turn": 100,
+ "armies": {
+  "west": {
+   "plan": "決戦。動ける隊をすべて出し、敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "fukami",
+     "action": "retreat",
+     "aim": "いったん下げて立て直す"
+    },
+    {
+     "unit": "hayase",
+     "action": "attack",
+     "aim": "磯貝巌隊を破る",
+     "target": "isogai"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "決戦。動ける隊をすべて出し、敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "sakomizu",
+     "action": "move",
+     "aim": "敵本陣を突く",
+     "target": [
+      3,
+      12
+     ]
+    },
+    {
+     "unit": "shiomi",
+     "action": "attack",
+     "aim": "早瀬小夜隊を破る",
+     "target": "hayase"
+    },
+    {
+     "unit": "isogai",
+     "action": "attack",
+     "aim": "潮見千景隊と力を合わせて早瀬小夜隊を破る",
+     "target": "hayase"
+    },
+    {
+     "unit": "namikawa",
+     "action": "move",
+     "aim": "上の瀬を押さえる",
+     "target": [
+      14,
+      3
+     ]
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t100-01",
+   "type": "isolated",
+   "drama": 18,
+   "text": "早瀬小夜隊が下里村で孤立した。近くに戦える味方がいない",
+   "unit": "hayase",
+   "place": "下里村",
+   "foes": [
+    "shiomi",
+    "isogai"
+   ]
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "hayase",
+    "isogai"
+   ],
+   "names": [
+    "早瀬小夜",
+    "磯貝巌"
+   ],
+   "melee": true,
+   "place": "下里村近くの街道",
+   "damage_by": {
+    "hayase": 31,
+    "isogai": 25
+   },
+   "factors": {
+    "hayase": {
+     "相性": 1.25,
+     "地形": 1.0,
+     "将": 0.969,
+     "士気": 0.968,
+     "構え": 1.0,
+     "高低": 1.0,
+     "疲れ": 0.94,
+     "運": 1.004
+    },
+    "isogai": {
+     "相性": 0.85,
+     "地形": 0.833,
+     "将": 0.998,
+     "士気": 0.964,
+     "構え": 1.0,
+     "高低": 1.0,
+     "疲れ": 0.72,
+     "運": 1.047
+    }
+   }
+  },
+  {
+   "units": [
+    "hayase",
+    "shiomi"
+   ],
+   "names": [
+    "早瀬小夜",
+    "潮見千景"
+   ],
+   "melee": false,
+   "place": "下里村近くの街道",
+   "damage_by": {
+    "hayase": 0,
+    "shiomi": 55
+   },
+   "factors": {
+    "shiomi": {
+     "相性": 1.0,
+     "地形": 0.833,
+     "将": 1.022,
+     "士気": 1.104,
+     "構え": 1.0,
+     "高低": 1.0,
+     "疲れ": 0.876,
+     "運": 1.011
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "retreat",
+   "target": null,
+   "aim": "いったん下げて立て直す",
+   "outcome": "成就",
+   "note": "無事に間合いを取った"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "attack",
+   "target": "isogai",
+   "aim": "磯貝巌隊を破る",
+   "outcome": "前進",
+   "note": "磯貝巌隊に損害31を与え、25を失った"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "move",
+   "target": [
+    3,
+    12
+   ],
+   "aim": "敵本陣を突く",
+   "outcome": "途上",
+   "note": "鴉の森近くの街道まで進んだ"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "attack",
+   "target": "hayase",
+   "aim": "早瀬小夜隊を破る",
+   "outcome": "前進",
+   "note": "早瀬小夜隊に損害55を与え、0を失った"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "attack",
+   "target": "hayase",
+   "aim": "潮見千景隊と力を合わせて早瀬小夜隊を破る",
+   "outcome": "前進",
+   "note": "早瀬小夜隊に損害25を与え、31を失った"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "move",
+   "target": [
+    14,
+    3
+   ],
+   "aim": "上の瀬を押さえる",
+   "outcome": "途上",
+   "note": "動けなかった"
+  }
+ ],
+ "highlights": [
+  "t100-01"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    6,
+    11
+   ],
+   "troops": 311,
+   "morale": 6.0,
+   "state": "routed"
+  },
+  "fukami": {
+   "pos": [
+    5,
+    12
+   ],
+   "troops": 284,
+   "morale": 43.0,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    8,
+    11
+   ],
+   "troops": 339,
+   "morale": 59.5,
+   "state": "normal"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "kuroyanagi": {
+   "pos": [
+    10,
+    11
+   ],
+   "troops": 0,
+   "morale": 22.6,
+   "state": "destroyed"
+  },
+  "nada": {
+   "pos": [
+    10,
+    10
+   ],
+   "troops": 0,
+   "morale": 24.7,
+   "state": "destroyed"
+  },
+  "sakomizu": {
+   "pos": [
+    14,
+    10
+   ],
+   "troops": 672,
+   "morale": 85.3,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    10,
+    10
+   ],
+   "troops": 747,
+   "morale": 89.8,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    8,
+    10
+   ],
+   "troops": 406,
+   "morale": 58.7,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    15,
+    4
+   ],
+   "troops": 405,
+   "morale": 65.9,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    4,
+    12
+   ],
+   "troops": 308,
+   "morale": 6.0,
+   "state": "routed",
+   "wounded": false,
+   "place": "白嶺軍本陣近くの街道"
+  },
+  "fukami": {
+   "pos": [
+    3,
+    12
+   ],
+   "troops": 284,
+   "morale": 45.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "白嶺軍本陣"
+  },
+  "hayase": {
+   "pos": [
+    8,
+    11
+   ],
+   "troops": 259,
+   "morale": 47.5,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": true,
+   "place": "鴉の森近くの平地"
+  },
+  "kuroyanagi": {
+   "pos": [
+    10,
+    11
+   ],
+   "troops": 0,
+   "morale": 22.6,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "下里村近くの平地"
+  },
+  "nada": {
+   "pos": [
+    10,
+    10
+   ],
+   "troops": 0,
+   "morale": 24.7,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "sakomizu": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 672,
+   "morale": 85.3,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "shiomi": {
+   "pos": [
+    9,
+    10
+   ],
+   "troops": 747,
+   "morale": 89.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "isogai": {
+   "pos": [
+    8,
+    10
+   ],
+   "troops": 375,
+   "morale": 53.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "namikawa": {
+   "pos": [
+    15,
+    4
+   ],
+   "troops": 405,
+   "morale": 66.9,
+   "state": "normal",
+   "wounded": false,
+   "place": "上の瀬近くの街道"
+  }
+ },
+ "day": 5,
+ "hour": 9,
+ "night": false,
+ "condition": {
+  "takatori": {
+   "fatigue": 22,
+   "scattered": 86
+  },
+  "fukami": {
+   "fatigue": 39,
+   "scattered": 114
+  },
+  "hayase": {
+   "fatigue": 21,
+   "scattered": 206
+  },
+  "sawatari": {
+   "fatigue": 47,
+   "scattered": 397
+  },
+  "kuroyanagi": {
+   "fatigue": 28,
+   "scattered": 201
+  },
+  "nada": {
+   "fatigue": 96,
+   "scattered": 268
+  },
+  "sakomizu": {
+   "fatigue": 5,
+   "scattered": 0
+  },
+  "shiomi": {
+   "fatigue": 38,
+   "scattered": 51
+  },
+  "isogai": {
+   "fatigue": 76,
+   "scattered": 181
+  },
+  "namikawa": {
+   "fatigue": 0,
+   "scattered": 25
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.2,
+   "troops": 0.17,
+   "active": 2,
+   "total": 0.182
+  },
+  "east": {
+   "approach": 0.767,
+   "troops": 0.44,
+   "active": 4,
+   "total": 0.571
+  }
+ },
+ "result": null,
+ "traps": [],
+ "seen": {
+  "west": [
+   "isogai",
+   "sakomizu",
+   "shiomi"
+  ],
+  "east": [
+   "hayase",
+   "takatori"
+  ]
+ }
+}

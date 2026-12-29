@@ -1,11 +1,12 @@
 """広い戦場（標高、視界、伏兵、罠）の検査。"""
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
 from cortegis.board import SIDES, Board, merge, pos
 from cortegis.engine import new_battle, step
-from cortegis.record import load
+from cortegis.record import clock_name, load, load_battle, load_setting, save_battle, turn_name
 from cortegis.runner import run_battle
 from cortegis.view import build_view
 
@@ -74,6 +75,61 @@ class Field(unittest.TestCase):
         u = {"pos": [11, 5]}
         self.assertFalse(self.b.can_see((5, 5), u, 20))
 
+
+class Week(unittest.TestCase):
+    """何日も続く戦（昼夜、疲れ、回復）の検査。"""
+
+    def setUp(self):
+        self.cfg, self.sc = load_setting(ROOT / "config/balance.json", ROOT / "config/scenario_oborodani_week.json")
+        self.s = new_battle(self.sc, self.cfg, 1)
+        for u in self.s["units"].values():
+            u["trait"], u["skill"]["chance"] = "calm", 0
+
+    def go(self, west=WAIT, east=WAIT):
+        self.s, rec = step(self.s, {"west": west, "east": east}, self.sc, self.cfg)
+        return rec
+
+    def test_clock(self):
+        self.assertEqual(clock_name({"day": 2, "hour": 0}), "二日目 未明12時")
+        self.assertEqual([turn_name(n) for n in (99, 100, 101, 120, 150)], ["第九十九刻", "第百刻", "第百一刻", "第百二十刻", "第百五十刻"])
+        self.s["turn"] = 12
+        self.assertFalse(self.go()["night"])  # 初日の18時
+        self.assertTrue(self.go()["night"])  # 初日の19時
+
+    def test_rest_returns_the_scattered(self):
+        u = self.s["units"]["takatori"]
+        u.update(troops=500, fatigue=50, scattered=100, pos=list(Board(self.sc, self.cfg).hq["west"]))
+        self.go()
+        u = self.s["units"]["takatori"]
+        c = self.cfg["field"]["calendar"]
+        self.assertEqual((u["troops"], u["fatigue"], u["scattered"]), (500 + c["return_per_turn"], 50 - c["rest_shelter"], 100 - c["return_per_turn"]))
+
+    def test_slow_ground_takes_hours(self):
+        """1時間で越えられない森へも、歩き続ければ入れる。1ターンに動けるのは街道で2マスまで。"""
+        rec = [self.go({"plan": "", "orders": [{"unit": "takatori", "action": "move", "target": list(Board(self.sc, self.cfg).hq["east"]), "aim": ""}]}) for _ in range(12)]
+        steps = [abs(r["after"]["takatori"]["pos"][0] - r["before"]["takatori"]["pos"][0]) + abs(r["after"]["takatori"]["pos"][1] - r["before"]["takatori"]["pos"][1]) for r in rec]
+        self.assertLessEqual(max(steps), 3)
+        self.assertGreater(sum(steps), 6)
+
+    def test_hundredth_turn_loads_in_order(self):
+        b = run_battle(self.sc, merge(self.cfg, {"max_turns": 101}), 57)
+        with tempfile.TemporaryDirectory() as d:
+            save_battle(Path(d), b, self.sc, self.cfg)
+            self.assertEqual([r["turn"] for r in load_battle(Path(d))["records"]], list(range(1, 102)))
+
+    def test_night_raid(self):
+        self.s["turn"] = 16
+        for u in self.s["units"].values():
+            u["pos"] = list(Board(self.sc, self.cfg).hq[u["side"]])
+        self.s["units"]["takatori"]["pos"], self.s["units"]["nada"]["pos"] = [14, 9], [16, 9]
+        order = {"plan": "", "orders": [{"unit": "takatori", "action": "attack", "target": "nada", "aim": ""}]}
+        ev = [e["type"] for _ in range(3) for e in self.go(order)["events"]]
+        self.assertEqual(ev.count("night_raid"), 1)  # 戦いが始まったあとは夜襲にならない
+
+    def test_same_seed(self):
+        cfg = merge(self.cfg, {"max_turns": 40})
+        a, b = (json.dumps(run_battle(self.sc, cfg, 5)) for _ in range(2))
+        self.assertEqual(a, b)
 
 if __name__ == "__main__":
     unittest.main()

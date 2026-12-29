@@ -22,6 +22,16 @@ def active(unit):
     return unit["state"] in ("normal", "wavering")
 
 
+def clock(cfg, turn):
+    """ターン番号を (何日目, 時, 夜か) にする。1ターンは1時間。昼夜のない戦場では (1, None, False)。"""
+    c = cfg.get("field", {}).get("calendar")
+    if not c:
+        return 1, None, False
+    total = c["start_hour"] + max(turn, 1) - 1
+    hour = total % 24
+    return total // 24 + 1, hour, hour >= c["night_from"] or hour < c["night_to"]
+
+
 def merge(base, extra):
     """設定の上書き。extra にある項目だけを差し替えた新しい辞書を返す。"""
     out = dict(base)
@@ -41,6 +51,7 @@ class Board:
         self.cfg = cfg
         self.field = cfg.get("field", {})  # 広い戦場用の設定。ない戦場では標高も視界も働かない
         self.heights = scenario.get("height")
+        self.night = False
         self.w, self.h = len(self.rows[0]), len(self.rows)
         self.landmarks = {tuple(m["pos"]): m for m in scenario["landmarks"]}
         self.hq = {s: tuple(scenario["armies"][s]["hq"]) for s in SIDES}
@@ -57,6 +68,11 @@ class Board:
 
     def cost(self, p):
         return self.tdata(p)["cost"]
+
+    def set_turn(self, turn):
+        """昼夜のある戦場で、そのターンの時刻を決める。"""
+        self.day, self.hour, self.night = clock(self.cfg, turn)
+        return self
 
     def height(self, p):
         return int(self.heights[p[1]][p[0]]) if self.heights else 0
@@ -81,6 +97,8 @@ class Board:
         if d <= 1:
             return True
         far = reach or f["sight"] + f["sight_per_height"] * self.height(a)
+        if self.night:
+            far = min(far, f["calendar"]["night_sight"])
         hide = self.tdata(b).get("conceal")
         if hide:
             far = min(far, f["ambush_conceal"] if target.get("lurking") else hide)

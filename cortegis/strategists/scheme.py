@@ -62,7 +62,7 @@ class SchemeStrategist(RuleStrategist):
         wood = min((m for m in own if m["kind"] == "forest"), key=lambda m: _d(m["pos"], bridge["pos"]))
         hill = min((m for m in own if m["kind"] == "hill"), key=lambda m: _d(m["pos"], wood["pos"]))
         village = min((m for m in own if m["kind"] == "village"), key=lambda m: _d(m["pos"], hq))
-        scheme = rng.choice(sorted(SCHEMES))
+        scheme = self._choose(view, rng)
         roles, hide = {}, self._hides(view, wood["pos"], bridge["pos"])
         gate = self._road_near(view, bridge["pos"], hq, 4)  # 橋を渡った敵が踏む街道
 
@@ -95,6 +95,9 @@ class SchemeStrategist(RuleStrategist):
         return {"scheme": scheme, "phase": "strike" if scheme == "press" else "prepare", "roles": roles, "say": say,
                 "wood": wood["pos"], "bridge": bridge["pos"],
                 "gate2": self._road_near(view, bridge["pos"], hq, 7)}
+
+    def _choose(self, view, rng):
+        return rng.choice(sorted(SCHEMES))
 
     @staticmethod
     def _cells(view, near, reach, kind):

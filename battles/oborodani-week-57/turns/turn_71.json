@@ -1,0 +1,500 @@
+{
+ "turn": 71,
+ "armies": {
+  "west": {
+   "plan": "日が暮れた。兵を休ませ、明日に備える",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "defend",
+     "aim": "夜に備えて兵を休ませる"
+    },
+    {
+     "unit": "fukami",
+     "action": "defend",
+     "aim": "退いて兵を立て直す"
+    },
+    {
+     "unit": "hayase",
+     "action": "retreat",
+     "aim": "退いて兵を立て直す",
+     "target": [
+      8,
+      11
+     ]
+    },
+    {
+     "unit": "kuroyanagi",
+     "action": "defend",
+     "aim": "退いて兵を立て直す"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "夜襲。闇にまぎれて敵の陣を突く",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "retreat",
+     "aim": "退いて兵を立て直す",
+     "target": [
+      27,
+      6
+     ]
+    },
+    {
+     "unit": "sakomizu",
+     "action": "defend",
+     "aim": "夜に備えて兵を休ませる"
+    },
+    {
+     "unit": "shiomi",
+     "action": "defend",
+     "aim": "退いて兵を立て直す"
+    },
+    {
+     "unit": "isogai",
+     "action": "defend",
+     "aim": "退いて兵を立て直す"
+    },
+    {
+     "unit": "namikawa",
+     "action": "attack",
+     "aim": "早瀬小夜隊の寝込みを襲う",
+     "target": "hayase"
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t71-01",
+   "type": "isolated",
+   "drama": 18,
+   "text": "浪川宗八隊が大橋近くの街道で孤立した。近くに戦える味方がいない",
+   "unit": "namikawa",
+   "place": "大橋近くの街道",
+   "foes": [
+    "hayase"
+   ]
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "hayase",
+    "namikawa"
+   ],
+   "names": [
+    "早瀬小夜",
+    "浪川宗八"
+   ],
+   "melee": true,
+   "place": "大橋近くの街道",
+   "damage_by": {
+    "hayase": 5,
+    "namikawa": 79
+   },
+   "factors": {
+    "hayase": {
+     "相性": 0.85,
+     "地形": 1.0,
+     "将": 0.98,
+     "士気": 0.801,
+     "構え": 0.4,
+     "高低": 1.0,
+     "疲れ": 0.756,
+     "夜": 0.75,
+     "運": 1.094
+    },
+    "namikawa": {
+     "相性": 1.35,
+     "地形": 1.0,
+     "将": 1.008,
+     "士気": 1.069,
+     "構え": 1.053,
+     "高低": 1.0,
+     "疲れ": 0.872,
+     "夜": 0.75,
+     "運": 1.062
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "夜に備えて兵を休ませる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "retreat",
+   "target": [
+    8,
+    11
+   ],
+   "aim": "退いて兵を立て直す",
+   "outcome": "苦戦",
+   "note": "退く途中で追撃を受けた"
+  },
+  {
+   "unit": "kuroyanagi",
+   "name": "黒柳団蔵",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "retreat",
+   "target": [
+    27,
+    6
+   ],
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "無事に間合いを取った"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "defend",
+   "target": null,
+   "aim": "夜に備えて兵を休ませる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "defend",
+   "target": null,
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "defend",
+   "target": null,
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "attack",
+   "target": "hayase",
+   "aim": "早瀬小夜隊の寝込みを襲う",
+   "outcome": "前進",
+   "note": "早瀬小夜隊に損害79を与え、5を失った"
+  }
+ ],
+ "highlights": [
+  "t71-01"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    9,
+    11
+   ],
+   "troops": 700,
+   "morale": 61.7,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    4,
+    12
+   ],
+   "troops": 524,
+   "morale": 60.0,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    18,
+    8
+   ],
+   "troops": 419,
+   "morale": 22.4,
+   "state": "wavering"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "kuroyanagi": {
+   "pos": [
+    4,
+    11
+   ],
+   "troops": 518,
+   "morale": 76.1,
+   "state": "normal"
+  },
+  "nada": {
+   "pos": [
+    19,
+    8
+   ],
+   "troops": 443,
+   "morale": 64.8,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    26,
+    7
+   ],
+   "troops": 672,
+   "morale": 85.3,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    25,
+    6
+   ],
+   "troops": 757,
+   "morale": 82.6,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    27,
+    8
+   ],
+   "troops": 684,
+   "morale": 86.0,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    18,
+    9
+   ],
+   "troops": 619,
+   "morale": 82.1,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    9,
+    11
+   ],
+   "troops": 700,
+   "morale": 62.7,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村近くの平地"
+  },
+  "fukami": {
+   "pos": [
+    4,
+    12
+   ],
+   "troops": 532,
+   "morale": 62.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "白嶺軍本陣近くの街道"
+  },
+  "hayase": {
+   "pos": [
+    16,
+    8
+   ],
+   "troops": 340,
+   "morale": 10.5,
+   "state": "wavering",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": true,
+   "place": "鴉の森近くの平地"
+  },
+  "kuroyanagi": {
+   "pos": [
+    4,
+    11
+   ],
+   "troops": 526,
+   "morale": 76.6,
+   "state": "normal",
+   "wounded": false,
+   "place": "白嶺軍本陣近くの街道"
+  },
+  "nada": {
+   "pos": [
+    22,
+    8
+   ],
+   "troops": 443,
+   "morale": 65.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "上里村近くの街道"
+  },
+  "sakomizu": {
+   "pos": [
+    26,
+    7
+   ],
+   "troops": 672,
+   "morale": 85.3,
+   "state": "normal",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの街道"
+  },
+  "shiomi": {
+   "pos": [
+    25,
+    6
+   ],
+   "troops": 765,
+   "morale": 84.6,
+   "state": "normal",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの平地"
+  },
+  "isogai": {
+   "pos": [
+    27,
+    8
+   ],
+   "troops": 692,
+   "morale": 86.5,
+   "state": "normal",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの森"
+  },
+  "namikawa": {
+   "pos": [
+    17,
+    8
+   ],
+   "troops": 614,
+   "morale": 80.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  }
+ },
+ "day": 4,
+ "hour": 4,
+ "night": true,
+ "condition": {
+  "takatori": {
+   "fatigue": 0,
+   "scattered": 0
+  },
+  "fukami": {
+   "fatigue": 0,
+   "scattered": 52
+  },
+  "hayase": {
+   "fatigue": 70,
+   "scattered": 260
+  },
+  "sawatari": {
+   "fatigue": 47,
+   "scattered": 397
+  },
+  "kuroyanagi": {
+   "fatigue": 0,
+   "scattered": 54
+  },
+  "nada": {
+   "fatigue": 56,
+   "scattered": 118
+  },
+  "sakomizu": {
+   "fatigue": 0,
+   "scattered": 0
+  },
+  "shiomi": {
+   "fatigue": 11,
+   "scattered": 44
+  },
+  "isogai": {
+   "fatigue": 0,
+   "scattered": 59
+  },
+  "namikawa": {
+   "fatigue": 41,
+   "scattered": 2
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.567,
+   "troops": 0.42,
+   "active": 4,
+   "total": 0.478
+  },
+  "east": {
+   "approach": 0.4,
+   "troops": 0.637,
+   "active": 5,
+   "total": 0.542
+  }
+ },
+ "result": null,
+ "traps": [],
+ "seen": {
+  "west": [
+   "namikawa"
+  ],
+  "east": [
+   "hayase"
+  ]
+ }
+}

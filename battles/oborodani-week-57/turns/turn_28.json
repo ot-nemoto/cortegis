@@ -1,0 +1,528 @@
+{
+ "turn": 28,
+ "armies": {
+  "west": {
+   "plan": "高地の構え。碁石山と鴉の森を固め、寄せてくる敵を討つ",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "defend",
+     "aim": "下里村に控え、敵の側面をうかがう"
+    },
+    {
+     "unit": "fukami",
+     "action": "retreat",
+     "aim": "退いて兵を立て直す",
+     "target": [
+      8,
+      11
+     ]
+    },
+    {
+     "unit": "hayase",
+     "action": "defend",
+     "aim": "碁石山の上に陣取る"
+    },
+    {
+     "unit": "sawatari",
+     "action": "trap",
+     "aim": "敵の通り道に罠を張る"
+    },
+    {
+     "unit": "kuroyanagi",
+     "action": "defend",
+     "aim": "下里村に控え、敵の側面をうかがう"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "正面からの押しから総攻めへ。敵を討ち、本陣を目指す",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "attack",
+     "aim": "深見静馬隊を破る",
+     "target": "fukami"
+    },
+    {
+     "unit": "sakomizu",
+     "action": "attack",
+     "aim": "灘梓隊と力を合わせて深見静馬隊を破る",
+     "target": "fukami"
+    },
+    {
+     "unit": "shiomi",
+     "action": "attack",
+     "aim": "灘梓隊と力を合わせて深見静馬隊を破る",
+     "target": "fukami"
+    },
+    {
+     "unit": "isogai",
+     "action": "attack",
+     "aim": "灘梓隊と力を合わせて深見静馬隊を破る",
+     "target": "fukami"
+    },
+    {
+     "unit": "namikawa",
+     "action": "retreat",
+     "aim": "退いて兵を立て直す",
+     "target": [
+      27,
+      6
+     ]
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t28-01",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「灘梓隊と力を合わせて深見静馬隊を破る」は外れた。深見静馬隊に届く前に、沢渡伊織隊に行く手を阻まれた",
+   "unit": "sakomizu",
+   "aim": "灘梓隊と力を合わせて深見静馬隊を破る",
+   "outcome": "阻止"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "sakomizu",
+    "sawatari"
+   ],
+   "names": [
+    "迫水烈",
+    "沢渡伊織"
+   ],
+   "melee": true,
+   "place": "鴉の森近くの街道",
+   "damage_by": {
+    "sakomizu": 120,
+    "sawatari": 126
+   },
+   "factors": {
+    "sakomizu": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.01,
+     "士気": 1.103,
+     "構え": 1.0,
+     "高低": 1.0,
+     "疲れ": 0.948,
+     "運": 1.087
+    },
+    "sawatari": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.008,
+     "士気": 1.15,
+     "構え": 1.0,
+     "高低": 1.0,
+     "疲れ": 0.984,
+     "運": 0.924
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "下里村に控え、敵の側面をうかがう",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "retreat",
+   "target": [
+    8,
+    11
+   ],
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "無事に間合いを取った"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "碁石山の上に陣取る",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "trap",
+   "target": null,
+   "aim": "敵の通り道に罠を張る",
+   "outcome": "途上",
+   "note": "罠を仕掛けている"
+  },
+  {
+   "unit": "kuroyanagi",
+   "name": "黒柳団蔵",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "下里村に控え、敵の側面をうかがう",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "attack",
+   "target": "fukami",
+   "aim": "深見静馬隊を破る",
+   "outcome": "途上",
+   "note": "深見静馬隊にはまだ届かなかった"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "attack",
+   "target": "fukami",
+   "aim": "灘梓隊と力を合わせて深見静馬隊を破る",
+   "outcome": "阻止",
+   "note": "深見静馬隊に届く前に、沢渡伊織隊に行く手を阻まれた"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "attack",
+   "target": "fukami",
+   "aim": "灘梓隊と力を合わせて深見静馬隊を破る",
+   "outcome": "途上",
+   "note": "深見静馬隊にはまだ届かなかった"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "attack",
+   "target": "fukami",
+   "aim": "灘梓隊と力を合わせて深見静馬隊を破る",
+   "outcome": "途上",
+   "note": "深見静馬隊にはまだ届かなかった"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "retreat",
+   "target": [
+    27,
+    6
+   ],
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "無事に間合いを取った"
+  }
+ ],
+ "highlights": [
+  "t28-01"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    8,
+    11
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    14,
+    10
+   ],
+   "troops": 544,
+   "morale": 19.0,
+   "state": "wavering"
+  },
+  "hayase": {
+   "pos": [
+    10,
+    14
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    7,
+    11
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal"
+  },
+  "nada": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 1000,
+   "morale": 94,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    15,
+    10
+   ],
+   "troops": 877,
+   "morale": 89.6,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    15,
+    8
+   ],
+   "troops": 1000,
+   "morale": 95,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    19,
+    10
+   ],
+   "troops": 1000,
+   "morale": 99,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    19,
+    8
+   ],
+   "troops": 373,
+   "morale": 38.0,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    8,
+    11
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村"
+  },
+  "fukami": {
+   "pos": [
+    11,
+    9
+   ],
+   "troops": 544,
+   "morale": 20.0,
+   "state": "wavering",
+   "wounded": false,
+   "place": "西岸の平地"
+  },
+  "hayase": {
+   "pos": [
+    10,
+    14
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "碁石山"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    10
+   ],
+   "troops": 880,
+   "morale": 86.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "kuroyanagi": {
+   "pos": [
+    7,
+    11
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "nada": {
+   "pos": [
+    14,
+    10
+   ],
+   "troops": 1000,
+   "morale": 95,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋近くの街道"
+  },
+  "sakomizu": {
+   "pos": [
+    13,
+    10
+   ],
+   "troops": 751,
+   "morale": 72.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "鴉の森近くの街道"
+  },
+  "shiomi": {
+   "pos": [
+    15,
+    9
+   ],
+   "troops": 1000,
+   "morale": 96,
+   "state": "normal",
+   "wounded": false,
+   "place": "大橋"
+  },
+  "isogai": {
+   "pos": [
+    18,
+    10
+   ],
+   "troops": 1000,
+   "morale": 100,
+   "state": "normal",
+   "wounded": false,
+   "place": "東岸の平地"
+  },
+  "namikawa": {
+   "pos": [
+    22,
+    8
+   ],
+   "troops": 373,
+   "morale": 39.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "上里村近くの街道"
+  }
+ },
+ "day": 2,
+ "hour": 9,
+ "night": false,
+ "condition": {
+  "takatori": {
+   "fatigue": 0,
+   "scattered": 0
+  },
+  "fukami": {
+   "fatigue": 61,
+   "scattered": 179
+  },
+  "hayase": {
+   "fatigue": 0,
+   "scattered": 0
+  },
+  "sawatari": {
+   "fatigue": 10,
+   "scattered": 48
+  },
+  "kuroyanagi": {
+   "fatigue": 0,
+   "scattered": 0
+  },
+  "nada": {
+   "fatigue": 1,
+   "scattered": 0
+  },
+  "sakomizu": {
+   "fatigue": 20,
+   "scattered": 98
+  },
+  "shiomi": {
+   "fatigue": 1,
+   "scattered": 0
+  },
+  "isogai": {
+   "fatigue": 5,
+   "scattered": 0
+  },
+  "namikawa": {
+   "fatigue": 54,
+   "scattered": 246
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.367,
+   "troops": 0.885,
+   "active": 5,
+   "total": 0.678
+  },
+  "east": {
+   "approach": 0.6,
+   "troops": 0.825,
+   "active": 5,
+   "total": 0.735
+  }
+ },
+ "result": null,
+ "traps": [
+  {
+   "pos": [
+    18,
+    8
+   ],
+   "side": "east",
+   "by": "isogai",
+   "turn": 10
+  }
+ ],
+ "seen": {
+  "west": [
+   "isogai",
+   "nada",
+   "sakomizu",
+   "shiomi"
+  ],
+  "east": [
+   "fukami",
+   "sawatari"
+  ]
+ }
+}

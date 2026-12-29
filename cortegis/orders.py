@@ -19,6 +19,7 @@ def validate(state, board, side, reply):
     どんな壊れた返答が来ても例外を出さない（AI軍師の出力を直接受けるため）。
     """
     units = state["units"]
+    board.set_turn(state["turn"])
     seen = board.visible(units, side)
     mine = [u for u in units.values() if u["side"] == side and active(u)]
     bad, orders = [], {}

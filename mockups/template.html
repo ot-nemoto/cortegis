@@ -48,6 +48,7 @@ p.row{cursor:default;color:var(--sub);grid-template-columns:5em minmax(0,1fr)}
 <div class="eyes" id="eyes" hidden><button data-eye="all" aria-pressed="true">全体を見る</button><button data-eye="west">白嶺軍の目</button><button data-eye="east">朱浜軍の目</button></div>
 <div class="power"><span id="pw"></span><div class="bar"><i id="pb"></i><b></b></div><span id="pe"></span></div>
 <div class="ctl"><button id="prev" aria-label="前の刻へ">前</button><input id="turn" type="range" min="0" aria-label="ターン"><button id="next" aria-label="次の刻へ">次</button><button id="play">再生</button></div>
+<div class="eyes" id="jump" hidden><button data-day="-1">前の朝へ</button><button data-day="1">次の朝へ</button><button id="hot">次の見どころへ</button></div>
 <div class="cols"><article><h2 id="ttl" aria-live="polite"></h2><div id="text"></div></article>
 <aside><h3>この刻の見どころ</h3><ul id="ev"></ul><h3>部隊長</h3><div id="who"></div></aside></div>
 <div class="armies"><section><h3>白嶺軍</h3><div id="aw"></div></section><section class="e"><h3>朱浜軍</h3><div id="ae"></div></section></div>
@@ -112,11 +113,11 @@ const ids=Object.keys(D.units);
 const icon={spear:'M0-15V15M-6-6L0-17L6-6z',cavalry:'M-12 12V-4Q-12-14 0-14T12-4V12',bow:'M-6-15Q14 0-6 15zM-12 0H9'};
 const unit=i=>{const u=D.units[i],w=u.side=='west',f=w?'#fff':'#c9301c',k=w?'#16211a':'#fff';
  return `<g class="u" id="u-${i}" data-u="${i}" tabindex="0" role="button" aria-label="${esc(u.name)}"><g class="in"><rect class="ring" x="-40" y="-46" width="80" height="88" rx="5" fill="${f}" stroke="#16211a" stroke-width="3"/><text y="14" x="-7" text-anchor="middle" font-size="54" font-weight="700" fill="${k}">${u.glyph}</text><path d="${icon[u.arm]}" transform="translate(27 -26) scale(.72)" fill="none" stroke="${k}" stroke-width="4"/><rect x="-33" y="26" width="66" height="9" fill="${k}" opacity=".25"/><rect class="hp" x="-33" y="26" height="9" fill="${k}"/></g><text class="tag" y="-52" text-anchor="middle" font-size="${F?44:27}" font-weight="700" fill="${F?'#16211a':'var(--ink)'}" stroke="${F?'#dfe5c4':'var(--field)'}" stroke-width="7" paint-order="stroke"></text></g>`};
-$('map').innerHTML=g+'<g id="fog"></g><g id="fx"></g>'+ids.map(unit).join('');
+$('map').innerHTML=g+'<rect id="dark" width="100%" height="100%" fill="#0b1a3d" opacity="0"/><g id="fog"></g><g id="fx"></g>'+ids.map(unit).join('');
 $('turn').max=LAST;
 function who(){const u=D.units[sel],a=D.turns[t].after[sel];
  if(eye!='all'&&u.side!=eye&&!D.turns[t].seen[eye].includes(sel)){sel=ids.find(i=>D.units[i].side==eye);return who()}
- $('who').innerHTML=`<p><b>${esc(u.name)}</b>　${esc(u.kana)}</p><p>${u.armname}・${esc(u.trait)}　${ST[a.s]}${a.w?'・負傷':''}</p><p>兵 ${a.n} / ${u.initial}　士気 ${a.m}</p><p>${esc(u.persona)}</p><p>固有スキル「${esc(u.skill)}」　${esc(u.skilltext)}</p>`;
+ $('who').innerHTML=`<p><b>${esc(u.name)}</b>　${esc(u.kana)}</p><p>${u.armname}・${esc(u.trait)}　${ST[a.s]}${a.w?'・負傷':''}</p><p>兵 ${a.n} / ${u.initial}　士気 ${a.m}${(z=>z==null?'':`　疲れ ${z}`)((D.turns[t].tired||{})[sel])}</p><p>${esc(u.persona)}</p><p>固有スキル「${esc(u.skill)}」　${esc(u.skilltext)}</p>`;
  document.querySelectorAll('[data-u]').forEach(e=>e.classList.toggle('on',e.dataset.u==sel))}
 const big=F?1.18:1;
 function show(){const T=D.turns[t],P=D.turns[Math.max(0,t-1)];
@@ -129,6 +130,7 @@ function show(){const T=D.turns[t],P=D.turns[Math.max(0,t-1)];
  $('pw').textContent='白 '+S.west;$('pe').textContent='朱 '+S.east;$('pb').style.width=S.west/(S.west+S.east)*100+'%';
  let fx='';
  const hid=i=>eye!='all'&&D.units[i].side!=eye&&!T.seen[eye].includes(i);
+ $('dark').setAttribute('opacity',T.night?.5:0);
  if(F){$('fog').innerHTML=eye=='all'?'':T.sight[eye].flatMap((row,y)=>[...row].map((c,x)=>c=='1'?'':`<rect x="${x*C}" y="${y*C}" width="${C+1}" height="${C+1}"/>`)).join('');$('fog').setAttribute('fill','#0c140f');$('fog').setAttribute('opacity','.5');
   T.traps.filter(z=>eye=='all'||z.side==eye).forEach(z=>{const [a,b]=at(z.pos);fx+=`<g stroke="${z.side=='west'?'#fff':'#c9301c'}" stroke-width="14"><circle cx="${a}" cy="${b}" r="44" fill="#16211a" stroke-width="7"/><path d="M${a-22} ${b-22}l44 44M${a+22} ${b-22}l-44 44"/></g>`})}
  document.querySelectorAll('[data-eye]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.eye==eye));
@@ -146,7 +148,10 @@ const go=n=>{t=Math.max(0,Math.min(LAST,n));show()};
 const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='再生'};
 $('turn').addEventListener('input',e=>{stop();go(+e.target.value)});
 $('prev').addEventListener('click',()=>{stop();go(t-1)});$('next').addEventListener('click',()=>{stop();go(t+1)});
-$('play').addEventListener('click',()=>{if(timer)return stop();if(t==LAST)go(0);$('play').textContent='止める';timer=setInterval(()=>{go(t+1);if(t==LAST)stop()},2500)});
+$('play').addEventListener('click',()=>{if(timer)return stop();if(t==LAST)go(0);$('play').textContent='止める';timer=setInterval(()=>{go(t+1);if(t==LAST)stop()},LAST>40?900:2500)});
+if(LAST>40){$('jump').hidden=false;const day=n=>D.turns[n].name.split('日目')[0],dawn=D.turns.flatMap((T,n)=>n&&(n==1||day(n)!=day(n-1))?[n==1?1:Math.min(LAST,n+6)]:[]);
+ $('jump').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stop();
+  if(b.id=='hot')go((n=>n<0?LAST:n)(D.turns.findIndex((T,n)=>n>t&&T.hot)));else go(b.dataset.day>0?dawn.find(n=>n>t)??LAST:dawn.filter(n=>n<t).pop()??0)})}
 $('eyes').addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(b){eye=b.dataset.eye;show()}});
 const pick=e=>{const n=e.target.closest('[data-u]');if(n){sel=n.dataset.u;who()}};
 document.addEventListener('click',pick);

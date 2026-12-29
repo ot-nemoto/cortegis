@@ -1,0 +1,496 @@
+{
+ "turn": 107,
+ "armies": {
+  "west": {
+   "plan": "傷ついた隊を下げ、守りを固めて立て直す",
+   "orders": [
+    {
+     "unit": "fukami",
+     "action": "attack",
+     "aim": "本陣に迫る潮見千景隊を討つ",
+     "target": "shiomi"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "決戦。動ける隊をすべて出し、敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "sakomizu",
+     "action": "attack",
+     "aim": "深見静馬隊を破る",
+     "target": "fukami"
+    },
+    {
+     "unit": "shiomi",
+     "action": "attack",
+     "aim": "迫水烈隊と力を合わせて深見静馬隊を破る",
+     "target": "fukami"
+    },
+    {
+     "unit": "isogai",
+     "action": "defend",
+     "aim": "退いて兵を立て直す"
+    },
+    {
+     "unit": "namikawa",
+     "action": "attack",
+     "aim": "迫水烈隊と力を合わせて深見静馬隊を破る",
+     "target": "fukami"
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t107-01",
+   "type": "pincer",
+   "drama": 25,
+   "text": "迫水烈と潮見千景が深見静馬隊を下里村近くの街道で二方向から攻め立てた",
+   "attackers": [
+    "sakomizu",
+    "shiomi"
+   ],
+   "target": "fukami",
+   "full": false,
+   "place": "下里村近くの街道"
+  },
+  {
+   "id": "t107-02",
+   "type": "destroyed",
+   "drama": 60,
+   "text": "迫水烈隊が深見静馬隊を下里村近くの街道で潰滅させた（潮見千景も攻めに加わる）。深見静馬は残兵41とともに戦場を離れた",
+   "unit": "fukami",
+   "by": "sakomizu",
+   "helpers": [
+    "shiomi"
+   ],
+   "place": "下里村近くの街道",
+   "was": "normal"
+  },
+  {
+   "id": "t107-03",
+   "type": "gap",
+   "drama": 12,
+   "text": "白嶺軍の狙い「本陣に迫る潮見千景隊を討つ」は外れた。深見静馬隊は潰滅した",
+   "unit": "fukami",
+   "aim": "本陣に迫る潮見千景隊を討つ",
+   "outcome": "失敗"
+  },
+  {
+   "id": "t107-04",
+   "type": "army_broken",
+   "drama": 100,
+   "text": "白嶺軍に戦える部隊がなくなった。朱浜軍の勝利",
+   "winner": "east"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "fukami",
+    "shiomi"
+   ],
+   "names": [
+    "深見静馬",
+    "潮見千景"
+   ],
+   "melee": true,
+   "place": "下里村近くの街道",
+   "damage_by": {
+    "fukami": 15,
+    "shiomi": 56
+   },
+   "factors": {
+    "fukami": {
+     "相性": 0.85,
+     "地形": 1.0,
+     "将": 0.992,
+     "士気": 0.836,
+     "構え": 1.0,
+     "高低": 1.0,
+     "疲れ": 0.884,
+     "運": 1.064
+    },
+    "shiomi": {
+     "相性": 1.25,
+     "地形": 1.0,
+     "将": 0.965,
+     "士気": 1.087,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "高低": 1.0,
+     "疲れ": 0.732,
+     "運": 0.89
+    }
+   }
+  },
+  {
+   "units": [
+    "fukami",
+    "sakomizu"
+   ],
+   "names": [
+    "深見静馬",
+    "迫水烈"
+   ],
+   "melee": true,
+   "place": "西岸の平地",
+   "damage_by": {
+    "fukami": 0,
+    "sakomizu": 100
+   },
+   "factors": {
+    "sakomizu": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.0,
+     "士気": 1.084,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "高低": 1.08,
+     "疲れ": 0.956,
+     "運": 0.991
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "attack",
+   "target": "shiomi",
+   "aim": "本陣に迫る潮見千景隊を討つ",
+   "outcome": "失敗",
+   "note": "深見静馬隊は潰滅した"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "attack",
+   "target": "fukami",
+   "aim": "深見静馬隊を破る",
+   "outcome": "成就",
+   "note": "深見静馬隊は潰滅した"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "attack",
+   "target": "fukami",
+   "aim": "迫水烈隊と力を合わせて深見静馬隊を破る",
+   "outcome": "成就",
+   "note": "深見静馬隊は潰滅した"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "defend",
+   "target": null,
+   "aim": "退いて兵を立て直す",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "attack",
+   "target": "fukami",
+   "aim": "迫水烈隊と力を合わせて深見静馬隊を破る",
+   "outcome": "途上",
+   "note": "深見静馬隊にはまだ届かなかった"
+  }
+ ],
+ "highlights": [
+  "t107-04",
+  "t107-02"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    4,
+    12
+   ],
+   "troops": 293,
+   "morale": 6.0,
+   "state": "routed"
+  },
+  "fukami": {
+   "pos": [
+    5,
+    11
+   ],
+   "troops": 197,
+   "morale": 30.2,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    5,
+    11
+   ],
+   "troops": 0,
+   "morale": 21.0,
+   "state": "destroyed"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "kuroyanagi": {
+   "pos": [
+    10,
+    11
+   ],
+   "troops": 0,
+   "morale": 22.6,
+   "state": "destroyed"
+  },
+  "nada": {
+   "pos": [
+    10,
+    10
+   ],
+   "troops": 0,
+   "morale": 24.7,
+   "state": "destroyed"
+  },
+  "sakomizu": {
+   "pos": [
+    6,
+    10
+   ],
+   "troops": 672,
+   "morale": 85.3,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    6,
+    11
+   ],
+   "troops": 701,
+   "morale": 86.0,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    8,
+    11
+   ],
+   "troops": 356,
+   "morale": 55.4,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    7,
+    11
+   ],
+   "troops": 405,
+   "morale": 69.3,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    4,
+    12
+   ],
+   "troops": 291,
+   "morale": 6.0,
+   "state": "routed",
+   "wounded": false,
+   "place": "白嶺軍本陣近くの街道"
+  },
+  "fukami": {
+   "pos": [
+    5,
+    11
+   ],
+   "troops": 0,
+   "morale": 7.7,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "hayase": {
+   "pos": [
+    5,
+    11
+   ],
+   "troops": 0,
+   "morale": 21.0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "sawatari": {
+   "pos": [
+    12,
+    9
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": true,
+   "place": "鴉の森近くの平地"
+  },
+  "kuroyanagi": {
+   "pos": [
+    10,
+    11
+   ],
+   "troops": 0,
+   "morale": 22.6,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "下里村近くの平地"
+  },
+  "nada": {
+   "pos": [
+    10,
+    10
+   ],
+   "troops": 0,
+   "morale": 24.7,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "sakomizu": {
+   "pos": [
+    5,
+    10
+   ],
+   "troops": 672,
+   "morale": 85.3,
+   "state": "normal",
+   "wounded": false,
+   "place": "西岸の平地"
+  },
+  "shiomi": {
+   "pos": [
+    6,
+    11
+   ],
+   "troops": 686,
+   "morale": 86.2,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村近くの街道"
+  },
+  "isogai": {
+   "pos": [
+    8,
+    11
+   ],
+   "troops": 364,
+   "morale": 59.4,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村"
+  },
+  "namikawa": {
+   "pos": [
+    7,
+    12
+   ],
+   "troops": 405,
+   "morale": 69.3,
+   "state": "normal",
+   "wounded": false,
+   "place": "下里村近くの平地"
+  }
+ },
+ "day": 5,
+ "hour": 16,
+ "night": false,
+ "condition": {
+  "takatori": {
+   "fatigue": 22,
+   "scattered": 86
+  },
+  "fukami": {
+   "fatigue": 35,
+   "scattered": 196
+  },
+  "hayase": {
+   "fatigue": 47,
+   "scattered": 277
+  },
+  "sawatari": {
+   "fatigue": 47,
+   "scattered": 397
+  },
+  "kuroyanagi": {
+   "fatigue": 28,
+   "scattered": 201
+  },
+  "nada": {
+   "fatigue": 96,
+   "scattered": 268
+  },
+  "sakomizu": {
+   "fatigue": 18,
+   "scattered": 0
+  },
+  "shiomi": {
+   "fatigue": 73,
+   "scattered": 75
+  },
+  "isogai": {
+   "fatigue": 64,
+   "scattered": 165
+  },
+  "namikawa": {
+   "fatigue": 7,
+   "scattered": 25
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.0,
+   "troops": 0.058,
+   "active": 0,
+   "total": 0.035
+  },
+  "east": {
+   "approach": 0.867,
+   "troops": 0.425,
+   "active": 4,
+   "total": 0.602
+  }
+ },
+ "result": {
+  "winner": "east",
+  "how": "army_broken",
+  "turn": 107,
+  "text": "白嶺軍に戦える部隊がなくなった。朱浜軍の勝利"
+ },
+ "traps": [],
+ "seen": {
+  "west": [
+   "namikawa",
+   "sakomizu",
+   "shiomi"
+  ],
+  "east": [
+   "takatori"
+  ]
+ }
+}

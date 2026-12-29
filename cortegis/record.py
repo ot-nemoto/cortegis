@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from .board import SIDES
+from .board import SIDES, merge
 from .draw import draw_map, roster
 from .engine import ACTION_NAME, STATE_NAME
 
@@ -10,10 +10,22 @@ KANJI = "〇一二三四五六七八九"
 
 
 def turn_name(n):
+    if n >= 100:
+        rest = turn_name(n - 100)[1:-1] if n > 100 else ""
+        return f"第百{rest}刻"
     if n < 10:
         return f"第{KANJI[n]}刻"
     tens = ("" if n < 20 else KANJI[n // 10]) + "十"
     return f"第{tens}{KANJI[n % 10] if n % 10 else ''}刻"
+
+
+def clock_name(r):
+    """「二日目 午前七時」のような時刻。昼夜のない戦場では空。"""
+    if "hour" not in r:
+        return ""
+    h = r["hour"]
+    part = "未明" if h < 5 else "朝" if h < 10 else "昼" if h < 16 else "夕" if h < 19 else "夜"
+    return f"{KANJI[r['day']]}日目 {part}{(h - 1) % 12 + 1}時"
 
 
 def dump(path, data):
@@ -22,6 +34,18 @@ def dump(path, data):
 
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def load_setting(config, scenario):
+    """設定とシナリオを読む。シナリオは extends で別の戦場を引き継ぎ、balance の順に数値を上書きできる。"""
+    path = Path(scenario)
+    sc = load(path)
+    if "extends" in sc:
+        sc = merge(load(path.parent / sc.pop("extends")), sc)
+    cfg, extra = load(config), sc.get("balance", [])
+    for name in [extra] if isinstance(extra, str) else extra:
+        cfg = merge(cfg, load(path.parent / name))
+    return cfg, sc
 
 
 def save_battle(out, battle, scenario, cfg):
@@ -42,7 +66,7 @@ def save_battle(out, battle, scenario, cfg):
 def load_battle(path):
     path = Path(path)
     b = load(path / "battle.json")
-    b["records"] = [load(p) for p in sorted((path / "turns").glob("turn_*.json"))]
+    b["records"] = [load(p) for p in sorted((path / "turns").glob("turn_*.json"), key=lambda p: (len(p.stem), p.stem))]
     return b
 
 
@@ -56,7 +80,7 @@ def digest(b):
     units, sc = b["initial"]["units"], b["scenario"]
     out = [f"# {sc['name']} 記録の抜き書き（種 {b['seed']}）", "", "JSONの記録から自動で作った、事実だけの一覧。★は見どころ候補。", ""]
     for r in b["records"]:
-        out += [f"## {turn_name(r['turn'])}", ""]
+        out += [f"## {turn_name(r['turn'])} {clock_name(r)}".rstrip(), ""]
         for s in SIDES:
             out.append(f"- {sc['armies'][s]['name']}の作戦: {r['armies'][s]['plan']}")
         out += ["", "命令と結果", ""]
