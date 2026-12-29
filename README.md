@@ -80,6 +80,8 @@ python3 -m cortegis --scenario config/scenario_oborodani_week.json battle --seed
 - **軍議**: 仮の軍師 `campaign` は毎朝5時に策を選び直す。五日目からは決戦を挑む（大きく優勢なら三日目から）。
 - 数値は `config/balance_week.json`。[100合戦の集計](results/batch-100-oborodani-week/summary.md)
 
+朧谷の観戦画面は立体で、回す、寄る、上や低くから見ることができる（`mockups/diorama.js`。描画に three.js 0.170.0 を配信元から読むため、開くときに通信が要る。読めないときは平面の地図になる）。山の高さと人の大きさは見やすく誇張し、小さな兵ひとりが約50人を表す。
+
 観戦画面は `mockups/build.py` で作る（`mockups/oborodani-week.html`、`mockups/viewer.html`、`mockups/oborodani.html`）。
 
 ## 1合戦の記録

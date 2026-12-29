@@ -54,7 +54,7 @@ for r in b["records"]:
     by_side = {s: {i for i, u in units.items() if u["side"] == s} for s in SIDES}
     now = snap(r["after"], {o["unit"]: o["action"] for s in SIDES for o in r["armies"][s]["orders"]})
     n = r["turn"]
-    turns.append({"name": f"{clock_name(r)}　{turn_name(n)}" if clock_name(r) else turn_name(n), "hot": any(e["drama"] >= 45 for e in r["events"]), "tired": {i: c["fatigue"] for i, c in r.get("condition", {}).items()}, "title": titles.get(n) or (HEAD.get(top[0]["type"], "動き") if top else "静かな一刻"), "text": text.get(n, ""),
+    turns.append({"name": f"{clock_name(r)}　{turn_name(n)}" if clock_name(r) else turn_name(n), "hot": any(e["drama"] >= 45 for e in r["events"]), "hour": r.get("hour"), "tired": {i: c["fatigue"] for i, c in r.get("condition", {}).items()}, "title": titles.get(n) or (HEAD.get(top[0]["type"], "動き") if top else "静かな一刻"), "text": text.get(n, ""),
                   "ev": [[e["text"], [s for s in SIDES if _told(e, s, by_side[s], bool(board.field))]] for e in top],
                   "fight": [[*c["units"], c["melee"]] for c in r["clashes"]], "after": now, **field(now, r),
                   **({} if told else {"plans": {s: r["armies"][s]["plan"] for s in SIDES}})})
@@ -63,7 +63,7 @@ data = {"map": sc["map"], "height": sc.get("height"), "start": start, "marks": s
     "trait": cfg["traits"][u["trait"]]["name"], "skill": u["skill"]["name"], "skilltext": u["skill"]["text"]} for i, u in units.items()}}
 extra = "" if told else "戦況報告の本文はまだなく、両軍の策と記録の出来事をそのまま出しています。×印の丸は罠です。" + ("1ターンは1時間です。" if cfg.get("field", {}).get("calendar") else "")
 page = (HERE / "template.html").read_text("utf-8")
-for k, v in {"/*DATA*/": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"), "/*NAME*/": sc["name"], "/*SEED*/": str(b["seed"]), "/*EXTRA*/": extra}.items():
+for k, v in {"/*DIORAMA*/": (HERE / "diorama.js").read_text("utf-8") if board.field else "", "/*DATA*/": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"), "/*NAME*/": sc["name"], "/*SEED*/": str(b["seed"]), "/*EXTRA*/": extra}.items():
     page = page.replace(k, v)
 (HERE / out).write_text(page, "utf-8")
 print(f"作成: mockups/{out}")
