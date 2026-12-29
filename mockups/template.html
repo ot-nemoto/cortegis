@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瀬織ヶ原の戦い</title>
+<meta name="claude:search" content="架空の合戦を1ターンずつ眺める観戦画面のサンプル。戦場の地図の上を両軍十隊の旗印が動き、下に戦況報告、見どころ、部隊長の状態が出る。再生ボタンと目盛りでターンを行き来する。緑の野に白と朱の旗、藍の川。合戦シミュレーション、ウォーゲームの観戦ビュー。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2e3,#141c15);--ink:light-dark(#16211a,#edf2e6);--sub:light-dark(#4c5b4e,#a9b8a8);--line:light-dark(#c3cdb2,#34422f);--field:light-dark(#b9cb8b,#46583a);--wood:light-dark(#4f7a45,#2c4a2d);--wood2:light-dark(#3c6237,#213a24);--hill:light-dark(#98ab62,#5f7348);--hill2:light-dark(#7f934e,#4b5d39);--river:light-dark(#2f6f9e,#1f4c70);--river2:light-dark(#6fa8cc,#3a75a0);--shu:#c9301c;--shutext:light-dark(#b02513,#ff8d78);--wood3:#8a5a33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main,header>div{max-width:1240px;margin:auto;padding:0 16px}
+h1,h2,h3{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-weight:400;line-height:1.2;margin:0}
+header{background:var(--field);padding:16px 0 12px}
+header>div{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}
+h1{font-size:32px}header p{margin:0;font-size:14px}
+.stage{background:var(--field)}
+.stage svg{display:block;width:100%;max-width:1040px;margin:auto}
+.u{cursor:pointer;transition:transform .8s ease}.u:focus{outline:none}.u:focus-visible .ring,.u.on .ring{stroke:var(--ink);stroke-width:7}
+.power{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;font-weight:700;font-size:15px}
+.bar{display:flex;height:14px;border:1px solid var(--ink)}.bar i{background:#fff;transition:width .8s}.bar b{background:var(--shu);flex:1}
+.ctl{display:flex;gap:8px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line)}
+button{font:700 15px/1 inherit;font-family:inherit;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+#play{background:var(--ink);color:var(--bg);width:84px}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--river2);outline-offset:2px}
+input[type=range]{flex:1;height:44px;accent-color:var(--shu)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 48px;padding:28px 0 36px}
+h2{font-size:34px}h2 small{display:block;font-size:19px;color:var(--shutext)}
+#text p{margin:14px 0;max-width:36em;font-size:17px}
+h3{font-size:22px;margin-bottom:8px}
+ul{margin:0 0 26px;padding:0;list-style:none}#ev li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.65}
+#who{border-top:1px solid var(--line);padding-top:12px;font-size:15px}#who p{margin:4px 0}#who b{font-size:18px}
+.armies{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;padding:0 0 32px}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5em minmax(0,1fr) 3em 5em;gap:10px;align-items:center;width:100%;min-height:44px;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
+.row:focus-visible{outline:3px solid var(--river2)}.row.on span:first-child{font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.row i{height:10px;background:var(--line);display:block}.row i u{display:block;height:100%;background:var(--ink)}.e .row i u{background:var(--shu)}
+.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.row small{font-size:13px;color:var(--sub)}.row .bad{color:var(--shutext);font-weight:700}
+.note{color:var(--sub);font-size:13px;padding-bottom:32px;margin:0}
+@media(max-width:640px){.cols,.armies{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}h2{font-size:30px}.cols{padding-top:20px}#prev,#next{padding:0}}
+@media(prefers-reduced-motion:reduce){.u,.bar i{transition:none}}
+</style></head><body>
+<header><div><h1>瀬織ヶ原の戦い</h1><p>西・白嶺軍　対　東・朱浜軍</p></div></header>
+<div class="stage"><svg id="map" viewBox="0 0 1300 900" role="group" aria-label="戦場の地図"></svg></div>
+<main>
+<div class="power"><span id="pw"></span><div class="bar"><i id="pb"></i><b></b></div><span id="pe"></span></div>
+<div class="ctl"><button id="prev" aria-label="前の刻へ">前</button><input id="turn" type="range" min="0" aria-label="ターン"><button id="next" aria-label="次の刻へ">次</button><button id="play">再生</button></div>
+<div class="cols"><article><h2 id="ttl" aria-live="polite"></h2><div id="text"></div></article>
+<aside><h3>この刻の見どころ</h3><ul id="ev"></ul><h3>部隊長</h3><div id="who"></div></aside></div>
+<div class="armies"><section><h3>白嶺軍</h3><div id="aw"></div></section><section class="e"><h3>朱浜軍</h3><div id="ae"></div></section></div>
+<p class="note">画面のサンプル。種58の合戦記録を再生しています。棒は残る兵の割合、地図の点線は直前の刻からの移動、朱色の線は交戦、藍色の破線は射撃です。旗や名前を選ぶと、部隊長の詳細が出ます。</p>
+</main>
+<script>{
+const D=/*DATA*/,$=i=>document.getElementById(i),C=100;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const at=p=>[p[0]*C+50,p[1]*C+50];
+const LAST=D.turns.length-1,ST={normal:'通常',wavering:'壊走寸前',routed:'壊走中',destroyed:'潰滅'};
+let t=12,sel='fukami',timer=null;
+// 地形
+const tree=(x,y,s)=>`<path d="M${x-4*s} ${y+22*s}h${8*s}v${14*s}h${-8*s}z" fill="var(--wood3)"/><path d="M${x} ${y-34*s}q${30*s} ${30*s} ${24*s} ${58*s}h${-48*s}q${-6*s} ${-28*s} ${24*s} ${-58*s}" fill="var(--wood)"/><path d="M${x} ${y-34*s}q${30*s} ${30*s} ${24*s} ${58*s}h${-24*s}z" fill="var(--wood2)"/>`;
+let g='<rect width="1300" height="900" fill="var(--field)"/>';
+const R='M750-50V300Q750 350 700 350Q650 350 650 400V500Q650 550 600 550Q550 550 550 600V950';
+g+=`<path d="${R}" fill="none" stroke="var(--river)" stroke-width="84"/><path d="${R}" fill="none" stroke="var(--river2)" stroke-width="4" stroke-dasharray="50 38"/>`;
+D.map.forEach((row,y)=>[...row].forEach((c,x)=>{const [a,b]=at([x,y]);
+ if(c=='F')g+=tree(a-24,b-8,.9)+tree(a+24,b-4,.9)+tree(a,b+14,1);
+ if(c=='H')g+=`<path d="M${a-50} ${b+38}Q${a-28} ${b-34} ${a} ${b-36}Q${a+30} ${b-32} ${a+50} ${b+38}z" fill="var(--hill)"/><path d="M${a} ${b-36}Q${a+30} ${b-32} ${a+50} ${b+38}h-34Q${a+22} ${b} ${a} ${b-36}" fill="var(--hill2)"/>`;
+ if(c=='B')g+=`<path d="M${a-54} ${b-28}h108v56h-108z" fill="#a8713f"/><path d="${[-36,-18,0,18,36].map(d=>`M${a+d} ${b-28}v56`).join('')}" stroke="#6d4322" stroke-width="3"/><path d="M${a-54} ${b-28}h108M${a-54} ${b+28}h108" stroke="#5a361b" stroke-width="7"/>`;
+ if(c=='W'||c=='E'){const f=c=='W'?'#fff':'#c9301c',k=c=='W'?'#16211a':'#fff';g+=`<path d="M${a-48} ${b-26}h96v66h-96z" fill="${f}" stroke="#16211a" stroke-width="4"/><path d="M${a-24} ${b-26}v66M${a} ${b-26}v66M${a+24} ${b-26}v66" stroke="${k}" stroke-opacity=".45" stroke-width="3"/><text x="${a}" y="${b-34}" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">本陣</text>`}
+}));
+D.marks.forEach(m=>{const [a,b]=at(m.pos);g+=`<text x="${a}" y="${b+(m.pos[1]>6?74:70)}" text-anchor="middle" font-size="27" font-weight="700" fill="var(--ink)" stroke="var(--field)" stroke-width="7" paint-order="stroke">${esc(m.name)}</text>`});
+const ids=Object.keys(D.units);
+const icon={spear:'M0-15V15M-6-6L0-17L6-6z',cavalry:'M-12 12V-4Q-12-14 0-14T12-4V12',bow:'M-6-15Q14 0-6 15zM-12 0H9'};
+const unit=i=>{const u=D.units[i],w=u.side=='west',f=w?'#fff':'#c9301c',k=w?'#16211a':'#fff';
+ return `<g class="u" id="u-${i}" data-u="${i}" tabindex="0" role="button" aria-label="${esc(u.name)}"><g class="in"><rect class="ring" x="-40" y="-46" width="80" height="88" rx="5" fill="${f}" stroke="#16211a" stroke-width="3"/><text y="14" x="-7" text-anchor="middle" font-size="54" font-weight="700" fill="${k}">${u.glyph}</text><path d="${icon[u.arm]}" transform="translate(27 -26) scale(.72)" fill="none" stroke="${k}" stroke-width="4"/><rect x="-33" y="26" width="66" height="9" fill="${k}" opacity=".25"/><rect class="hp" x="-33" y="26" height="9" fill="${k}"/></g><text class="tag" y="-52" text-anchor="middle" font-size="27" font-weight="700" fill="var(--ink)" stroke="var(--field)" stroke-width="7" paint-order="stroke"></text></g>`};
+$('map').innerHTML=g+'<g id="fx"></g>'+ids.map(unit).join('');
+$('turn').max=LAST;
+function who(){const u=D.units[sel],a=D.turns[t].after[sel];
+ $('who').innerHTML=`<p><b>${esc(u.name)}</b>　${esc(u.kana)}</p><p>${u.armname}・${esc(u.trait)}　${ST[a.s]}${a.w?'・負傷':''}</p><p>兵 ${a.n} / ${u.initial}　士気 ${a.m}</p><p>${esc(u.persona)}</p><p>固有スキル「${esc(u.skill)}」　${esc(u.skilltext)}</p>`;
+ document.querySelectorAll('[data-u]').forEach(e=>e.classList.toggle('on',e.dataset.u==sel))}
+function show(){const T=D.turns[t],P=D.turns[Math.max(0,t-1)];
+ $('turn').value=t;$('turn').setAttribute('aria-valuetext',T.name);$('prev').disabled=t==0;$('next').disabled=t==LAST;
+ $('ttl').innerHTML=`<small>${T.name}</small>${esc(T.title)}`;
+ $('text').innerHTML=T.text.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')+(t==LAST?`<h3>総評</h3>`+D.review.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join(''):'');
+ $('ev').innerHTML=(T.ev.length?T.ev:['まだ刃は交わっていない']).map(e=>`<li>${esc(e)}</li>`).join('');
+ const S={west:0,east:0};ids.forEach(i=>S[D.units[i].side]+=T.after[i].n);
+ $('pw').textContent='白 '+S.west;$('pe').textContent='朱 '+S.east;$('pb').style.width=S.west/(S.west+S.east)*100+'%';
+ let fx='';
+ ids.forEach(i=>{const a=T.after[i],b=P.after[i],e=$('u-'+i),[x,y]=at(a.p),gone=a.s=='destroyed';
+  e.style.transform=`translate(${x}px,${y}px)`;e.style.display=gone&&b.s=='destroyed'?'none':'';e.style.opacity=gone?.35:1;
+  e.querySelector('.in').setAttribute('transform',a.s=='routed'||gone?'rotate(14)':'');
+  e.querySelector('.hp').setAttribute('width',66*a.n/D.units[i].initial);
+  e.querySelector('.tag').textContent=a.s=='normal'?'':ST[a.s];
+  if(b.p+''!=a.p+''){const [c,d]=at(b.p);fx+=`<path d="M${c} ${d}L${x} ${y}" stroke="var(--ink)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>`}});
+ T.fight.forEach(([a,b,m])=>{const p=at(T.after[a].p),q=at(T.after[b].p);fx+=`<path d="M${p}L${q}" stroke="${m?'#c9301c':'var(--river)'}" stroke-width="${m?16:8}" ${m?'':'stroke-dasharray="20 12"'}/>`});
+ $('fx').innerHTML=fx;
+ for(const [s,el] of [['west','aw'],['east','ae']])$(el).innerHTML=ids.filter(i=>D.units[i].side==s).map(i=>{const u=D.units[i],a=T.after[i];return `<button class="row" data-u="${i}"><span>${esc(u.name)}</span><i><u style="width:${a.n/u.initial*100}%"></u></i><em>${a.n}</em><small class="${a.s=='normal'?'':'bad'}">${a.s=='normal'?u.armname:ST[a.s]}</small></button>`}).join('');
+ who()}
+const go=n=>{t=Math.max(0,Math.min(LAST,n));show()};
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='再生'};
+$('turn').addEventListener('input',e=>{stop();go(+e.target.value)});
+$('prev').addEventListener('click',()=>{stop();go(t-1)});$('next').addEventListener('click',()=>{stop();go(t+1)});
+$('play').addEventListener('click',()=>{if(timer)return stop();if(t==LAST)go(0);$('play').textContent='止める';timer=setInterval(()=>{go(t+1);if(t==LAST)stop()},2500)});
+const pick=e=>{const n=e.target.closest('[data-u]');if(n){sel=n.dataset.u;who()}};
+document.addEventListener('click',pick);
+$('map').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
+show();
+}</script></body></html>
