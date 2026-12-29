@@ -138,6 +138,10 @@ class Board:
         return {d["by"]: d for d in state["decoys"] if d["side"] != side and d["by"] not in real and alive(units[d["by"]])
                 and any(self.can_see(p, {"pos": d["pos"]}) for p in eyes)}
 
+    def beside(self, spots):
+        """敵のいるマスの隣。進軍と後退は、できるだけここを通らない。"""
+        return {(x + dx, y + dy) for x, y in spots for dx, dy in DIRS}
+
     def place(self, p):
         """報告に使う地名。"""
         p = tuple(p)
@@ -159,13 +163,15 @@ class Board:
     def _west_bank(self, p):
         return not any(self.terrain((x, p[1])) in ("river", "bridge", "ford") for x in range(0, p[0]))
 
-    def next_step(self, start, goal, blocked, slow, flip=False, arm=None):
+    def next_step(self, start, goal, blocked, slow, flip=False, arm=None, wary=()):
         """start から goal への最短路の次の一歩。goal 自体は塞がっていても目指せる。
 
+        wary は敵のそばのマス。ほかに道があれば避ける。
         flip は同点時の選び方を点対称にするためのもの（東軍で True）。
         """
         if start == goal:
             return None
+        fear = self.field.get("drill", {}).get("avoid", 0)
         best = {goal: 0}
         heap = [(dist(start, goal), 0, goal)]  # 1マスの重さは1以上なので、残りの距離を見込みに使える
         limit = None
@@ -179,6 +185,7 @@ class Board:
                 limit = f  # 同じ重さの道をすべて調べ終えてから止める（選び方を東西で対称にするため）
                 continue
             crowd = self.field.get("slow_cost", 3) if p in slow else 0
+            crowd += fear if p in wary else 0
             for dx, dy in DIRS:
                 q = (p[0] + dx, p[1] + dy)
                 if not self.inside(q) or (q in blocked and q != start):
@@ -195,5 +202,5 @@ class Board:
             if q in best and (q == goal or q not in blocked):
                 tie = (-q[0], -q[1]) if flip else q
                 options.append((best[q] + (self.enter_cost(start, q, arm) if self.heights else self.cost(q))
-                                + (self.field.get("slow_cost", 3) if q in slow else 0), dist(q, goal), tie, q))
+                                + (self.field.get("slow_cost", 3) if q in slow else 0) + (fear if q in wary else 0), dist(q, goal), tie, q))
         return min(options)[3] if options else None

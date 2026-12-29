@@ -51,6 +51,8 @@ def standing(view, board, order, fresh):
             done = me["decoys_made"] > order["count"]
         elif act == "trap":
             done = view["traps_made"][me["id"]] > order["count"]
+        elif act == "shoot" and not any(u["id"] == target and not u["mine"] for u in view["units"]):
+            done = True
         elif act == "attack" and not any(u["id"] == target and not u["mine"] for u in view["units"]):
             last = view["last_seen"].get(target)
             if last and me["pos"] != last["pos"]:
@@ -59,10 +61,10 @@ def standing(view, board, order, fresh):
         elif act == "support" and not any(u["id"] == target for u in view["units"]):
             done = True
     if done:
-        act = order.get("then") if order.get("then") in ("ambush", "defend", "trap", "decoy", "wait") else "defend"
+        act = order.get("then") if order.get("then") in ("ambush", "hide", "defend", "trap", "decoy", "wait") else "defend"
         order.update(action=act, target=None, count=view["traps_made"][me["id"]] if act == "trap" else me["decoys_made"], then=None)
         o = {"unit": o["unit"], "action": act, "aim": o.get("aim", "")}
-    if o["action"] == "ambush" and not board.tdata(me["pos"]).get("conceal"):
+    if o["action"] in ("ambush", "hide") and not board.tdata(me["pos"]).get("conceal"):
         o["action"] = "defend"
     return o
 
@@ -89,7 +91,8 @@ def host(folder, scenario, until, save):
         k += 1
         views = {s: build_view(state, sc, cfg, s, records) for s in SIDES}
         for s in SIDES:
-            land = {"turn": state["turn"] + 1, "units": [{x: u[x] for x in ("id", "arm", "pos")} for u in views[s]["units"] if u["mine"]]}
+            land = {"turn": state["turn"] + 1, "units": [{x: u[x] for x in ("id", "arm", "pos")} for u in views[s]["units"] if u["mine"]],
+                    "foes": [u["pos"] for u in views[s]["units"] if not u["mine"]], "burnt": views[s]["burnt"], "fires": [f["pos"] for f in views[s]["fires"]]}
             put(folder / s / "now.json", json.dumps(land))
             put(folder / s / f"view_{k:03}.txt", tell(views[s], sc, cfg, s, records[since:], held[s], k))
         got = {}
@@ -166,7 +169,7 @@ def tell(v, sc, cfg, side, records, held, k):
         out.append("## 前の命令のあとに起きたこと")
         for r in records:
             ev = [e["text"] for e in r["events"] if _told(e, side, mine, True)]
-            lost = [f"{name[i]}-{a['lost']}" for i, a in r["after"].items() if i in mine and a.get("lost")]
+            lost = [f"{name[i]}-{r['before'][i]['troops'] - a['troops']}" for i, a in r["after"].items() if i in mine and a["troops"] and r["before"][i]["troops"] > a["troops"]]
             if ev or lost:
                 out.append(f"- {r['day']}日目{r['hour']}時: " + " / ".join(ev) + (f"　自軍の損害 {'、'.join(lost)}" if lost else ""))
         if len(out) == 3:
@@ -180,6 +183,8 @@ def tell(v, sc, cfg, side, records, held, k):
             st = "" if u["state"] == "normal" else f" 【{STATE_NAME[u['state']]}】"
             st += f" 【激怒: {name[u['provoked_by']]}を追う】" if u["provoked_by"] else ""
             out.append(f"- {u['id']} {u['name']} {arm[u['arm']]} | {where(u['pos'])} | {u['troops']} 士気{u['morale']:.0f} 疲れ{u['fatigue']:.0f}{st} | {now}")
+        if u["mine"] and u.get("scattered") and "戻せる兵" not in out[-1]:
+            out[-1] += f" | 戻せる兵{u['scattered']}"
     gone = [i for i in mine if not any(u["id"] == i for u in v["units"])]
     if gone:
         out.append("- 潰滅: " + "、".join(name[i] for i in sorted(gone)))
@@ -195,6 +200,9 @@ def tell(v, sc, cfg, side, records, held, k):
     for s, text in ((side, "敵本陣に居座って"), ("east" if side == "west" else "west", "自軍の本陣に居座られて")):
         if v["hq_hold"][s]:
             out += ["", f"【本陣】{text}{v['hq_hold'][s]}ターン。あと{cfg['hq_hold_turns'] - v['hq_hold'][s]}ターンで決着"]
+    if v["score"] and v["score"].get(side):
+        sc_ = v["score"][side]
+        out += ["", f"今の自軍の判定値: 残る兵{sc_['troops'] * 100:.0f}%、敵本陣への接近度{sc_['approach'] * 100:.0f}%（時間切れになった時に比べる）"]
     traps = [f"({t['pos'][0]},{t['pos'][1]})" for t in v["my_traps"]]
     out += ["", f"罠: {'、'.join(traps) or 'なし'}　見せ旗: {'、'.join(name[d['by']] + str(tuple(d['pos'])) for d in v['my_decoys']) or 'なし'}　燃えている森: {[tuple(f['pos']) for f in v['fires']] or 'なし'}"]
     return "\n".join(out)
@@ -214,16 +222,18 @@ def brief(sc, cfg, side):
 
 ## 勝ち方
 - 敵本陣のマスに{cfg['hq_hold_turns']}ターン居座る。または、戦える敵を{cfg['army_break']}隊以下にする。
-- 時間切れなら、残る兵の割合（6割）と敵本陣への近さ（4割）で判定。
+- 時間切れなら、残る兵の割合（6割）と、敵本陣への接近度（4割）を足して比べる。接近度は「その時、戦える隊のうち敵本陣にいちばん近い一隊」だけで決まり、両本陣の距離をどれだけ詰めたかの割合（敵本陣に着けば100%）。途中で近づいていても、終わりの時に離れていれば数えない。
 
 ## 動き
 - 1時間の行軍力は槍{arms["spear"]["move"]}・弓{arms["bow"]["move"]}・騎馬{arms["cavalry"]["move"]}。距離は縦横のマス数の合計で数える。入るのに要る力: 街道1、橋1、平地2、村2、森4（騎馬6）、浅瀬4、川9、険しい山9。登りは標高1ごとに+1。足りない分は次の時間に持ち越して越える。
-- 味方のいるマスには入れない。敵に隣り合うと足が止まる。`route` は敵や味方を避けない見込み。
+- 味方のいるマスでは止まれないが、続けて{f['drill']['pass']}隊までなら、列のあいだを通り抜けて向こうの空いたマスへ出られる（行軍力は通ったマスの分だけ使う）。怒って敵を追う隊は、前に味方がいると通れない。向かい合う味方どうしは入れ替われる。
+- 進んで敵に隣り合うと、そこで足が止まる。隣り合った後でも、次の時間に離れることはできる。
+- `move` と `retreat` は、ほかに道があれば、見えている敵の隣を避けて通る（狭い道しかなければ隣も通る）。見えていない敵は避けられない。
 
 ## 戦い
 - 槍は騎馬に強く（1.3倍）、騎馬は弓に強く（1.35倍）、弓は槍に強い（1.25倍）。弓は2マス先まで射てる（標高{f['hill_height']}以上なら3マス）。離れて射れば反撃されない。
 - 挟み撃ち、高い側からの攻撃は強い。守備は受ける損害を減らす。森は守りに強く、川や浅瀬の中は弱い。橋や浅瀬の出口を押さえると有利。
-- 兵の割合が大きく減るか士気が10以下で壊走する。味方と離れて孤立すると士気が下がる。疲れると攻撃が最大4割弱まる。敵と離れて守備・待機・伏兵で休むと疲れがとれ、本陣や村の近くでは失った兵の一部が戻る。
+- 兵の割合が大きく減るか士気が10以下で壊走する。味方と離れて孤立すると士気が下がる。疲れると攻撃が最大4割弱まる。敵と離れて守備・待機・伏兵・潜伏で休むと疲れがとれ、自軍の本陣か、押さえた村の{f['calendar']['shelter_range']}マス以内で休めば、散った兵が1時間に{f['calendar']['return_per_turn']}ずつ戻る。ただし戻るのは、戦いで失った兵の{f['calendar']['return_rate'] * 10:.0f}割まで（盤面の「戻せる兵」が残り）。罠と火で失った兵は戻らない。
 
 ## 目と夜
 - 昼は6マス先まで見える（標高1ごとに+1）。森・険しい山の部隊は3マス、村は4マス、伏兵中は1マスまで近づかないと見えない。尾根の向こうは見えない。
@@ -239,6 +249,8 @@ def brief(sc, cfg, side):
 | retreat | [x,y]（省略時は本陣） | 戦いを避けて退く |
 | wait | なし | 休む |
 | ambush | なし | 森・村・険しい山で伏せる。敵が{f['ambush_spring']}マス以内に来ると襲い、最初の一撃は{f['ambush_attack']}倍 |
+| hide | なし | ambush と同じ場所で息をひそめ、敵が近くを通っても自分からは攻めない。1マスまで近づかれなければ見つからず、射られもしない。敵をやり過ごす時に使う。歩き出すと、普通の隊と同じ距離から見える |
+| shoot | 敵のID | 弓隊だけ。その場から動かず、見えている敵を狙って射る。届かなければ届く別の敵を射る。敵を追わない（attack は追う）。守備中の弓も動かずに射るが、相手は選べず威力が2割落ちる |
 | trap | なし | 今いるマスに{f['trap_turns']}時間かけて罠を張る（1隊{f['traps_per_unit']}つまで）。敵が罠から{f['trap_radius']}マス以内に入ると兵の8%を失い足が止まる |
 | provoke | 敵のID | {p['provoke']['range']}マス以内の敵将を怒らせ、{p['provoke']['turns']}時間、自分を追わせる。知略で上回り、相手が猛進・功名の将なら効きやすい。次まで{p['provoke']['cool']}時間あく |
 | decoy | なし | {p['decoy']['turns']}時間かけて今いるマスに見せ旗を立てる。敵には自分の隊に見える。敵が{p['decoy']['expose']}マス以内に来るか、本物の姿を見られるとばれる（1隊{p['decoy']['limit']}回） |
@@ -252,7 +264,7 @@ def brief(sc, cfg, side):
  "orders": [{{"unit": "ID", "action": "move", "target": [20, 18], "then": "ambush", "aim": "この隊の狙い（40字以内）"}}]}}
 ```
 - 書かなかった隊は前の命令を続ける。**最初の命令書には全10隊を書く。**
-- `then` は着いたあと、仕掛け終えたあとの行動（ambush / defend / trap / decoy / wait、省略時は defend）。
+- `then` は着いたあと、仕掛け終えたあとの行動（ambush / hide / defend / trap / decoy / wait、省略時は defend）。
 - `hours` は次に命令を出すまでの時間（1〜{MAX_HOURS}）。両軍の短いほうが使われ、大きな動きがあれば予定より早く止まる。
 
 ## 自軍の部隊
@@ -294,7 +306,7 @@ def main():
     if sys.argv[1] == "host":
         p = argparse.ArgumentParser()
         p.add_argument("cmd"), p.add_argument("folder", type=Path)
-        p.add_argument("--scenario", default=ROOT / "config/scenario_yatsudani.json")
+        p.add_argument("--scenario", default=ROOT / "config/scenario_yatsudani_duel.json")
         p.add_argument("--until", type=int, default=150), p.add_argument("--save", required=True)
         o = p.parse_args()
         return host(o.folder, o.scenario, o.until, o.save)
@@ -321,14 +333,20 @@ def main():
             for j in range(max(0, y - r), min(board.h, y + r + 1)):
                 print(f"y={j:2}", " ".join(land["map"][j][i] + land["height"][j][i] for i in xs))
         elif cmd == "route":
-            me = next(u for u in load(home / "now.json")["units"] if u["id"] == rest[0])
+            now = load(home / "now.json")
+            me = next(u for u in now["units"] if u["id"] == rest[0])
+            board.burnt, foes = {tuple(p) for p in now["burnt"]}, {tuple(p) for p in now["foes"]}
+            shut, wary = foes | {tuple(p) for p in now["fires"]}, board.beside(foes)
+            allies = {tuple(u["pos"]) for u in now["units"]} - {tuple(me["pos"])}
             at, goal, need, path = tuple(me["pos"]), (int(rest[1]), int(rest[2])), 0, []
             while at != goal and len(path) < 200:
-                nxt = board.next_step(at, goal, set(), set(), "east" == home.name, me["arm"])
+                nxt = board.next_step(at, goal, shut, allies, "east" == home.name, me["arm"], wary)
+                if nxt is None:
+                    return print("見えている敵か火に塞がれていて、道がない")
                 need += board.enter_cost(at, nxt, me["arm"])
                 at = nxt
                 path.append(at)
-            print(f"約{-(-need // land['cfg']['arms'][me['arm']]['move'])}時間。道筋:", *path[::3], goal)
+            print(f"約{-(-need // land['cfg']['arms'][me['arm']]['move'])}時間。道筋（見えている敵を避けた今の見込み）:", *path[::3], goal)
 
 
 if __name__ == "__main__":

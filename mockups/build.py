@@ -35,7 +35,7 @@ HEAD = {"hq_captured": "本陣、落ちる", "army_broken": "決着", "timeup": 
 
 
 def snap(src, stance=None):
-    return {i: {"p": a["pos"], "n": a["troops"], "m": round(a["morale"]), "s": a["state"], "w": a["wounded"], "l": (stance or {}).get(i) == "ambush"}
+    return {i: {"p": a["pos"], "n": a["troops"], "m": round(a["morale"]), "s": a["state"], "w": a["wounded"], "l": (stance or {}).get(i) in ("ambush", "hide")}
             for i, a in src.items()}
 
 

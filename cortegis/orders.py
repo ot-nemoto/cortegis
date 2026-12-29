@@ -5,6 +5,8 @@ ACTIONS = {"attack": "攻撃", "move": "進軍", "defend": "守備", "support": 
 FIELD_ACTIONS = {"ambush": "伏兵", "trap": "罠"}  # 視界のある戦場だけで使える
 PLOT_ACTIONS = {"provoke": "挑発", "decoy": "見せ旗", "fire": "火計"}  # 設定に plots がある戦場だけで使える
 
+DRILL_ACTIONS = {"hide": "潜伏", "shoot": "射撃"}  # 設定に drill がある戦場だけで使える
+
 
 def _wait(uid, aim=""):
     return {"unit": uid, "action": "wait", "aim": aim}
@@ -68,14 +70,15 @@ def validate(state, board, side, reply):
 
 def _check(units, board, side, unit, o, seen, fake):
     action, target = o.get("action"), o.get("target")
-    if not isinstance(action, str) or action not in ACTIONS and not (board.field and action in FIELD_ACTIONS) and action not in board.field.get("plots", {}):
+    if not isinstance(action, str) or action not in ACTIONS and not (board.field and action in FIELD_ACTIONS) and action not in board.field.get("plots", {}) \
+            and not (board.field.get("drill") and action in DRILL_ACTIONS):
         return "知らない命令"
     if action == "trap":
         if unit.get("traps_made", 0) >= board.field["traps_per_unit"]:
             return "もう罠の材料がない"
         if board.terrain(unit["pos"]) in ("river", "ford", "bridge", "hq"):
             return "罠を仕掛けられない場所"
-    if action == "ambush" and not board.tdata(unit["pos"]).get("conceal"):
+    if action in ("ambush", "hide") and not board.tdata(unit["pos"]).get("conceal"):
         return "身を隠せない場所"
     if action in ("decoy", "fire") and unit.get(action + "_made", 0) >= board.field["plots"][action]["limit"]:
         return "もう支度の品がない"
@@ -97,13 +100,15 @@ def _check(units, board, side, unit, o, seen, fake):
             return "挑発は続けて使えない"
         if dist(unit["pos"], fake.get(t["id"], t)["pos"]) > board.field["plots"]["provoke"]["range"]:
             return "声が届かない"
-    if action in ("attack", "support"):
+    if action == "shoot" and unit["arm"] != "bow":
+        return "弓隊ではない"
+    if action in ("attack", "support", "shoot"):
         t = units.get(target) if isinstance(target, str) else None
         if t is None or t["state"] == "destroyed":
             return "対象の部隊がいない"
-        if action == "attack" and t["side"] != side and t["id"] not in seen:
+        if action in ("attack", "shoot") and t["side"] != side and t["id"] not in seen:
             return "見えていない敵への攻撃"
-        if action == "attack" and t["side"] == side:
+        if action in ("attack", "shoot") and t["side"] == side:
             return "味方を攻撃しようとした"
         if action == "support" and (t["side"] != side or t["id"] == unit["id"]):
             return "援護の対象が味方の別部隊ではない"

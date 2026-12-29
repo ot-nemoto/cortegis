@@ -7,9 +7,9 @@ import copy
 import random
 
 from .board import DIRS, SIDES, Board, active, alive, dist, foe, pos
-from .orders import ACTIONS, FIELD_ACTIONS, validate, PLOT_ACTIONS
+from .orders import ACTIONS, DRILL_ACTIONS, FIELD_ACTIONS, validate, PLOT_ACTIONS
 
-ACTION_NAME = {**ACTIONS, **FIELD_ACTIONS, **PLOT_ACTIONS}
+ACTION_NAME = {**ACTIONS, **FIELD_ACTIONS, **PLOT_ACTIONS, **DRILL_ACTIONS}
 STATE_NAME = {"normal": "通常", "wavering": "壊走寸前", "routed": "壊走", "destroyed": "潰滅"}
 
 
@@ -53,6 +53,7 @@ class _Turn:
         self.board.set_turn(self.turn)
         self.board.load(state)
         self.plots = self.field.get("plots")
+        self.drill = self.field.get("drill")  # 味方のあいだを通り抜ける、敵を避けて進むなどの決まり
         self.fooled0 = {s: self.board.phantoms(self.units, state, s) for s in SIDES}
         self.fought0 = {i for i, u in self.units.items() if u.get("fought")}
         self.seen0 = {s: self.board.visible(self.units, s) for s in SIDES}
@@ -120,7 +121,7 @@ class _Turn:
             self.light_fires()
         if self.field:
             for uid, o in self.stance.items():
-                self.units[uid]["lurking"] = o["action"] == "ambush"
+                self.units[uid]["lurking"] = o["action"] in ("ambush", "hide")
         self.movement()
         self.landmarks()
         self.aid_skills()
@@ -420,10 +421,43 @@ class _Turn:
                 mp[uid] = max(0, mp[uid] - cost)
                 if self.field and self.spring_trap(u):
                     mp[uid] = 0
+            if self.drill:
+                short |= self.pass_through([i for i in sorted(want) if pos(self.units[i]) != want[i][0]], want, mp, first)
             for uid in want:  # 敵に接したら足が止まる
                 u = self.units[uid]
                 if self.moved[uid] and active(u) and self.foes(u, 1, True):
                     mp[uid] = 0
+        return short
+
+    def pass_through(self, stuck, want, mp, first):
+        """味方につかえた隊が、その列のあいだを通り抜けて向こうの空いたマスへ出る。力が足りない隊は次の時間に持ち越す。"""
+        short = set()
+        for uid in stuck:
+            u, (cell, need) = self.units[uid], want[uid]
+            here = pos(u)
+            occ = {pos(v): v for v in self.units.values() if alive(v)}
+            if uid in self.angry or here == cell or cell not in occ:  # 怒って飛び出した将は、前の味方が止める
+                continue
+            for _ in range(self.drill["pass"]):
+                if cell not in occ or occ[cell]["side"] != u["side"]:
+                    break
+                u["pos"] = list(cell)
+                nxt = self.want(u, occ)
+                u["pos"] = list(here)
+                if nxt is None or nxt == here:
+                    break
+                need += self.board.enter_cost(cell, nxt, u["arm"])
+                cell = nxt
+            if cell in occ:
+                continue
+            if mp[uid] < need:
+                short.add(uid)
+                continue
+            u["pos"], first[uid] = list(cell), False
+            self.moved[uid] += 1
+            mp[uid] -= need
+            if self.spring_trap(u):
+                mp[uid] = 0
         return short
 
     def want(self, u, occ):
@@ -437,15 +471,20 @@ class _Turn:
         if self.board.fires:  # 火の中へは踏み込まない
             enemies |= {p for p in self.board.fires if p != here}
         home = self.board.hq[u["side"]]
+        wary = set()
+        if self.drill:  # 見せ旗も本物と同じように避ける。避けなければ偽物だと漏れてしまう
+            shams = [tuple(d["pos"]) for d in self.fooled0[u["side"]].values()] if self.plots else []
+            wary = self.board.beside([p for p, v in occ.items() if p in enemies] + shams)
+        steer = lambda goal, extra=(): self.board.next_step(here, goal, enemies | set(extra), allies, u["side"] == "east", u["arm"], wary)
         if u["state"] == "routed":
-            return None if dist(here, home) <= 1 else step_to(home, {home})
+            return None if dist(here, home) <= 1 else steer(home, {home})
         o = self.stance[u["id"]]
         act = o["action"]
-        if here in self.board.fires and act in ("wait", "defend", "trap", "ambush", "provoke", "decoy", "fire"):  # 火に追われて逃げ出す
+        if here in self.board.fires and act in ("wait", "defend", "trap", "ambush", "provoke", "decoy", "fire", "hide", "shoot"):  # 火に追われて逃げ出す
             near = [(here[0] + dx, here[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
             near = [q for q in near if self.board.inside(q) and q not in enemies and q not in allies]
             return min(near, key=lambda q: (self.board.enter_cost(here, q, u["arm"]), dist(q, home), q), default=None)
-        if act in ("wait", "defend", "trap", "provoke", "decoy", "fire"):
+        if act in ("wait", "defend", "trap", "provoke", "decoy", "fire", "hide", "shoot"):
             return None
         if act == "ambush":  # 敵が間近に来たときだけ飛び出す
             prey = self.foes(u, self.field["ambush_spring"], True)
@@ -470,8 +509,8 @@ class _Turn:
                 return None
             return step_to(pos(t))
         if act == "retreat":
-            return step_to(tuple(o.get("target") or home))
-        return step_to(tuple(o["target"]))
+            return steer(tuple(o.get("target") or home))
+        return steer(tuple(o["target"]))
 
     def reach(self, u):
         a = self.cfg["arms"][u["arm"]]
@@ -633,7 +672,7 @@ class _Turn:
         by = {}
         for a, b in sorted(aims.items()):
             u, t = self.units[a], self.units[b]
-            if a in self.hidden0 and active(t) and self.stance[a]["action"] in ("attack", "ambush", "support") and (
+            if a in self.hidden0 and active(t) and self.stance[a]["action"] in ("attack", "ambush", "support", "shoot") and (
                     b in self.seen0[u["side"]] or self.stance[a]["action"] == "ambush") and b not in self.hidden0:
                 self.surprise.add(a)
                 by.setdefault(b, []).append(a)
@@ -651,11 +690,15 @@ class _Turn:
     def pick(self, u):
         o = self.stance[u["id"]]
         near = self.foes(u, self.reach(u))
-        if o["action"] in ("trap", "provoke", "decoy", "fire") or u["arm"] != "bow" and o["action"] in ("defend", "wait"):
+        if self.drill:  # 息をひそめた隊は、間近に来るまで射られない
+            quiet = {v["id"] for v in near if self.stance.get(v["id"], {}).get("action") == "hide" and dist(pos(u), pos(v)) > 1}
+            if quiet:
+                near = [v for v in near if v["id"] not in quiet - self.board.visible(self.units, u["side"])]
+        if o["action"] in ("trap", "provoke", "decoy", "fire", "hide") or u["arm"] != "bow" and o["action"] in ("defend", "wait"):
             return None
         if not near:
             return None
-        if o["action"] == "attack":
+        if o["action"] in ("attack", "shoot"):
             t = self.units[o["target"]]
             if t in near:
                 return t
@@ -978,6 +1021,10 @@ class _Turn:
             return ("成就", f"{ally['name']}隊を支えた") if gave else ("途上", f"{ally['name']}隊のもとへ向かっている")
         if act == "ambush":
             return ("成就", "潜んでいた場所から打って出た") if gave else ("途上", "息をひそめて待っている")
+        if act == "hide":
+            return ("苦戦", f"見つかって攻められ、{lost}を失った") if lost else ("成就", "息をひそめてやり過ごしている")
+        if act == "shoot":
+            return ("前進", f"その場から射て、損害{gave}を与えた") if gave else ("途上", "矢の届く所に敵がいない")
         if act == "trap":
             done = any(e["type"] == "trap_set" and e["unit"] == uid for e in self.events)
             return ("成就", "罠を仕掛け終えた") if done else ("途上", "罠を仕掛けている")

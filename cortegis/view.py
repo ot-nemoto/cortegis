@@ -2,7 +2,7 @@
 import copy
 
 from .board import SIDES, Board, active, alive, foe
-from .orders import ACTIONS, FIELD_ACTIONS, PLOT_ACTIONS
+from .orders import ACTIONS, DRILL_ACTIONS, FIELD_ACTIONS, PLOT_ACTIONS
 
 _PUBLIC_EVENTS = {"skill", "duel", "rout", "destroyed", "rally", "steadied", "wavering", "isolated", "trapped", "pincer", "rescue",
                   "relief", "landmark", "first_clash", "hq_breach", "ambush", "trap_sprung", "trap_spotted", "night_raid",
@@ -65,7 +65,7 @@ def build_view(state, scenario, cfg, side, records):
         "my_hq": list(scenario["armies"][side]["hq"]), "enemy_hq": list(scenario["armies"][foe(side)]["hq"]),
         "map": list(scenario["map"]), "legend": dict(scenario["legend"]), "landmarks": copy.deepcopy(scenario["landmarks"]),
         "units": units, "score": score, "memo": state["memo"][side], "history": history,
-        "actions": {**ACTIONS, **(FIELD_ACTIONS if fog else {}), **(PLOT_ACTIONS if plots else {})},
+        "actions": {**ACTIONS, **(FIELD_ACTIONS if fog else {}), **(PLOT_ACTIONS if plots else {}), **(DRILL_ACTIONS if board.field.get("drill") else {})},
         "rules": {k: copy.deepcopy(cfg[k]) for k in ("arms", "matchup", "terrain", "combat", "morale", "judge", "hq_hold_turns")}}
 
 
