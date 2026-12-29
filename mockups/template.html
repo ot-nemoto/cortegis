@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>/*NAME*/</title>
+<meta name="claude:search" content="AI同士が軍を指揮する合戦シミュレーションの観戦画面。戦場の地図を1ターンずつ再生し、部隊を選んで命令と結果を読み、片方の軍から見えるものだけに切り替えられる。戦国の合戦盤、ウォーゲームの観戦。">
 <meta name="claude:search" content="架空の合戦を1ターンずつ眺める観戦画面のサンプル。戦場の地図の上を両軍十隊の旗印が動き、下に戦況報告、見どころ、部隊長の状態が出る。再生ボタンと目盛りでターンを行き来する。緑の野に白と朱の旗、藍の川。広い戦場は、回したり寄ったりできる立体の地図でも見られ、時刻で光が変わる。広い戦場では、片方の軍から見える範囲だけに切り替えられる。合戦シミュレーション、ウォーゲームの観戦ビュー。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
@@ -18,7 +19,7 @@ h1{font-size:32px}header p{margin:0;font-size:14px}
 .u{cursor:pointer;transition:transform .8s ease}.u:focus{outline:none}.u:focus-visible .ring,.u.on .ring{stroke:var(--ink);stroke-width:7}
 .wide{background:light-dark(#8fa568,#35452c)}.wide svg{max-width:1240px}.eyes{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}.eyes[hidden]{display:none}.eyes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .land{filter:brightness(.72)}}[data-theme=dark] .land{filter:brightness(.72)}
-@media(max-width:760px){.wide{overflow-x:auto}.wide svg{width:900px;max-width:none}}
+@media(max-width:760px){.wide{overflow-x:auto}.wide svg{width:var(--w,900px);max-width:none}}
 #solid{height:min(66vh,640px);cursor:grab;position:relative}#solid[hidden],#stage[hidden],#cam[hidden]{display:none}#solid canvas{display:block;touch-action:pan-y}#solid canvas:active{cursor:grabbing}#solid p{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:16px;text-align:center}
 .eyes .gap{flex:1}
 @media(max-width:640px){#solid{height:58vh}#cam button{padding:0 10px}}
@@ -64,6 +65,8 @@ p.row{cursor:default;color:var(--sub);grid-template-columns:5em minmax(0,1fr)}
 const D=/*DATA*/,$=i=>document.getElementById(i),C=100;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const at=p=>[p[0]*C+50,p[1]*C+50];
+// 見える土地は16進で届くので、0と1の並びに戻す
+const unpack=d=>d.turns.forEach(T=>{if(T.sight)for(const s in T.sight)T.sight[s]=T.sight[s].map(h=>BigInt('0x'+h).toString(2).padStart(d.map[0].length,'0'))});unpack(D);
 let LAST=D.turns.length-1;const ST={normal:'通常',wavering:'壊走寸前',routed:'壊走中',destroyed:'潰滅'};
 let V3=null,t=D.start,sel='fukami',timer=null,eye='all';
 const W=D.map[0].length,H=D.map.length,F=D.height;
@@ -112,7 +115,7 @@ function land(q=30,bare=false){
  tr.sort((a,b)=>a[1]-b[1]).forEach(([a,b,s])=>{x.fillStyle='rgba(20,30,15,.28)';x.beginPath();x.ellipse(a+3,b+s*.8,s,s*.45,0,0,7);x.fill();x.fillStyle='#355f33';x.beginPath();x.arc(a,b,s,0,7);x.fill();x.fillStyle='#5b8a4a';x.beginPath();x.arc(a-s*.3,b-s*.35,s*.55,0,7);x.fill()});
  return `<image class="land" href="${c.toDataURL('image/jpeg',.88)}" width="${W*C}" height="${H*C}"/>`}
 let g=F?land():'<rect width="1300" height="900" fill="var(--field)"/>';
-$('map').setAttribute('viewBox',`0 0 ${W*C} ${H*C}`);if(F){$('stage').classList.add('wide');$('eyes').hidden=false}
+$('map').setAttribute('viewBox',`0 0 ${W*C} ${H*C}`);if(F){$('stage').classList.add('wide');$('map').style.setProperty('--w',W*29+'px');$('eyes').hidden=false}
 const R='M750-50V300Q750 350 700 350Q650 350 650 400V500Q650 550 600 550Q550 550 550 600V950';
 if(!F)g+=`<path d="${R}" fill="none" stroke="var(--river)" stroke-width="84"/><path d="${R}" fill="none" stroke="var(--river2)" stroke-width="4" stroke-dasharray="50 38"/>`;
 D.map.forEach((row,y)=>[...row].forEach((c,x)=>{const [a,b]=at([x,y]);
@@ -128,11 +131,14 @@ const unit=i=>{const u=D.units[i],w=u.side=='west',f=w?'#fff':'#c9301c',k=w?'#16
  return `<g class="u" id="u-${i}" data-u="${i}" tabindex="0" role="button" aria-label="${esc(u.name)}"><g class="in"><rect class="ring" x="-40" y="-46" width="80" height="88" rx="5" fill="${f}" stroke="#16211a" stroke-width="3"/><text y="14" x="-7" text-anchor="middle" font-size="54" font-weight="700" fill="${k}">${u.glyph}</text><path d="${icon[u.arm]}" transform="translate(27 -26) scale(.72)" fill="none" stroke="${k}" stroke-width="4"/><rect x="-33" y="26" width="66" height="9" fill="${k}" opacity=".25"/><rect class="hp" x="-33" y="26" height="9" fill="${k}"/></g><text class="tag" y="-52" text-anchor="middle" font-size="${F?44:27}" font-weight="700" fill="${F?'#16211a':'var(--ink)'}" stroke="${F?'#dfe5c4':'var(--field)'}" stroke-width="7" paint-order="stroke"></text></g>`};
 $('map').innerHTML=g+'<rect id="dark" width="100%" height="100%" fill="#0b1a3d" opacity="0"/><g id="fog"></g><g id="fx"></g>'+ids.map(unit).join('');
 $('turn').max=LAST;
-function who(){const u=D.units[sel],a=D.turns[t].after[sel];
- if(eye!='all'&&u.side!=eye&&!D.turns[t].seen[eye].includes(sel)){sel=ids.find(i=>D.units[i].side==eye);return who()}
+function who(){const u=D.units[sel],a=look(D.turns[t],sel);
+ if(eye!='all'&&u.side!=eye&&!D.turns[t].seen[eye].includes(sel)&&!sham(D.turns[t],sel)){sel=ids.find(i=>D.units[i].side==eye);return who()}
  $('who').innerHTML=`<p><b>${esc(u.name)}</b>　${esc(u.kana)}</p><p>${u.armname}・${esc(u.trait)}　${ST[a.s]}${a.w?'・負傷':''}</p><p>兵 ${a.n} / ${u.initial}　士気 ${a.m}${(z=>z==null?'':`　疲れ ${z}`)((D.turns[t].tired||{})[sel])}</p><p>${esc(u.persona)}</p><p>固有スキル「${esc(u.skill)}」　${esc(u.skilltext)}</p>`;
  document.querySelectorAll('[data-u]').forEach(e=>e.classList.toggle('on',e.dataset.u==sel))}
-const big=F?1.18:1;
+const big=F?1.18*Math.max(1,W/42):1;
+// 片方の軍の目では、見せ旗を本物の部隊として映す
+const sham=(T,i)=>eye!='all'&&T.fooled&&T.fooled[eye].includes(i)?T.decoys.find(d=>d.by==i):null;
+const look=(T,i)=>{const d=sham(T,i),a=T.after[i];return d?{...a,p:d.pos,n:d.troops,s:'normal',l:false}:a};
 function show(){const T=D.turns[t],P=D.turns[Math.max(0,t-1)];
  $('turn').value=t;$('turn').setAttribute('aria-valuetext',T.name);$('prev').disabled=t==0;$('next').disabled=t==LAST;
  $('ttl').innerHTML=`<small>${T.name}</small>${esc(T.title)}`;
@@ -142,20 +148,23 @@ function show(){const T=D.turns[t],P=D.turns[Math.max(0,t-1)];
  $('pb').parentElement.parentElement.hidden=eye!='all';
  $('pw').textContent='白 '+S.west;$('pe').textContent='朱 '+S.east;$('pb').style.width=S.west/(S.west+S.east)*100+'%';
  let fx='';
- const hid=i=>eye!='all'&&D.units[i].side!=eye&&!T.seen[eye].includes(i);
+ const hid=i=>eye!='all'&&D.units[i].side!=eye&&!T.seen[eye].includes(i)&&!sham(T,i);
  $('dark').setAttribute('opacity',T.night?.5:0);
  if(F){$('fog').innerHTML=eye=='all'?'':T.sight[eye].flatMap((row,y)=>[...row].map((c,x)=>c=='1'?'':`<rect x="${x*C}" y="${y*C}" width="${C+1}" height="${C+1}"/>`)).join('');$('fog').setAttribute('fill','#0c140f');$('fog').setAttribute('opacity','.5');
+  (T.burnt||[]).forEach(p=>{const [a,b]=at(p);fx+=`<rect x="${a-50}" y="${b-50}" width="100" height="100" fill="#1d1712" opacity=".6"/>`});
+  (T.fires||[]).forEach(f=>{const [a,b]=at(f.pos);fx+=`<path d="M${a} ${b-60}Q${a+52} ${b-5} ${a+30} ${b+40}H${a-30}Q${a-52} ${b-5} ${a} ${b-60}" fill="#e8501e"/><path d="M${a} ${b-14}Q${a+26} ${b+14} ${a+14} ${b+40}H${a-14}Q${a-26} ${b+14} ${a} ${b-14}" fill="#ffc93c"/>`});
+  if(eye=='all'||T.decoys)(T.decoys||[]).filter(d=>eye=='all'||d.side==eye).forEach(d=>{const [a,b]=at(d.pos),w=d.side=='west';fx+=`<g opacity=".8"><rect x="${a-40}" y="${b-46}" width="80" height="88" fill="none" stroke="${w?'#fff':'#c9301c'}" stroke-width="8" stroke-dasharray="14 8"/><text x="${a}" y="${b+14}" text-anchor="middle" font-size="46" font-weight="700" fill="${w?'#fff':'#c9301c'}" stroke="#16211a" stroke-width="5" paint-order="stroke">${D.units[d.by].glyph}</text></g>`});
   T.traps.filter(z=>eye=='all'||z.side==eye).forEach(z=>{const [a,b]=at(z.pos);fx+=`<g stroke="${z.side=='west'?'#fff':'#c9301c'}" stroke-width="14"><circle cx="${a}" cy="${b}" r="44" fill="#16211a" stroke-width="7"/><path d="M${a-22} ${b-22}l44 44M${a+22} ${b-22}l-44 44"/></g>`})}
  document.querySelectorAll('[data-eye]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.eye==eye));
- ids.forEach(i=>{const a=T.after[i],b=P.after[i],e=$('u-'+i),[x,y]=at(a.p),gone=a.s=='destroyed';
+ ids.forEach(i=>{const a=look(T,i),b=sham(T,i)?a:P.after[i],e=$('u-'+i),[x,y]=at(a.p),gone=a.s=='destroyed';
   e.style.transform=`translate(${x}px,${y}px) scale(${big})`;e.style.display=gone&&b.s=='destroyed'||hid(i)?'none':'';e.style.opacity=gone?.35:1;
   e.querySelector('.in').setAttribute('transform',a.s=='routed'||gone?'rotate(14)':'');
   e.querySelector('.hp').setAttribute('width',66*a.n/D.units[i].initial);
-  e.querySelector('.tag').textContent=a.s=='normal'?(a.l?'伏兵':''):ST[a.s];
+  e.querySelector('.tag').textContent=a.s!='normal'?ST[a.s]:a.l?'伏兵':T.angry&&T.angry.includes(i)&&!sham(T,i)?'激怒':'';
   if(b.p+''!=a.p+''&&!hid(i)){const [c,d]=at(b.p);fx+=`<path d="M${c} ${d}L${x} ${y}" stroke="var(--ink)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>`}});
- T.fight.forEach(([a,b,m])=>{if(hid(a)||hid(b))return;const p=at(T.after[a].p),q=at(T.after[b].p);fx+=`<path d="M${p}L${q}" stroke="${m?'#c9301c':'var(--river)'}" stroke-width="${m?16:8}" ${m?'':'stroke-dasharray="20 12"'}/>`});
+ T.fight.forEach(([a,b,m])=>{if(hid(a)||hid(b))return;const p=at(look(T,a).p),q=at(look(T,b).p);fx+=`<path d="M${p}L${q}" stroke="${m?'#c9301c':'var(--river)'}" stroke-width="${m?16:8}" ${m?'':'stroke-dasharray="20 12"'}/>`});
  $('fx').innerHTML=fx;if(V3)V3.show(T,P,hid);
- for(const [s,el] of [['west','aw'],['east','ae']])$(el).innerHTML=ids.filter(i=>D.units[i].side==s).map(i=>{const u=D.units[i],a=T.after[i];if(hid(i))return `<p class="row"><span>${esc(u.name)}</span><span>${a.s=='destroyed'?'潰滅':'姿は見えない'}</span></p>`;return `<button class="row" data-u="${i}"><span>${esc(u.name)}</span><i><u style="width:${a.n/u.initial*100}%"></u></i><em>${a.n}</em><small class="${a.s=='normal'?'':'bad'}">${a.s=='normal'?u.armname:ST[a.s]}</small></button>`}).join('');
+ for(const [s,el] of [['west','aw'],['east','ae']])$(el).innerHTML=ids.filter(i=>D.units[i].side==s).map(i=>{const u=D.units[i],a=look(T,i);if(hid(i))return `<p class="row"><span>${esc(u.name)}</span><span>${a.s=='destroyed'?'潰滅':'姿は見えない'}</span></p>`;return `<button class="row" data-u="${i}"><span>${esc(u.name)}</span><i><u style="width:${a.n/u.initial*100}%"></u></i><em>${a.n}</em><small class="${a.s=='normal'?'':'bad'}">${a.s=='normal'?u.armname:ST[a.s]}</small></button>`}).join('');
  who()}
 const go=n=>{t=Math.max(0,Math.min(LAST,n));show()};
 const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='再生'};
@@ -175,7 +184,7 @@ if(D.live){const tell=()=>{const at=new Date(+new Date(D.live.start)+LAST*D.live
   $('live').hidden=false;$('live').textContent=D.live.over?'合戦は決着しました':LAST==0?`開戦は${s}です`:`合戦は進行中です。${at>Date.now()?`次は${s}ごろに動きます`:'まもなく次の動きが届きます'}`};
  const look=async()=>{tell();if(D.live.over||document.hidden)return;try{const get=f=>fetch(f,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
    if((await get('latest.json')).turn<=LAST)return;const n=await get('data.json'),end=t==LAST;if(n.turns.length-1<=LAST)return;
-   D.turns=n.turns;D.live=n.live;D.review=n.review;LAST=D.turns.length-1;$('turn').max=LAST;if(end)go(LAST);else show();tell()}catch(e){}};
+   unpack({...n,map:D.map});D.turns=n.turns;D.live=n.live;D.review=n.review;LAST=D.turns.length-1;$('turn').max=LAST;if(end)go(LAST);else show();tell()}catch(e){}};
  tell();setInterval(look,6e4);document.addEventListener('visibilitychange',look)}
 /*DIORAMA*/
 if(F){const flat=on=>{$('solid').hidden=$('cam').hidden=on;$('stage').hidden=!on;$('flat').setAttribute('aria-pressed',on);$('flat').textContent=on?'立体で見る':'平面で見る';if(!on&&V3)V3.size()};

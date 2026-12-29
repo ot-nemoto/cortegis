@@ -8,7 +8,8 @@ from .runner import run_battle
 
 HOW = {"hq_captured": "本陣制圧", "army_broken": "敵軍壊滅", "timeup": "時間切れ判定"}
 EVENTS = {"rout": "壊走", "destroyed": "潰滅", "rally": "壊走からの復帰", "steadied": "壊走寸前からの持ち直し", "rescue": "救出", "relief": "加勢",
-          "pincer": "挟撃", "isolated": "孤立", "trapped": "退路を塞がれる", "duel": "一騎打ち", "defiance": "性格による命令違反", "skill": "スキル発動", "invalid_order": "不正な命令"}
+          "pincer": "挟撃", "isolated": "孤立", "trapped": "退路を塞がれる", "duel": "一騎打ち", "defiance": "性格による命令違反", "skill": "スキル発動", "ambush": "伏兵の奇襲", "trap_sprung": "罠にかかる", "night_raid": "夜襲", "provoked": "挑発が効く", "decoy_exposed": "見せ旗が見破られる", "fire": "火計", "burned": "火に巻かれる",
+          "invalid_order": "不正な命令"}
 
 
 def _one(job):
@@ -61,7 +62,7 @@ def markdown(s, scenario, seeds):
     for x in SIDES:
         out += [f"| {u['name']} | {u['skill']['name']} | {s['skills'][u['skill']['name']]} |" for u in scenario["armies"][x]["units"]]
     out += ["", "## ドラマの出来事（1合戦あたりの平均回数）", "", "| 出来事 | 回数 |", "|---|---|"]
-    out += [f"| {EVENTS[k]} | {v} |" for k, v in s["events_per_battle"].items()]
+    out += [f"| {EVENTS[k]} | {v} |" for k, v in s["events_per_battle"].items() if v or k == "invalid_order"]
     return "\n".join(out) + "\n"
 
 

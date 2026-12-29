@@ -7,9 +7,9 @@ import copy
 import random
 
 from .board import DIRS, SIDES, Board, active, alive, dist, foe, pos
-from .orders import ACTIONS, FIELD_ACTIONS, validate
+from .orders import ACTIONS, FIELD_ACTIONS, validate, PLOT_ACTIONS
 
-ACTION_NAME = {**ACTIONS, **FIELD_ACTIONS}
+ACTION_NAME = {**ACTIONS, **FIELD_ACTIONS, **PLOT_ACTIONS}
 STATE_NAME = {"normal": "通常", "wavering": "壊走寸前", "routed": "壊走", "destroyed": "潰滅"}
 
 
@@ -24,6 +24,8 @@ def new_battle(scenario, cfg, seed):
             "hq_hold": {s: 0 for s in SIDES}, "landmark_owner": {}, "rivalries": {}, "first_clash": False, "result": None}
     if cfg.get("field"):
         state.update(traps=[], known={s: {} for s in SIDES})
+        if cfg["field"].get("plots"):
+            state.update(decoys=[], fires=[], burnt=[])
     return state
 
 
@@ -49,6 +51,9 @@ class _Turn:
         self.field = self.board.field
         self.long = self.field.get("calendar")  # 何日も続く戦だけの決まり（昼夜、疲れ、回復）
         self.board.set_turn(self.turn)
+        self.board.load(state)
+        self.plots = self.field.get("plots")
+        self.fooled0 = {s: self.board.phantoms(self.units, state, s) for s in SIDES}
         self.fought0 = {i for i, u in self.units.items() if u.get("fought")}
         self.seen0 = {s: self.board.visible(self.units, s) for s in SIDES}
         self.hidden0 = {i for i, u in self.units.items() if alive(u) and i not in self.seen0[foe(u["side"])]
@@ -107,7 +112,12 @@ class _Turn:
                 self.ev("invalid_order", f"{who}への命令が不正（{b['reason']}）。{tail}", side=side, unit=b["unit"], reason=b["reason"])
             self.stance.update(copy.deepcopy(orders))
         self.danger0 = {u["id"]: [e["id"] for e in self.foes(u, 1, True)] for u in self.units.values() if self.in_danger(u)}
+        self.angry = set()
+        if self.plots:
+            self.provocations()
         self.personality()
+        if self.plots:
+            self.light_fires()
         if self.field:
             for uid, o in self.stance.items():
                 self.units[uid]["lurking"] = o["action"] == "ambush"
@@ -117,6 +127,9 @@ class _Turn:
         self.combat()
         if self.field:
             self.set_traps()
+        if self.plots:
+            self.burning()
+            self.decoys()
         if self.long:
             self.weariness()
         self.morale_phase()
@@ -136,7 +149,101 @@ class _Turn:
             **({"day": self.board.day, "hour": self.board.hour, "night": self.board.night,
                 "condition": {i: {"fatigue": u.get("fatigue", 0), "scattered": u.get("scattered", 0)} for i, u in self.units.items()}} if self.long else {}),
             "score": self.s["score"], "result": self.s["result"],
-            **({"traps": copy.deepcopy(self.s["traps"]), "seen": {s: sorted(self.board.visible(self.units, s)) for s in SIDES}} if self.field else {})}
+            **({"traps": copy.deepcopy(self.s["traps"]), "seen": {s: sorted(self.board.visible(self.units, s)) for s in SIDES}} if self.field else {}),
+            **({"decoys": copy.deepcopy(self.s["decoys"]), "fires": copy.deepcopy(self.s["fires"]), "burnt": copy.deepcopy(self.s["burnt"]),
+                "fooled": {s: sorted(self.board.phantoms(self.units, self.s, s)) for s in SIDES}, "angry": sorted(self.angry)} if self.plots else {})}
+
+    # ---- 計略（設定に plots がある戦場だけ） ----
+    def provocations(self):
+        """挑発が効いた相手は、しばらく軍師の命令を聞かず、挑発した隊だけを追いかける。"""
+        c = self.plots["provoke"]
+        for uid, o in sorted(self.stance.items()):
+            if o["action"] != "provoke":
+                continue
+            u, t = self.units[uid], self.units[o["target"]]
+            u["provoke_rest"] = c["cool"]
+            sham = self.fooled0[u["side"]].get(t["id"])  # 見せ旗をののしっても返事はない
+            if t.get("angry") and not sham:
+                continue
+            place = self.board.place(sham["pos"] if sham else pos(t))
+            if not sham and self.rng.random() < c["base"] + (u["wit"] - t["wit"]) * c["wit"] + c["trait"].get(t["trait"], 0):
+                t["angry"] = {"by": uid, "left": c["turns"]}
+                self.ev("provoked", f"{u['name']}が{place}の{t['name']}を挑発した。{t['name']}は怒りに任せて{u['name']}隊を追い始めた", unit=t["id"], by=uid, place=place)
+            else:
+                self.ev("provoke_failed", f"{u['name']}が{place}の{t['name']}を挑発したが、{t['name']}は乗らなかった", unit=uid, target=t["id"], place=place)
+        for uid, u in self.units.items():
+            u["provoke_rest"] = max(0, u.get("provoke_rest", 0) - 1)
+            a = u.get("angry")
+            if not a:
+                continue
+            if not active(u) or not active(self.units[a["by"]]) or a["left"] <= 0:
+                u["angry"] = None
+                continue
+            a["left"] -= 1
+            self.angry.add(uid)
+            self.stance[uid] = {"unit": uid, "action": "attack", "target": a["by"], "aim": self.stance[uid]["aim"]}
+
+    def light_fires(self):
+        c = self.plots["fire"]
+        for uid, o in sorted(self.stance.items()):
+            if o["action"] != "fire" or tuple(o["target"]) in self.board.fires:
+                continue
+            u, p = self.units[uid], tuple(o["target"])
+            u["fire_made"] = u.get("fire_made", 0) + 1
+            place = self.board.place(p)
+            if self.rng.random() < c["base"] + u["wit"] * c["wit"]:
+                self.s["fires"].append({"pos": list(p), "left": c["burn"], "by": uid})
+                self.board.load(self.s)
+                self.ev("fire", f"{u['name']}隊が{place}に火を放った", unit=uid, place=place, pos=list(p))
+            else:
+                self.ev("fire_failed", f"{u['name']}隊が{place}に火を放とうとしたが、燃え広がらなかった", unit=uid, place=place)
+
+    def burning(self):
+        """燃えている森にいる隊は、敵味方を問わず焼かれる。火は隣の森へ燃え移ることがある。"""
+        c, fresh, left = self.plots["fire"], [], []
+        at = {pos(u): u for u in self.units.values() if alive(u)}
+        for f in self.s["fires"]:
+            p = tuple(f["pos"])
+            u = at.get(p)
+            if u and u["troops"]:
+                lost = int(u["troops"] * c["loss"])
+                u["troops"] -= lost
+                self.shift(u, c["morale"])
+                self.ev("burned", f"{u['name']}隊が{self.board.place(p)}で火に巻かれ、{lost}を失った", unit=u["id"], by=f["by"], loss=lost, place=self.board.place(p))
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (p[0] + dx, p[1] + dy)
+                if self.board.inside(q) and self.board.terrain(q) == "forest" and q not in self.board.fires and q not in fresh and self.rng.random() < c["spread"]:
+                    fresh.append(q)
+                    left.append({"pos": list(q), "left": c["burn"], "by": f["by"]})
+            if f["left"] > 1:
+                left.append({**f, "left": f["left"] - 1})
+            else:
+                self.s["burnt"].append(list(p))
+        self.s["fires"] = left
+        self.board.load(self.s)
+
+    def decoys(self):
+        """見せ旗を立てる。敵が間近に来れば偽物と分かる。"""
+        c = self.plots["decoy"]
+        for d in list(self.s["decoys"]):
+            near = [v for v in self.units.values() if v["side"] != d["side"] and active(v) and dist(pos(v), d["pos"]) <= c["expose"]]
+            if near:
+                self.s["decoys"].remove(d)
+                v, place = min(near, key=lambda v: dist(pos(v), d["pos"])), self.board.place(d["pos"])
+                was = "本物の部隊と信じて迫った" if d["seen"] else ""
+                self.ev("decoy_exposed", f"{was}{v['name']}隊が{place}で見たものは、{self.n(d['by'])}の立てた見せ旗だった", unit=v["id"], by=d["by"], place=place, fooled=d["seen"])
+        for uid, o in sorted(self.stance.items()):
+            u = self.units[uid]
+            if o["action"] != "decoy" or self.taken[uid] or self.dealt[uid] or not active(u):
+                u["decoy_work"] = 0
+                continue
+            u["decoy_work"] = u.get("decoy_work", 0) + 1
+            if u["decoy_work"] >= c["turns"]:
+                u["decoy_work"], u["decoy_made"] = 0, u.get("decoy_made", 0) + 1
+                self.s["decoys"] = [d for d in self.s["decoys"] if d["by"] != uid]  # 一人が立てておけるのは一つだけ
+                self.s["decoys"].append({"pos": list(u["pos"]), "side": u["side"], "by": uid, "troops": u["troops"], "turn": self.turn, "seen": False})
+                place = self.board.place(pos(u))
+                self.ev("decoy_set", f"{u['name']}隊が{place}に見せ旗を立て、大軍がいるように装った", unit=uid, side=u["side"], place=place)
 
     # ---- 疲れと回復（何日も続く戦だけ） ----
     def weariness(self):
@@ -183,6 +290,12 @@ class _Turn:
                     self.ev("sighted", f"{self.board.army_name[side]}の{eye['name']}隊が、{self.board.place(pos(u))}に{u['name']}隊を見つけた",
                             unit=eye["id"], target=i, side=side)
                 known[i] = {"pos": list(u["pos"]), "troops": u["troops"], "state": u["state"], "turn": self.turn}
+            for i, d in sorted(self.board.phantoms(self.units, self.s, side).items() if self.plots else ()):
+                known[i] = {"pos": list(d["pos"]), "troops": d["troops"], "state": "normal", "turn": self.turn}
+                if not d["seen"]:
+                    d["seen"] = True
+                    place = self.board.place(d["pos"])
+                    self.ev("decoy_fooled", f"{self.board.army_name[side]}は{place}の見せ旗を、{self.n(i)}隊だと思い込んだ", unit=i, side=side, place=place)
 
     def spring_trap(self, u):
         """敵の罠に踏み込んだか。踏み込めば足が止まる。知略の高い将は見破ることがある。"""
@@ -219,6 +332,8 @@ class _Turn:
     def personality(self):
         for uid, order in list(self.stance.items()):
             u = self.units[uid]
+            if uid in self.angry:
+                continue
             t = self.cfg["traits"][u["trait"]]
             new = None
             if u["trait"] == "rush" and order["action"] in ("defend", "wait", "move", "retreat"):
@@ -319,12 +434,18 @@ class _Turn:
         enemies = {p for p, v in occ.items() if v["side"] != u["side"] and (v["id"] in known or dist(p, here) <= 1)}
         allies = {p for p, v in occ.items() if v["side"] == u["side"] and p != here}
         step_to = lambda goal, extra=(): self.board.next_step(here, goal, enemies | set(extra), allies, u["side"] == "east", u["arm"])
+        if self.board.fires:  # 火の中へは踏み込まない
+            enemies |= {p for p in self.board.fires if p != here}
         home = self.board.hq[u["side"]]
         if u["state"] == "routed":
             return None if dist(here, home) <= 1 else step_to(home, {home})
         o = self.stance[u["id"]]
         act = o["action"]
-        if act in ("wait", "defend", "trap"):
+        if here in self.board.fires and act in ("wait", "defend", "trap", "ambush", "provoke", "decoy", "fire"):  # 火に追われて逃げ出す
+            near = [(here[0] + dx, here[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            near = [q for q in near if self.board.inside(q) and q not in enemies and q not in allies]
+            return min(near, key=lambda q: (self.board.enter_cost(here, q, u["arm"]), dist(q, home), q), default=None)
+        if act in ("wait", "defend", "trap", "provoke", "decoy", "fire"):
             return None
         if act == "ambush":  # 敵が間近に来たときだけ飛び出す
             prey = self.foes(u, self.field["ambush_spring"], True)
@@ -342,6 +463,9 @@ class _Turn:
             return None if dist(here, pos(ally)) <= 1 else step_to(pos(ally))
         if act == "attack":
             t = self.units[o["target"]]
+            if t["id"] in self.fooled0[u["side"]] and u["id"] not in self.angry:
+                goal = tuple(self.fooled0[u["side"]][t["id"]]["pos"])
+                return None if dist(here, goal) <= 1 else step_to(goal)
             if not alive(t) or dist(here, pos(t)) <= self.reach(u):
                 return None
             return step_to(pos(t))
@@ -527,7 +651,7 @@ class _Turn:
     def pick(self, u):
         o = self.stance[u["id"]]
         near = self.foes(u, self.reach(u))
-        if o["action"] == "trap" or u["arm"] != "bow" and o["action"] in ("defend", "wait"):
+        if o["action"] in ("trap", "provoke", "decoy", "fire") or u["arm"] != "bow" and o["action"] in ("defend", "wait"):
             return None
         if not near:
             return None
@@ -774,7 +898,8 @@ class _Turn:
     def judge(self):
         s, names = self.score(), self.board.army_name
         captured = [x for x in SIDES if self.s["hq_hold"][x] >= self.cfg["hq_hold_turns"]]
-        broken = [x for x in SIDES if s[x]["active"] == 0]
+        rest = self.cfg.get("army_break", 0)  # 戦える部隊がこの数まで減ると総崩れになる
+        broken = [x for x in SIDES if s[x]["active"] <= rest]
         winner = how = None
         if captured:
             how = "hq_captured"
@@ -788,6 +913,8 @@ class _Turn:
             return
         if how == "hq_captured" and winner:
             text = f"{names[winner]}が{names[foe(winner)]}の本陣を制圧した。{names[winner]}の勝利"
+        elif how == "army_broken" and winner and s[foe(winner)]["active"]:
+            text = f"{names[foe(winner)]}は戦える部隊が残り{s[foe(winner)]['active']}隊となり、総崩れとなった。{names[winner]}の勝利"
         elif how == "army_broken" and winner:
             text = f"{names[foe(winner)]}に戦える部隊がなくなった。{names[winner]}の勝利"
         else:
@@ -803,7 +930,7 @@ class _Turn:
 
     # ---- 軍師の狙いと結果のずれ ----
     def evaluate(self, side_records):
-        defied = {e["unit"] for e in self.events if e["type"] == "defiance"}
+        defied = {e["unit"] for e in self.events if e["type"] == "defiance"} | self.angry
         for side in SIDES:
             for o in side_records[side]["orders"]:
                 uid = o["unit"]
@@ -833,6 +960,8 @@ class _Turn:
                 if back > a * 1.3:
                     return "苦戦", f"{t['name']}隊に損害{a}を与えたが、{back}を失った"
                 return "前進", f"{t['name']}隊に損害{a}を与え、{back}を失った"
+            if t["id"] in self.fooled0[u["side"]]:
+                return "途上", "見せ旗を本物と信じて追っている" if self.board.phantoms(self.units, self.s, u["side"]).get(t["id"]) else "追っていた相手は見せ旗だった"
             if stopper and stopper != t["id"]:
                 return "阻止", f"{t['name']}隊に届く前に、{self.n(stopper)}隊に行く手を阻まれた"
             return "途上", f"{t['name']}隊にはまだ届かなかった"
@@ -852,6 +981,11 @@ class _Turn:
         if act == "trap":
             done = any(e["type"] == "trap_set" and e["unit"] == uid for e in self.events)
             return ("成就", "罠を仕掛け終えた") if done else ("途上", "罠を仕掛けている")
+        if act in ("provoke", "fire", "decoy"):
+            kinds = {"provoke": ("provoked", "相手が誘いに乗った", "相手は誘いに乗らなかった"), "fire": ("fire", "森に火を放った", "火は燃え広がらなかった"),
+                     "decoy": ("decoy_set", "見せ旗を立て終えた", "見せ旗を支度している")}[act]
+            done = any(e["type"] == kinds[0] and uid in (e["unit"], e.get("by")) for e in self.events)
+            return ("成就", kinds[1]) if done else ("途上", kinds[2])
         if act == "retreat":
             return ("苦戦", "退く途中で追撃を受けた") if lost else ("成就", "無事に間合いを取った")
         return ("成就", f"攻撃に耐え、{lost}を失いながら踏みとどまった") if lost else ("成就", "その場を保った")

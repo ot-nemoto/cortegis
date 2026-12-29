@@ -3,23 +3,23 @@
 async function diorama(host, pick) {
  const T3 = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
  const {PerspectiveCamera, Scene, Mesh, InstancedMesh, Object3D, Color, Vector3, Group, Sprite, CanvasTexture} = T3;
- const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, UP = .62;
+ const K = W / 31, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, UP = .62;
  const gl = new T3.WebGLRenderer({antialias: true});
  gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.shadowMap.enabled = true; gl.shadowMap.type = T3.PCFSoftShadowMap;
  gl.toneMapping = T3.NeutralToneMapping; gl.toneMappingExposure = 1.05; host.append(gl.domElement);
- const scene = new Scene(), cam = new PerspectiveCamera(34, 2, .1, 200), obj = new Object3D();
+ const scene = new Scene(), cam = new PerspectiveCamera(34, 2, .1, 400), obj = new Object3D();
  const lam = (color, o = {}) => new T3.MeshStandardMaterial({color, roughness: .95, ...o});
  const add = (geo, mat, parent = scene, cast = true) => {const m = new Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m};
  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
  const cells = s => D.map.flatMap((r, y) => [...r].flatMap((c, x) => s.includes(c) ? [[x + .5, y + .5]] : []));
 
  // ---- 地面 ----
- const paint = land(64, true), peaks = cells('M'), river = paint.river;
+ const paint = land(K > 1.5 ? 44 : 64, true), peaks = cells('M'), river = paint.river;
  const toRiver = (X, Y) => {let d = 9; for (const [a, b] of river) d = Math.min(d, Math.hypot(a - X, b - Y)); return d};
  const smooth = (a, b, v) => {v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v)};
  const raw = (X, Y) => {let h = paint.level(X, Y) * UP; for (const [a, b] of peaks) h += 1.15 * smooth(1.5, 0, Math.hypot(a - X, b - Y)); return h};
  const ground = (X, Y) => {const d = toRiver(X, Y); return raw(X, Y) - (d < 1.3 ? .34 * smooth(1.25, .55, d) : 0)};
- const N = 6, nx = W * N, ny = H * N, grid = new T3.PlaneGeometry(W, H, nx, ny).rotateX(-Math.PI / 2), pa = grid.attributes.position;
+ const N = K > 1.5 ? 4 : 6, nx = W * N, ny = H * N, grid = new T3.PlaneGeometry(W, H, nx, ny).rotateX(-Math.PI / 2), pa = grid.attributes.position;
  for (let i = 0; i < pa.count; i++) pa.setY(i, ground(pa.getX(i) + W / 2, pa.getZ(i) + H / 2));
  grid.computeVertexNormals();
  // 歩く場所の高さは、描いた網目から引く（地面に埋まらないように）
@@ -43,7 +43,7 @@ async function diorama(host, pick) {
  const veil = new Mesh(veilGeo, new T3.MeshBasicMaterial({map: veilTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2})); scene.add(veil);
 
  // ---- 森、村、橋、本陣 ----
- const trees = cells('F').flatMap(([X, Y]) => Array.from({length: 9}, () => [X - .5 + rnd(), Y - .5 + rnd(), .75 + rnd() * .55, rnd()])).filter(([X, Y]) => toRiver(X, Y) > .95);
+ const trees = cells('F').flatMap(([X, Y]) => Array.from({length: K > 1.5 ? 6 : 9}, () => [X - .5 + rnd(), Y - .5 + rnd(), .75 + rnd() * .55, rnd()])).filter(([X, Y]) => toRiver(X, Y) > .95);
  const leaf = new InstancedMesh(new T3.ConeGeometry(.17, .5, 7).translate(0, .36, 0), lam('#fff', {flatShading: true}), trees.length), trunk = new InstancedMesh(new T3.CylinderGeometry(.025, .035, .16, 5).translate(0, .07, 0), lam('#5b4128'), trees.length);
  trees.forEach(([X, Y, s, r], i) => {obj.position.copy(spot(X, Y, -.02)); obj.rotation.set(0, r * 6, 0); obj.scale.set(s, s * (.85 + r * .4), s); obj.updateMatrix(); leaf.setMatrixAt(i, obj.matrix); trunk.setMatrixAt(i, obj.matrix)});
  leaf.castShadow = leaf.receiveShadow = true; scene.add(leaf, trunk); obj.rotation.set(0, 0, 0); obj.scale.setScalar(1);
@@ -55,6 +55,7 @@ async function diorama(host, pick) {
   rocks.forEach(([X, Y, s], i) => {obj.position.set(X - W / 2, toRiver(X, Y) < .8 ? raw(X, Y) - .15 : high(X, Y), Y - H / 2); obj.rotation.set(0, X * 9, 0); obj.scale.set(s * 1.3, s, s); obj.updateMatrix(); m.setMatrixAt(i, obj.matrix)}); m.castShadow = true; scene.add(m); obj.rotation.set(0, 0, 0); obj.scale.setScalar(1)}
  const plank = lam('#a8713f'), beam = lam('#5a361b');
  for (const [X, Y] of cells('B')) {const g = new Group(), y = Math.max(high(X, Y - 1), high(X, Y + 1), high(X, Y) + .3); g.position.set(X - W / 2, y, Y - H / 2);
+  const flow = [...D.map[Math.floor(Y)]].filter((c, i) => c == 'R' && Math.abs(i - Math.floor(X)) < 3).length; if (!flow) g.rotation.y = Math.PI / 2; // 川が縦に流れる所では、橋を東西に架ける
   add(new T3.BoxGeometry(.62, .07, 2), plank, g); for (const s of [-.3, .3]) {add(new T3.BoxGeometry(.05, .05, 2).translate(s, .2, 0), beam, g); for (let k = -.9; k < 1; k += .3) add(new T3.BoxGeometry(.05, .24, .05).translate(s, .1, k), beam, g)}
   for (const k of [-.5, .5]) add(new T3.BoxGeometry(.7, .6, .09).translate(0, -.32, k), beam, g); scene.add(g)}
  const deck = cells('B').map(([X, Y]) => [X, Y, Math.max(high(X, Y - 1), high(X, Y + 1), high(X, Y) + .3) + .04]);
@@ -84,7 +85,8 @@ async function diorama(host, pick) {
   add(new T3.CylinderGeometry(.02, .02, .74, 5).translate(0, .37, 0), lam('#3a2a1c'), g);
   const fire = new Sprite(new T3.SpriteMaterial({map: glow, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false})); fire.scale.setScalar(.8); fire.position.set(.3, .14, .42); g.add(fire); scene.add(g);
   units[id] = {g, body, hat, gear, flag, fire, c, tex, n, count: 0, X: 0, Y: 0, from: null, to: null, face: west ? 0 : Math.PI, show: true, spin: 0}}
- const banner = (id, a) => {const v = units[id], u = D.units[id], x = v.c.getContext('2d'), west = u.side == 'west', tag = a.s != 'normal' ? ST[a.s] : a.l ? '伏兵' : '', on = id == sel; x.clearRect(0, 0, 200, 300);
+ const raging = id => {const T = D.turns[t]; return T.angry && T.angry.includes(id) && !sham(T, id)};
+ const banner = (id, a) => {const v = units[id], u = D.units[id], x = v.c.getContext('2d'), west = u.side == 'west', tag = a.s != 'normal' ? ST[a.s] : a.l ? '伏兵' : raging(id) ? '激怒' : '', on = id == sel; x.clearRect(0, 0, 200, 300);
   if (tag) {x.font = '700 42px "Zen Kaku Gothic New",sans-serif'; x.textAlign = 'center'; x.lineWidth = 10; x.lineJoin = 'round'; x.strokeStyle = '#eef2dc'; x.strokeText(tag, 100, 48); x.fillStyle = a.s == 'normal' ? '#16211a' : '#b02513'; x.fillText(tag, 100, 48)}
   x.fillStyle = on ? '#ffc93c' : '#16211a'; x.fillRect(28, 66, 144, 190); x.fillStyle = west ? '#fff' : '#c9301c'; const w = on ? 10 : 5; x.fillRect(28 + w, 66 + w, 144 - 2 * w, 190 - 2 * w);
   x.fillStyle = west ? '#16211a' : '#fff'; x.font = `700 112px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(u.glyph, 100, 146); x.textBaseline = 'alphabetic'; x.globalAlpha = .25; x.fillRect(46, 222, 108, 16); x.globalAlpha = 1; x.fillRect(46, 222, 108 * a.n / u.initial, 16); v.tex.needsUpdate = true};
@@ -96,23 +98,23 @@ async function diorama(host, pick) {
 
  // ---- 時刻の光 ----
  const sun = new T3.DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
- Object.assign(sun.shadow.camera, {left: -19, right: 19, top: 15, bottom: -15, near: 1, far: 80}); const sky = new T3.HemisphereLight('#fff', '#75683f', 1.2); scene.add(sun, sky);
+ Object.assign(sun.shadow.camera, {left: -19 * K, right: 19 * K, top: 15 * K, bottom: -15 * K, near: 1, far: 90 * K}); const sky = new T3.HemisphereLight('#fff', '#75683f', 1.2); scene.add(sun, sky);
  const HOURS = [[0, '#0d1830', '#8fb0ff', .95, .75], [4, '#16233f', '#8fb0ff', .95, .8], [5.5, '#f0b99a', '#ffc79a', 2.8, 1.5], [8, '#c9e0e4', '#ffeccb', 3, 1.5], [12, '#bcd8e2', '#fff6e2', 3, 1.6], [16, '#d5d5bd', '#ffe4b4', 3, 1.5], [18, '#eba077', '#ffae70', 2.8, 1.3], [19, '#2b3154', '#93a8ee', 1, .8], [24, '#0d1830', '#8fb0ff', .95, .75]];
  const light = h => {let i = 0; while (i < HOURS.length - 2 && HOURS[i + 1][0] <= h) i++; const [a, b] = [HOURS[i], HOURS[i + 1]], f = (h - a[0]) / (b[0] - a[0]), mix = k => new Color(a[k]).lerp(new Color(b[k]), f), night = h >= 19 || h < 5;
   scene.background = mix(1); sun.color = mix(2); sun.intensity = a[3] + (b[3] - a[3]) * f; sky.intensity = a[4] + (b[4] - a[4]) * f; sky.color = mix(1).lerp(new Color('#fff'), .6);
-  const w = night ? .35 : (h - 5) / 14; sun.position.set(Math.cos(w * Math.PI) * 26, 9 + Math.sin(w * Math.PI) * 20, 13); windows.emissiveIntensity = night ? 2.2 : 0; return night};
+  const w = night ? .35 : (h - 5) / 14; sun.position.set(Math.cos(w * Math.PI) * 26 * K, (9 + Math.sin(w * Math.PI) * 20) * K, 13 * K); windows.emissiveIntensity = night ? 2.2 : 0; return night};
 
  // ---- 罠、進んだ跡、交戦 ----
  const fx = new Group(); scene.add(fx);
- const clear = () => {fx.traverse(o => {o.geometry?.dispose(); o.material?.dispose()}); fx.clear()};
+ const clear = () => {fx.traverse(o => {if (o.isMesh) o.geometry.dispose(); if (o.material) {if (o.material.map && o.material.map != glow) o.material.map.dispose(); o.material.dispose()}}); fx.clear()};
  const arc = (p, q, up, color, r) => {const a = p.clone(), b = q.clone(), m = a.clone().add(b).multiplyScalar(.5); m.y += up; const o = new Mesh(new T3.TubeGeometry(new T3.QuadraticBezierCurve3(a, m, b), 16, r, 6), new T3.MeshBasicMaterial({color, toneMapped: false})); fx.add(o)};
 
  // ---- 視点 ----
- const far = () => Math.max(33, 50 / Math.max(.5, cam.aspect)) ; const view = {az: 0, el: .82, d: 30, x: 0, z: 0}; let goal = null, dirty = true, moveAt = 0, shown = true;
- const whole = () => ({az: .28, el: .8, d: Math.min(62, far()), x: 0, z: .4});
- const aim = () => {view.el = Math.max(.22, Math.min(1.5, view.el)); view.d = Math.max(5, Math.min(70, view.d)); view.x = Math.max(-W / 2, Math.min(W / 2, view.x)); view.z = Math.max(-H / 2, Math.min(H / 2, view.z));
+ const far = () => K * Math.max(33, 50 / Math.max(.5, cam.aspect)) ; const view = {az: 0, el: .82, d: 30, x: 0, z: 0}; let goal = null, dirty = true, moveAt = 0, shown = true;
+ const whole = () => ({az: .28, el: .8, d: Math.min(62 * K, far()), x: 0, z: .4});
+ const aim = () => {view.el = Math.max(.22, Math.min(1.5, view.el)); view.d = Math.max(5, Math.min(70 * K, view.d)); view.x = Math.max(-W / 2, Math.min(W / 2, view.x)); view.z = Math.max(-H / 2, Math.min(H / 2, view.z));
   const y = high(view.x + W / 2, view.z + H / 2) * Math.min(1, 12 / view.d); cam.position.set(view.x + Math.sin(view.az) * Math.cos(view.el) * view.d, y + Math.sin(view.el) * view.d, view.z + Math.cos(view.az) * Math.cos(view.el) * view.d); cam.lookAt(view.x, y, view.z);
-  const X = cam.position.x + W / 2, Y = cam.position.z + H / 2; if (X > 0 && X < W && Y > 0 && Y < H) {const m = high(X, Y) + .6; if (cam.position.y < m) {cam.position.y = m; cam.lookAt(view.x, y, view.z)}} dirty = true};
+  const X = cam.position.x + W / 2, Y = cam.position.z + H / 2; if (X > 0 && X < W && Y > 0 && Y < H) {const m = high(X, Y) + .6; if (cam.position.y < m) {cam.position.y = m; cam.lookAt(view.x, y, view.z)}} const k = Math.max(1, Math.min(1.9, view.d / 33)); for (const id of ids) units[id].flag.scale.set(k, 1.5 * k, 1); dirty = true};
  const glide = g => {goal = {...view, ...g}; if (calm) {Object.assign(view, goal); goal = null; aim()} wake()};
  const size = () => {const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; gl.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); aim(); wake()};
  let looping = false; const wake = () => {if (!looping && shown) {looping = true; requestAnimationFrame(tick)}};
@@ -129,7 +131,7 @@ async function diorama(host, pick) {
  const up = e => {if (e.type == 'pointerup' && ptr.size == 1 && moved < 6) {const r = cv.getBoundingClientRect(), ray = new T3.Raycaster(); ray.setFromCamera(new T3.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const hit = ray.intersectObjects(pickable.filter(o => units[o.userData.id].show))[0]; if (hit) pick(hit.object.userData.id)} ptr.delete(e.pointerId)};
  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('contextmenu', e => e.preventDefault());
  cv.addEventListener('wheel', e => {if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); goal = null; view.d *= Math.exp(e.deltaY * .006); aim(); wake()}, {passive: false});
- const turn = {left: () => glide({az: (goal || view).az - .5}), right: () => glide({az: (goal || view).az + .5}), near: () => glide({d: Math.max(5, (goal || view).d * .7)}), away: () => glide({d: Math.min(70, (goal || view).d * 1.4)}), low: () => glide({el: Math.max(.25, (goal || view).el - .2)}), top: () => glide({el: Math.min(1.5, (goal || view).el + .2)}), whole: () => glide(whole())};
+ const turn = {left: () => glide({az: (goal || view).az - .5}), right: () => glide({az: (goal || view).az + .5}), near: () => glide({d: Math.max(5, (goal || view).d * .7)}), away: () => glide({d: Math.min(70 * K, (goal || view).d * 1.4)}), low: () => glide({el: Math.max(.25, (goal || view).el - .2)}), top: () => glide({el: Math.min(1.5, (goal || view).el + .2)}), whole: () => glide(whole())};
  cv.addEventListener('keydown', e => {const f = {ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'top', ArrowDown: 'low', '+': 'near', ';': 'near', '-': 'away'}[e.key]; if (f) {e.preventDefault(); turn[f]()}});
  new ResizeObserver(size).observe(host); new IntersectionObserver(([e]) => {shown = e.isIntersecting; if (shown) {dirty = true; wake()}}).observe(host);
 
@@ -141,12 +143,21 @@ async function diorama(host, pick) {
   trees.forEach(([X, Y, , r], i) => {green.setHSL(.3 - r * .06, .34, .2 + r * .09); if (seen && seen[Math.floor(Y)][Math.floor(X)] != '1') green.multiplyScalar(.35); leaf.setColorAt(i, green)}); leaf.instanceColor.needsUpdate = true;
   clear();
   for (const z of T.traps) if (eye == 'all' || z.side == eye) {const [X, Y] = [z.pos[0] + .5, z.pos[1] + .5], g = new Group(), m = new T3.MeshBasicMaterial({color: z.side == 'west' ? '#fff' : '#e2452f', toneMapped: false}); g.position.copy(spot(X, Y, .1)); g.add(new Mesh(new T3.TorusGeometry(.36, .035, 6, 24).rotateX(Math.PI / 2), m)); for (const r of [.785, -.785]) g.add(new Mesh(new T3.BoxGeometry(.5, .05, .08).rotateY(r), m)); fx.add(g)}
-  for (const id of ids) {const a = T.after[id], b = P.after[id], v = units[id], to = [a.p[0] + .5, a.p[1] + .5], was = v.show; v.show = !(hid(id) || a.s == 'destroyed'); v.count = Math.min(v.n, Math.ceil(a.n / EACH)); v.spin = a.s == 'routed' ? 1 : 0;
+  for (const id of ids) {const a = look(T, id), b = sham(T, id) ? a : P.after[id], v = units[id], to = [a.p[0] + .5, a.p[1] + .5], was = v.show; v.show = !(hid(id) || a.s == 'destroyed'); v.count = Math.min(v.n, Math.ceil(a.n / EACH)); v.spin = a.s == 'routed' ? 1 : 0;
    if (first || !was) {v.X = to[0]; v.Y = to[1]; v.from = null} else v.from = [v.X, v.Y]; v.to = to; const dx = to[0] - v.X, dy = to[1] - v.Y; if (dx || dy) v.face = Math.atan2(dy, dx);
-   const f = T.fight.find(f => f[0] == id || f[1] == id); if (f) {const o = T.after[f[0] == id ? f[1] : f[0]].p; if (o + '' != a.p + '') v.face = Math.atan2(o[1] - a.p[1], o[0] - a.p[0])}
+   const f = T.fight.find(f => f[0] == id || f[1] == id); if (f) {const o = look(T, f[0] == id ? f[1] : f[0]).p; if (o + '' != a.p + '') v.face = Math.atan2(o[1] - a.p[1], o[0] - a.p[0])}
    v.fire.visible = night && !a.l && a.s == 'normal'; banner(id, a); place(id);
    if (b.p + '' != a.p + '' && v.show) {const p = [b.p[0] + .5, b.p[1] + .5], n = Math.ceil(Math.hypot(to[0] - p[0], to[1] - p[1]) * 5), dot = new InstancedMesh(new T3.SphereGeometry(.045, 6, 4), new T3.MeshBasicMaterial({color: '#16211a'}), n); for (let i = 0; i < n; i++) {const X = p[0] + (to[0] - p[0]) * i / n, Y = p[1] + (to[1] - p[1]) * i / n; obj.rotation.set(0, 0, 0); obj.position.set(X - W / 2, stand(X, Y) + .04, Y - H / 2); obj.updateMatrix(); dot.setMatrixAt(i, obj.matrix)} fx.add(dot)}}
-  for (const [a, b, melee] of T.fight) if (!hid(a) && !hid(b)) {const p = T.after[a].p, q = T.after[b].p, A = new Vector3(p[0] + .5 - W / 2, stand(p[0] + .5, p[1] + .5) + .35, p[1] + .5 - H / 2), B = new Vector3(q[0] + .5 - W / 2, stand(q[0] + .5, q[1] + .5) + .35, q[1] + .5 - H / 2); arc(A, B, melee ? .35 : 1.2, melee ? '#ff3b20' : '#2f6f9e', melee ? .06 : .03)}
+  for (const [a, b, melee] of T.fight) if (!hid(a) && !hid(b)) {const p = look(T, a).p, q = look(T, b).p, A = new Vector3(p[0] + .5 - W / 2, stand(p[0] + .5, p[1] + .5) + .35, p[1] + .5 - H / 2), B = new Vector3(q[0] + .5 - W / 2, stand(q[0] + .5, q[1] + .5) + .35, q[1] + .5 - H / 2); arc(A, B, melee ? .35 : 1.2, melee ? '#ff3b20' : '#2f6f9e', melee ? .06 : .03)}
+  // 火、焼け跡、見せ旗
+  const ash = new Set((T.burnt || []).map(p => p + '')), hot = new Set((T.fires || []).map(f => f.pos + ''));
+  if (ash.size || hot.size) {trees.forEach(([X, Y], i) => {const k = [Math.floor(X), Math.floor(Y)] + ''; if (ash.has(k)) leaf.setColorAt(i, green.set('#15110e')); else if (hot.has(k)) leaf.setColorAt(i, green.set('#c2461a'))}); leaf.instanceColor.needsUpdate = true}
+  for (const f of T.fires || []) for (let k = 0; k < 5; k++) {const X = f.pos[0] + .5 + Math.sin(k * 2.4) * .33, Y = f.pos[1] + .5 + Math.cos(k * 2.4) * .33;
+   const s = new Sprite(new T3.SpriteMaterial({map: glow, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false})); s.scale.set(.8, 1.3, 1); s.position.copy(spot(X, Y, .5)); fx.add(s);
+   const c = new Mesh(new T3.ConeGeometry(.13, .6, 6), new T3.MeshBasicMaterial({color: k % 2 ? '#ffb52e' : '#f0561d', toneMapped: false})); c.position.copy(spot(X, Y, .35)); fx.add(c)}
+  for (const d of T.decoys || []) if (eye == 'all' || d.side == eye) {const c = document.createElement('canvas'); c.width = 200; c.height = 300; const x = c.getContext('2d'), w = d.side == 'west'; x.textAlign = 'center'; x.font = '700 42px "Zen Kaku Gothic New",sans-serif'; x.lineWidth = 10; x.lineJoin = 'round'; x.strokeStyle = '#eef2dc'; x.strokeText('見せ旗', 100, 48); x.fillStyle = '#16211a'; x.fillText('見せ旗', 100, 48);
+   x.globalAlpha = .45; x.fillStyle = w ? '#fff' : '#c9301c'; x.fillRect(32, 70, 136, 182); x.globalAlpha = 1; x.strokeStyle = w ? '#fff' : '#c9301c'; x.lineWidth = 7; x.setLineDash([16, 10]); x.strokeRect(32, 70, 136, 182); x.fillStyle = w ? '#16211a' : '#fff'; x.font = `700 112px ${FONT}`; x.fillText(D.units[d.by].glyph, 100, 200);
+   const m = new CanvasTexture(c); m.colorSpace = T3.SRGBColorSpace; const s = new Sprite(new T3.SpriteMaterial({map: m, toneMapped: false, alphaTest: .05})); s.scale.set(1, 1.5, 1); s.center.set(.5, 0); s.position.copy(spot(d.pos[0] + .5, d.pos[1] + .5, .3)); fx.add(s)}
   moveAt = performance.now(); first = false; dirty = true; wake()}
- size(); Object.assign(view, whole()); if (host.clientWidth < 760) {const p = D.turns[t].after[sel].p; Object.assign(view, {d: 24, x: p[0] - W / 2, z: p[1] - H / 2})} aim();
- return {show, turn, mark: () => {const T = D.turns[t]; ids.forEach(i => banner(i, T.after[i])); dirty = true; wake()}, focus: id => {const p = D.turns[t].after[id].p; glide({x: p[0] + .5 - W / 2, z: p[1] + .5 - H / 2, d: Math.min(view.d, 13), el: Math.min(view.el, .7)})}, size}}
+ size(); Object.assign(view, whole()); if (host.clientWidth < 760 || K > 1.5) {const p = D.turns[t].after[sel].p; Object.assign(view, {d: host.clientWidth < 760 ? 24 : 27, x: p[0] - W / 2, z: p[1] - H / 2})} aim();
+ return {show, turn, mark: () => {const T = D.turns[t]; ids.forEach(i => banner(i, look(T, i))); dirty = true; wake()}, focus: id => {const p = look(D.turns[t], id).p; glide({x: p[0] + .5 - W / 2, z: p[1] + .5 - H / 2, d: Math.min(view.d, 13), el: Math.min(view.el, .7)})}, size}}

@@ -28,7 +28,7 @@ text, titles = read_narration(folder / "narration.md") if told else ({"序": sc[
 HEAD = {"hq_captured": "本陣、落ちる", "army_broken": "決着", "timeup": "時間切れ", "hq_breach": "本陣に踏み込む", "destroyed": "一隊、潰える", "duel": "一騎打ち",
         "ambush": "伏兵、立つ", "skill": "秘技", "rescue": "救いの手", "trap_sprung": "罠にかかる", "rout": "崩れる隊", "rally": "立て直し", "steadied": "踏みとどまる",
         "defiance": "命令に背く", "trap_spotted": "罠を見破る", "relief": "加勢", "trapped": "塞がれた退路", "pincer": "二方向の攻め", "trap_set": "罠を張る",
-        "wavering": "揺らぐ隊", "isolated": "孤立", "landmark": "要地を取る", "night_raid": "夜襲", "sighted": "敵影", "first_clash": "口火"}
+        "wavering": "揺らぐ隊", "isolated": "孤立", "landmark": "要地を取る", "night_raid": "夜襲", "provoked": "挑発に乗る", "fire": "火の手", "burned": "炎の中", "decoy_exposed": "旗ばかり", "decoy_fooled": "欺かれる", "decoy_set": "見せ旗", "sighted": "敵影", "first_clash": "口火"}
 
 
 def snap(src, stance=None):
@@ -43,13 +43,15 @@ def sight(now, side, turn):
     eyes = [(tuple(a["p"]), None) for i, a in now.items() if units[i]["side"] == side and a["s"] != "destroyed"]
     eyes.append((board.hq[side], board.field["hq_sight"]))
     bare = Board({**sc, "map": ["." * board.w] * board.h, "legend": {".": "plain"}}, cfg).set_turn(turn)
-    return ["".join("1" if any(bare.can_see(p, {"pos": [x, y]}, r) for p, r in eyes) else "0" for x in range(board.w)) for y in range(board.h)]
+    rows = ["".join("1" if any(bare.can_see(p, {"pos": [x, y]}, r) for p, r in eyes) else "0" for x in range(board.w)) for y in range(board.h)]
+    return [f"{int(r, 2):x}" for r in rows]  # 1マス1ビットの16進にして軽くする
 
 
 def field(now, rec=None):
     if not board.field:
         return {}
-    return {"seen": rec["seen"] if rec else {s: [] for s in SIDES}, "traps": rec["traps"] if rec else [], "sight": {s: sight(now, s, rec["turn"] if rec else 1) for s in SIDES}, "night": bool(rec and rec.get("night"))}
+    return {"seen": rec["seen"] if rec else {s: [] for s in SIDES}, "traps": rec["traps"] if rec else [], "sight": {s: sight(now, s, rec["turn"] if rec else 1) for s in SIDES}, "night": bool(rec and rec.get("night")),
+            **({k: rec[k] for k in ("fires", "burnt", "decoys", "fooled", "angry")} if rec and "decoys" in rec else {})}
 
 
 first = snap(units)

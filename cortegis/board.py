@@ -52,6 +52,7 @@ class Board:
         self.field = cfg.get("field", {})  # 広い戦場用の設定。ない戦場では標高も視界も働かない
         self.heights = scenario.get("height")
         self.night = False
+        self.burnt, self.fires = set(), {}
         self.w, self.h = len(self.rows[0]), len(self.rows)
         self.landmarks = {tuple(m["pos"]): m for m in scenario["landmarks"]}
         self.hq = {s: tuple(scenario["armies"][s]["hq"]) for s in SIDES}
@@ -60,7 +61,15 @@ class Board:
     def inside(self, p):
         return 0 <= p[0] < self.w and 0 <= p[1] < self.h
 
+    def load(self, state):
+        """状態から、時刻と、燃えている森・焼け跡を読み込む。"""
+        self.fires = {tuple(f["pos"]): f for f in state.get("fires", [])}
+        self.burnt = {tuple(p) for p in state.get("burnt", [])}
+        return self
+
     def terrain(self, p):
+        if self.burnt and tuple(p) in self.burnt:
+            return "burnt"
         return self.legend[self.rows[p[1]][p[0]]]
 
     def tdata(self, p):
@@ -99,7 +108,7 @@ class Board:
         far = reach or f["sight"] + f["sight_per_height"] * self.height(a)
         if self.night:
             far = min(far, f["calendar"]["night_sight"])
-        hide = self.tdata(b).get("conceal")
+        hide = self.tdata(b).get("conceal") if b not in self.fires else None  # 火に包まれた森には隠れられない
         if hide:
             far = min(far, f["ambush_conceal"] if target.get("lurking") else hide)
         if d > far:
@@ -119,6 +128,15 @@ class Board:
         eyes = [pos(u) for u in units.values() if u["side"] == side and alive(u)]
         return {u["id"] for u in foes if any(self.can_see(p, u) for p in eyes)
                 or self.can_see(self.hq[side], u, self.field["hq_sight"])}
+
+    def phantoms(self, units, state, side):
+        """side の軍が本物と思い込んでいる「見せ旗」。{仕掛けた部隊のID: 見せ旗}。本物の姿が見えていれば騙されない。"""
+        if not state.get("decoys"):
+            return {}
+        real = self.visible(units, side)
+        eyes = [pos(u) for u in units.values() if u["side"] == side and alive(u)]
+        return {d["by"]: d for d in state["decoys"] if d["side"] != side and d["by"] not in real and alive(units[d["by"]])
+                and any(self.can_see(p, {"pos": d["pos"]}) for p in eyes)}
 
     def place(self, p):
         """報告に使う地名。"""
@@ -149,13 +167,17 @@ class Board:
         if start == goal:
             return None
         best = {goal: 0}
-        heap = [(0, goal)]
+        heap = [(dist(start, goal), 0, goal)]  # 1マスの重さは1以上なので、残りの距離を見込みに使える
+        limit = None
         while heap:  # ゴール側から探索し、start に隣り合う最良のマスを選ぶ
-            d, p = heapq.heappop(heap)
+            f, d, p = heapq.heappop(heap)
+            if limit is not None and f > limit:
+                break
             if d > best[p]:
                 continue
             if p == start:
-                break
+                limit = f  # 同じ重さの道をすべて調べ終えてから止める（選び方を東西で対称にするため）
+                continue
             crowd = self.field.get("slow_cost", 3) if p in slow else 0
             for dx, dy in DIRS:
                 q = (p[0] + dx, p[1] + dy)
@@ -164,7 +186,7 @@ class Board:
                 enter = d + crowd + (self.enter_cost(q, p, arm) if self.heights else self.cost(p))
                 if enter < best.get(q, 1e9):
                     best[q] = enter
-                    heapq.heappush(heap, (enter, q))
+                    heapq.heappush(heap, (enter + abs(q[0] - start[0]) + abs(q[1] - start[1]), enter, q))
         if start not in best:
             return None
         options = []

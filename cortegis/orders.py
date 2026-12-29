@@ -1,8 +1,9 @@
 """軍師の命令の検証。不正な命令はすべて「待機」に置き換え、理由を返す。"""
-from .board import active
+from .board import active, dist
 
 ACTIONS = {"attack": "攻撃", "move": "進軍", "defend": "守備", "support": "援護", "retreat": "後退", "wait": "待機"}
 FIELD_ACTIONS = {"ambush": "伏兵", "trap": "罠"}  # 視界のある戦場だけで使える
+PLOT_ACTIONS = {"provoke": "挑発", "decoy": "見せ旗", "fire": "火計"}  # 設定に plots がある戦場だけで使える
 
 
 def _wait(uid, aim=""):
@@ -20,7 +21,9 @@ def validate(state, board, side, reply):
     """
     units = state["units"]
     board.set_turn(state["turn"])
-    seen = board.visible(units, side)
+    board.load(state)
+    fake = board.phantoms(units, state, side)  # 見せ旗への命令も通す。断ると偽物だと漏れてしまう
+    seen = board.visible(units, side) | set(fake)
     mine = [u for u in units.values() if u["side"] == side and active(u)]
     bad, orders = [], {}
     if not isinstance(reply, dict):
@@ -46,7 +49,7 @@ def validate(state, board, side, reply):
         if reason:
             bad.append({"unit": uid if unit else None, "reason": reason, "raw": repr(o)[:200], "ignored": True})
             continue
-        reason = _check(units, board, side, unit, o, seen)
+        reason = _check(units, board, side, unit, o, seen, fake)
         if reason:
             bad.append({"unit": uid, "reason": reason, "raw": repr(o)[:200]})
             orders[uid] = _wait(uid, _text(o.get("aim"), 80))
@@ -60,12 +63,12 @@ def validate(state, board, side, reply):
         if u["id"] not in orders:
             bad.append({"unit": u["id"], "reason": "命令がない", "raw": ""})
             orders[u["id"]] = _wait(u["id"])
-    return orders, _text(reply.get("plan"), 120), _text(reply.get("memo"), 2000), bad
+    return orders, _text(reply.get("plan"), 120), _text(reply.get("memo"), 4000), bad
 
 
-def _check(units, board, side, unit, o, seen):
+def _check(units, board, side, unit, o, seen, fake):
     action, target = o.get("action"), o.get("target")
-    if not isinstance(action, str) or action not in ACTIONS and not (board.field and action in FIELD_ACTIONS):
+    if not isinstance(action, str) or action not in ACTIONS and not (board.field and action in FIELD_ACTIONS) and action not in board.field.get("plots", {}):
         return "知らない命令"
     if action == "trap":
         if unit.get("traps_made", 0) >= board.field["traps_per_unit"]:
@@ -74,6 +77,26 @@ def _check(units, board, side, unit, o, seen):
             return "罠を仕掛けられない場所"
     if action == "ambush" and not board.tdata(unit["pos"]).get("conceal"):
         return "身を隠せない場所"
+    if action in ("decoy", "fire") and unit.get(action + "_made", 0) >= board.field["plots"][action]["limit"]:
+        return "もう支度の品がない"
+    if action == "decoy" and board.terrain(unit["pos"]) in ("river", "ford", "bridge", "hq"):
+        return "見せ旗を立てられない場所"
+    if action == "fire":
+        p = board.field["plots"]["fire"]
+        if not (isinstance(target, (list, tuple)) and len(target) == 2 and all(type(v) is int for v in target)) or not board.inside(target):
+            return "火を放つ先が地図の外か、座標ではない"
+        if not 1 <= dist(unit["pos"], target) <= p["bow_range" if unit["arm"] == "bow" else "range"]:
+            return "火が届かない"
+        if board.terrain(target) != "forest" or tuple(target) in board.fires:
+            return "燃える森ではない"
+    if action == "provoke":
+        t = units.get(target) if isinstance(target, str) else None
+        if t is None or t["side"] == side or t["id"] not in seen or t["id"] not in fake and not active(t):
+            return "挑発する相手が見えない"
+        if unit.get("provoke_rest", 0) > 0:
+            return "挑発は続けて使えない"
+        if dist(unit["pos"], fake.get(t["id"], t)["pos"]) > board.field["plots"]["provoke"]["range"]:
+            return "声が届かない"
     if action in ("attack", "support"):
         t = units.get(target) if isinstance(target, str) else None
         if t is None or t["state"] == "destroyed":

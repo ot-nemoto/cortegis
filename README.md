@@ -80,9 +80,25 @@ python3 -m cortegis --scenario config/scenario_oborodani_week.json battle --seed
 - **軍議**: 仮の軍師 `campaign` は毎朝5時に策を選び直す。五日目からは決戦を挑む（大きく優勢なら三日目から）。
 - 数値は `config/balance_week.json`。[100合戦の集計](results/batch-100-oborodani-week/summary.md)
 
-朧谷の観戦画面は立体で、回す、寄る、上や低くから見ることができる（`mockups/diorama.js`。描画に three.js 0.170.0 を配信元から読むため、開くときに通信が要る。読めないときは平面の地図になる）。山の高さと人の大きさは見やすく誇張し、小さな兵ひとりが約50人を表す。
+### 八谷の戦い（10対10、61×37マス）
 
-観戦画面は `mockups/build.py` で作る（`mockups/oborodani-week.html`、`mockups/viewer.html`、`mockups/oborodani.html`）。
+朧谷の約4倍の広さで、十隊どうしが足かけ七日を戦う。山なみが三筋の道を隔て、渡り場は大橋と四つの浅瀬。
+
+```bash
+python3 -m cortegis --scenario config/scenario_yatsudani.json battle --seed 16 --out battles/yatsudani-16
+```
+
+- **挑発**: 4マス以内の見えている敵将を怒らせる。効くと4ターン、軍師の命令を聞かずに挑発した隊を追う。猛進・功名の将はかかりやすく、冷静・慎重な将や知略の高い将はかかりにくい。
+- **見せ旗**: 2ターンかけて偽の陣を立てる。敵の軍師には本物の部隊とまったく同じに見える。2マスまで近づかれるか、本物の姿を見られるとばれる。1隊につき3回まで。
+- **火計**: 隣の森（弓は2マス先まで）に火を放つ。中の隊は敵味方を問わず毎ターン兵の9%と士気を失う。3ターン燃え、隣の森へ燃え移ることがあり、跡は隠れられない焼け跡になる。1隊につき3回まで。
+- **総崩れ**: 戦える部隊が残り2隊まで減った軍は負け。
+- 仮の軍師 `grand` は、朝の軍議で「誘い込み」「大回りの奇襲」「高地の構え」「一筋突破」から策を選び、隊を囮、伏兵、見せ旗、別動隊などに分ける。
+- 数値は `config/balance_grand.json`（一週間の設定への上書き）。地形は `python3 tools/make_wide_map.py 1 --write` で作った。
+- [100合戦の集計](results/batch-100-yatsudani/summary.md)
+
+朧谷と八谷の観戦画面は立体で、回す、寄る、上や低くから見ることができる（`mockups/diorama.js`。描画に three.js 0.170.0 を配信元から読むため、開くときに通信が要る。読めないときは平面の地図になる）。山の高さと人の大きさは見やすく誇張し、小さな兵ひとりが約50人を表す。
+
+観戦画面は `mockups/build.py` で作る（`mockups/yatsudani.html`、`mockups/oborodani-week.html`、`mockups/viewer.html`、`mockups/oborodani.html`）。
 
 ## 毎時進む合戦
 
