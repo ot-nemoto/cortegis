@@ -1,0 +1,630 @@
+{
+ "turn": 16,
+ "armies": {
+  "west": {
+   "plan": "中央突破の構え。橋を越えて敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "attack",
+     "aim": "潮見千景隊を破る",
+     "target": "shiomi"
+    },
+    {
+     "unit": "fukami",
+     "action": "attack",
+     "aim": "灘梓隊を破る",
+     "target": "nada"
+    },
+    {
+     "unit": "hayase",
+     "action": "attack",
+     "aim": "鷹取豪介隊と力を合わせて潮見千景隊を破る",
+     "target": "shiomi"
+    },
+    {
+     "unit": "sawatari",
+     "action": "attack",
+     "aim": "深見静馬隊と力を合わせて灘梓隊を破る",
+     "target": "nada"
+    },
+    {
+     "unit": "kuroyanagi",
+     "action": "defend",
+     "aim": "傷ついた隊を休ませる"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "北回りの構え。本陣に迫る沢渡伊織・鷹取豪介を先に防ぐ",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "attack",
+     "aim": "本陣に迫る沢渡伊織隊を討つ",
+     "target": "sawatari"
+    },
+    {
+     "unit": "shiomi",
+     "action": "attack",
+     "aim": "本陣に迫る沢渡伊織隊を討つ",
+     "target": "sawatari"
+    },
+    {
+     "unit": "namikawa",
+     "action": "attack",
+     "aim": "本陣に迫る鷹取豪介隊を討つ",
+     "target": "takatori"
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t16-01",
+   "type": "pincer",
+   "drama": 25,
+   "text": "深見静馬と沢渡伊織が灘梓隊を烏塚近くの平地で二方向から攻め立てた",
+   "attackers": [
+    "fukami",
+    "sawatari"
+   ],
+   "target": "nada",
+   "full": false,
+   "place": "烏塚近くの平地"
+  },
+  {
+   "id": "t16-02",
+   "type": "pincer",
+   "drama": 25,
+   "text": "灘梓と潮見千景が沢渡伊織隊を朱浜軍本陣近くの森で二方向から攻め立てた",
+   "attackers": [
+    "nada",
+    "shiomi"
+   ],
+   "target": "sawatari",
+   "full": false,
+   "place": "朱浜軍本陣近くの森"
+  },
+  {
+   "id": "t16-03",
+   "type": "destroyed",
+   "drama": 60,
+   "text": "深見静馬隊が灘梓隊を烏塚近くの平地で潰滅させた（沢渡伊織も攻めに加わる）。灘梓は兵をすべて失い、戦場を離れた",
+   "unit": "nada",
+   "by": "fukami",
+   "helpers": [
+    "sawatari"
+   ],
+   "place": "烏塚近くの平地",
+   "was": "normal"
+  },
+  {
+   "id": "t16-04",
+   "type": "destroyed",
+   "drama": 60,
+   "text": "早瀬小夜隊が潮見千景隊を朱浜軍本陣近くの平地で潰滅させた（鷹取豪介も攻めに加わる）。潮見千景は兵をすべて失い、戦場を離れた",
+   "unit": "shiomi",
+   "by": "hayase",
+   "helpers": [
+    "takatori"
+   ],
+   "place": "朱浜軍本陣近くの平地",
+   "was": "normal"
+  },
+  {
+   "id": "t16-05",
+   "type": "rescue",
+   "drama": 50,
+   "text": "深見静馬隊が灘梓隊を崩し、窮地の沢渡伊織隊を救った",
+   "unit": "fukami",
+   "saved": "sawatari",
+   "enemy": "nada"
+  },
+  {
+   "id": "t16-06",
+   "type": "rescue",
+   "drama": 50,
+   "text": "早瀬小夜隊が潮見千景隊を崩し、窮地の沢渡伊織隊を救った",
+   "unit": "hayase",
+   "saved": "sawatari",
+   "enemy": "shiomi"
+  },
+  {
+   "id": "t16-07",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「本陣に迫る沢渡伊織隊を討つ」は外れた。灘梓隊は潰滅した",
+   "unit": "nada",
+   "aim": "本陣に迫る沢渡伊織隊を討つ",
+   "outcome": "失敗"
+  },
+  {
+   "id": "t16-08",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「本陣に迫る沢渡伊織隊を討つ」は外れた。潮見千景隊は潰滅した",
+   "unit": "shiomi",
+   "aim": "本陣に迫る沢渡伊織隊を討つ",
+   "outcome": "失敗"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "fukami",
+    "nada"
+   ],
+   "names": [
+    "深見静馬",
+    "灘梓"
+   ],
+   "melee": true,
+   "place": "烏塚近くの平地",
+   "damage_by": {
+    "fukami": 78,
+    "nada": 0
+   },
+   "factors": {
+    "fukami": {
+     "相性": 1.3,
+     "地形": 1.1,
+     "将": 1.024,
+     "士気": 1.005,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "運": 1.091
+    }
+   }
+  },
+  {
+   "units": [
+    "hayase",
+    "shiomi"
+   ],
+   "names": [
+    "早瀬小夜",
+    "潮見千景"
+   ],
+   "melee": false,
+   "place": "朱浜軍本陣近くの平地",
+   "damage_by": {
+    "hayase": 77,
+    "shiomi": 0
+   },
+   "factors": {
+    "hayase": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.016,
+     "士気": 1.138,
+     "構え": 1.0,
+     "運": 1.016
+    }
+   }
+  },
+  {
+   "units": [
+    "nada",
+    "sawatari"
+   ],
+   "names": [
+    "灘梓",
+    "沢渡伊織"
+   ],
+   "melee": true,
+   "place": "朱浜軍本陣近くの森",
+   "damage_by": {
+    "nada": 10,
+    "sawatari": 78
+   },
+   "factors": {
+    "nada": {
+     "相性": 0.8,
+     "地形": 0.8,
+     "将": 0.986,
+     "士気": 0.818,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "運": 0.93
+    },
+    "sawatari": {
+     "相性": 1.3,
+     "地形": 1.0,
+     "将": 1.032,
+     "士気": 1.025,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "運": 0.987
+    }
+   }
+  },
+  {
+   "units": [
+    "namikawa",
+    "takatori"
+   ],
+   "names": [
+    "浪川宗八",
+    "鷹取豪介"
+   ],
+   "melee": true,
+   "place": "朱浜軍本陣近くの平地",
+   "damage_by": {
+    "namikawa": 25,
+    "takatori": 0
+   },
+   "factors": {
+    "namikawa": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.014,
+     "士気": 0.826,
+     "構え": 1.0,
+     "運": 0.958
+    }
+   }
+  },
+  {
+   "units": [
+    "sawatari",
+    "shiomi"
+   ],
+   "names": [
+    "沢渡伊織",
+    "潮見千景"
+   ],
+   "melee": true,
+   "place": "朱浜軍本陣近くの平地",
+   "damage_by": {
+    "sawatari": 0,
+    "shiomi": 10
+   },
+   "factors": {
+    "shiomi": {
+     "相性": 1.25,
+     "地形": 0.8,
+     "将": 0.975,
+     "士気": 0.849,
+     "構え": 1.0,
+     "挟撃": 1.12,
+     "運": 0.933
+    }
+   }
+  },
+  {
+   "units": [
+    "shiomi",
+    "takatori"
+   ],
+   "names": [
+    "潮見千景",
+    "鷹取豪介"
+   ],
+   "melee": true,
+   "place": "朱浜軍本陣近くの平地",
+   "damage_by": {
+    "shiomi": 0,
+    "takatori": 62
+   },
+   "factors": {
+    "takatori": {
+     "相性": 1.35,
+     "地形": 1.0,
+     "将": 1.02,
+     "士気": 1.038,
+     "構え": 1.0,
+     "運": 0.884
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "attack",
+   "target": "shiomi",
+   "aim": "潮見千景隊を破る",
+   "outcome": "成就",
+   "note": "潮見千景隊は潰滅した"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "attack",
+   "target": "nada",
+   "aim": "灘梓隊を破る",
+   "outcome": "成就",
+   "note": "灘梓隊は潰滅した"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "attack",
+   "target": "shiomi",
+   "aim": "鷹取豪介隊と力を合わせて潮見千景隊を破る",
+   "outcome": "成就",
+   "note": "潮見千景隊は潰滅した"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "attack",
+   "target": "nada",
+   "aim": "深見静馬隊と力を合わせて灘梓隊を破る",
+   "outcome": "成就",
+   "note": "灘梓隊は潰滅した"
+  },
+  {
+   "unit": "kuroyanagi",
+   "name": "黒柳団蔵",
+   "side": "west",
+   "action": "defend",
+   "target": null,
+   "aim": "傷ついた隊を休ませる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "attack",
+   "target": "sawatari",
+   "aim": "本陣に迫る沢渡伊織隊を討つ",
+   "outcome": "失敗",
+   "note": "灘梓隊は潰滅した"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "attack",
+   "target": "sawatari",
+   "aim": "本陣に迫る沢渡伊織隊を討つ",
+   "outcome": "失敗",
+   "note": "潮見千景隊は潰滅した"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "attack",
+   "target": "takatori",
+   "aim": "本陣に迫る鷹取豪介隊を討つ",
+   "outcome": "前進",
+   "note": "鷹取豪介隊に損害25を与え、0を失った"
+  }
+ ],
+ "highlights": [
+  "t16-03",
+  "t16-04",
+  "t16-05"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    10,
+    2
+   ],
+   "troops": 501,
+   "morale": 75.1,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    8,
+    5
+   ],
+   "troops": 378,
+   "morale": 67.7,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    9,
+    3
+   ],
+   "troops": 874,
+   "morale": 97.4,
+   "state": "normal"
+  },
+  "sawatari": {
+   "pos": [
+    9,
+    4
+   ],
+   "troops": 454,
+   "morale": 72.2,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    1,
+    3
+   ],
+   "troops": 190,
+   "morale": 50.0,
+   "state": "normal"
+  },
+  "nada": {
+   "pos": [
+    9,
+    5
+   ],
+   "troops": 157,
+   "morale": 26.2,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    9,
+    4
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed"
+  },
+  "shiomi": {
+   "pos": [
+    10,
+    4
+   ],
+   "troops": 140,
+   "morale": 33.2,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    11,
+    3
+   ],
+   "troops": 0,
+   "morale": 26.3,
+   "state": "destroyed"
+  },
+  "namikawa": {
+   "pos": [
+    12,
+    2
+   ],
+   "troops": 265,
+   "morale": 28.0,
+   "state": "wavering"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    10,
+    3
+   ],
+   "troops": 476,
+   "morale": 73.6,
+   "state": "normal",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの平地"
+  },
+  "fukami": {
+   "pos": [
+    8,
+    5
+   ],
+   "troops": 378,
+   "morale": 67.7,
+   "state": "normal",
+   "wounded": false,
+   "place": "烏塚"
+  },
+  "hayase": {
+   "pos": [
+    9,
+    3
+   ],
+   "troops": 874,
+   "morale": 97.4,
+   "state": "normal",
+   "wounded": false,
+   "place": "東岸の森"
+  },
+  "sawatari": {
+   "pos": [
+    9,
+    4
+   ],
+   "troops": 434,
+   "morale": 71.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの森"
+  },
+  "kuroyanagi": {
+   "pos": [
+    1,
+    3
+   ],
+   "troops": 190,
+   "morale": 56.4,
+   "state": "normal",
+   "wounded": false,
+   "place": "白嶺軍本陣近くの平地"
+  },
+  "nada": {
+   "pos": [
+    9,
+    5
+   ],
+   "troops": 0,
+   "morale": 1.7,
+   "state": "destroyed",
+   "wounded": true,
+   "place": "烏塚近くの平地"
+  },
+  "sakomizu": {
+   "pos": [
+    9,
+    4
+   ],
+   "troops": 0,
+   "morale": 0,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの森"
+  },
+  "shiomi": {
+   "pos": [
+    10,
+    4
+   ],
+   "troops": 0,
+   "morale": 12.8,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの平地"
+  },
+  "isogai": {
+   "pos": [
+    11,
+    3
+   ],
+   "troops": 0,
+   "morale": 26.3,
+   "state": "destroyed",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの平地"
+  },
+  "namikawa": {
+   "pos": [
+    11,
+    3
+   ],
+   "troops": 265,
+   "morale": 26.0,
+   "state": "wavering",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの平地"
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.8,
+   "troops": 0.47,
+   "active": 5,
+   "total": 0.602
+  },
+  "east": {
+   "approach": 0.0,
+   "troops": 0.053,
+   "active": 1,
+   "total": 0.032
+  }
+ },
+ "result": null
+}

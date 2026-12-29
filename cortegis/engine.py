@@ -1,0 +1,708 @@
+"""合戦エンジン。
+
+new_battle() で最初の状態を作り、step() で1ターン進める。どちらも入出力はJSONにできる辞書だけで、
+乱数は「種とターン番号」から毎回作り直す。途中の状態をJSONで保存し、別の実行で続きから進めても結果は同じ。
+"""
+import copy
+import random
+
+from .board import DIRS, SIDES, Board, active, alive, dist, foe, pos
+from .orders import ACTIONS, validate
+
+STATE_NAME = {"normal": "通常", "wavering": "壊走寸前", "routed": "壊走", "destroyed": "潰滅"}
+
+
+def new_battle(scenario, cfg, seed):
+    units = {}
+    for side in SIDES:
+        for src in scenario["armies"][side]["units"]:
+            u = copy.deepcopy(src)
+            u.update(side=side, state="normal", initial=src["troops"], wounded=False, isolated=False)
+            units[u["id"]] = u
+    return {"scenario": scenario["id"], "seed": seed, "turn": 0, "units": units, "memo": {s: "" for s in SIDES},
+            "hq_hold": {s: 0 for s in SIDES}, "landmark_owner": {}, "rivalries": {}, "first_clash": False, "result": None}
+
+
+def step(state, replies, scenario, cfg):
+    """両軍師の返答 {"west":…, "east":…} を同時に解決し、(次の状態, ターン記録) を返す。元の状態は変えない。"""
+    return _Turn(copy.deepcopy(state), scenario, cfg).run(replies)
+
+
+def pair_key(a, b):
+    return "|".join(sorted((a, b)))
+
+
+class _Turn:
+    def __init__(self, state, scenario, cfg):
+        self.s, self.cfg = state, cfg
+        self.board = Board(scenario, cfg)
+        state["turn"] += 1
+        self.turn = state["turn"]
+        self.rng = random.Random(f"{state['seed']}:{self.turn}")
+        self.units = state["units"]
+        self.events, self.clashes, self.results = [], [], []
+        self.moved = {i: 0 for i in self.units}
+        self.start = {i: {"pos": list(u["pos"]), "troops": u["troops"], "morale": u["morale"], "state": u["state"]}
+                      for i, u in self.units.items()}
+        self.dealt = {i: {} for i in self.units}   # dealt[a][b] = a が b に与えた損害
+        self.taken = {i: {} for i in self.units}
+        self.blocked_by = {}
+        self.stance = {}
+        self.pinched = {}
+        self.guard = {}
+        self.skill_used = set()
+
+    # ---- 共通 ----
+    def n(self, uid):
+        return self.units[uid]["name"]
+
+    def ev(self, kind, text, **data):
+        e = {"id": f"t{self.turn:02d}-{len(self.events) + 1:02d}", "type": kind,
+             "drama": self.cfg["drama"].get(kind, 0), "text": text}
+        e.update(data)
+        self.events.append(e)
+        return e
+
+    def foes(self, u, reach=1, only_active=False):
+        return [v for v in self.units.values() if v["side"] != u["side"] and alive(v)
+                and (active(v) or not only_active) and dist(pos(u), pos(v)) <= reach]
+
+    def friends(self, u, reach=99):
+        return [v for v in self.units.values() if v["side"] == u["side"] and v is not u and active(v)
+                and dist(pos(u), pos(v)) <= reach]
+
+    def shift(self, u, amount):
+        cap = min(100, self.cfg["morale"]["cap_base"] + 60 * u["troops"] / u["initial"])
+        # 上限は「上がる」ときだけ効かせる。すでに上限を超えている士気を削ることはしない
+        new = u["morale"] + amount
+        if amount > 0:
+            new = min(new, max(cap, u["morale"]))
+        u["morale"] = round(max(0, min(100, new)), 1)
+
+    def in_danger(self, u):
+        return active(u) and (u["state"] == "wavering" or u["morale"] <= 32 or
+                              len(self.foes(u, 1, True)) >= 2) and bool(self.foes(u, 2, True))
+
+    # ---- 進行 ----
+    def run(self, replies):
+        side_records = {}
+        for side in SIDES:
+            orders, plan, memo, bad = validate(self.s, self.board, side, replies.get(side))
+            side_records[side] = {"plan": plan, "orders": list(orders.values()), "invalid": bad}
+            self.s["memo"][side] = memo
+            for b in bad:
+                who = self.n(b["unit"]) if b["unit"] else self.board.army_name[side]
+                tail = "無視した" if b.get("ignored") else "待機として扱った"
+                self.ev("invalid_order", f"{who}への命令が不正（{b['reason']}）。{tail}", side=side, unit=b["unit"], reason=b["reason"])
+            self.stance.update(copy.deepcopy(orders))
+        self.danger0 = {u["id"]: [e["id"] for e in self.foes(u, 1, True)] for u in self.units.values() if self.in_danger(u)}
+        self.personality()
+        self.movement()
+        self.landmarks()
+        self.aid_skills()
+        self.combat()
+        self.morale_phase()
+        self.rally()
+        self.rescues()
+        self.hq_phase()
+        self.evaluate(side_records)
+        self.judge()
+        self.s["score"] = self.score()
+        return self.s, {
+            "turn": self.turn, "armies": side_records, "events": self.events, "clashes": self.clashes,
+            "order_results": self.results, "highlights": self.highlights(), "before": self.start,
+            "after": {i: {"pos": u["pos"], "troops": u["troops"], "morale": u["morale"], "state": u["state"], "wounded": u["wounded"],
+                          "place": self.board.place(u["pos"])} for i, u in self.units.items()},
+            "score": self.s["score"], "result": self.s["result"]}
+
+    # ---- 性格による逸脱 ----
+    def personality(self):
+        for uid, order in list(self.stance.items()):
+            u = self.units[uid]
+            t = self.cfg["traits"][u["trait"]]
+            new = None
+            if u["trait"] == "rush" and order["action"] in ("defend", "wait", "move", "retreat"):
+                near = self.foes(u, t["range"], True)
+                if near:
+                    e = min(near, key=lambda v: (dist(pos(u), pos(v)), v["troops"]))
+                    new, why = {"action": "attack", "target": e["id"]}, f"{e['name']}隊へ打ちかかった"
+            elif u["trait"] == "caution" and order["action"] == "attack":
+                e = self.units[order["target"]]
+                if active(e) and e["troops"] * (50 + e["morale"]) > u["troops"] * (50 + u["morale"]) * t["odds"]:
+                    new, why = {"action": "defend"}, f"{e['name']}隊への攻撃を危ぶみ、兵を止めて守りを固めた"
+            elif u["trait"] == "chivalry" and order["action"] not in ("support", "retreat"):
+                needy = [v for v in self.friends(u, t["range"]) if v["id"] in self.danger0]
+                if needy and uid not in self.danger0:
+                    v = min(needy, key=lambda v: v["morale"])
+                    new, why = {"action": "support", "target": v["id"]}, f"{v['name']}隊の助けに向かった"
+            elif u["trait"] == "glory" and order["action"] != "retreat":
+                prey = [v for v in self.foes(u, t["range"]) if v["state"] == "routed" and order.get("target") != v["id"]]
+                if prey:
+                    v = min(prey, key=lambda v: (dist(pos(u), pos(v)), v["troops"]))
+                    new, why = {"action": "attack", "target": v["id"]}, f"逃げる{v['name']}隊の首を追った"
+            if new and self.rng.random() < t["chance"]:
+                new.update(unit=uid, aim=order.get("aim", ""))
+                self.stance[uid] = new
+                self.ev("defiance", f"{u['name']}は{ACTIONS[order['action']]}の命令に従わず、{why}", unit=uid, trait=t["name"],
+                        ordered=order["action"], did=new["action"], target=new.get("target"))
+
+    # ---- 移動（全部隊が一歩ずつ同時に動く） ----
+    def movement(self):
+        mp, first = {}, {}
+        for u in self.units.values():
+            if not alive(u):
+                continue
+            uid = u["id"]
+            first[uid] = True
+            mp[uid] = self.cfg["rout"]["move"] if u["state"] == "routed" else self.cfg["arms"][u["arm"]]["move"]
+            sk = u["skill"]
+            if sk["phase"] == "move" and active(u) and self.stance[uid]["action"] in ("support", "attack"):
+                needy = [v for v in self.friends(u, sk["when"]["ally_danger_within"]) if v["id"] in self.danger0]
+                fired = needy and not self.foes(u, 1, True) and self.fire(u)
+                # 本当に助けに向かう命令（援護、または味方に接する敵への攻撃）のときだけ効果を出す
+                target = self.stance[uid]["target"]
+                helped = [v for v in needy if target == v["id"] or target in self.danger0[v["id"]]]
+                if fired and helped:
+                    mp[uid] += sk["effect"]["move"]
+                    v = min(helped, key=lambda v: v["morale"])
+                    self.skill_event(u, f"危機の{v['name']}隊へ向け、行軍力が{sk['effect']['move']}増した", ally=v["id"])
+        self.walk(mp, first)
+        for u in self.units.values():
+            if u["state"] == "routed" and not self.moved[u["id"]] and dist(pos(u), self.board.hq[u["side"]]) > 1:
+                self.ev("trapped", f"壊走中の{u['name']}隊は{self.board.place(pos(u))}で退路を塞がれ、逃げられなかった", unit=u["id"],
+                        place=self.board.place(pos(u)))
+
+    def walk(self, mp, first):
+        for _ in range(max(mp.values(), default=0)):
+            occ = {pos(u): u for u in self.units.values() if alive(u)}
+            want = {}
+            for uid, left in mp.items():
+                if left <= 0:
+                    continue
+                nxt = self.want(self.units[uid], occ)
+                if nxt is None:
+                    continue
+                cost = self.board.cost(nxt)
+                if self.board.terrain(nxt) == "forest" and self.units[uid]["arm"] == "cavalry":
+                    cost += 1
+                if left >= cost or first[uid]:
+                    want[uid] = (nxt, cost)
+            if not want:
+                break
+            for uid in self.resolve_steps(want, occ):
+                u, (nxt, cost) = self.units[uid], want[uid]
+                u["pos"] = list(nxt)
+                first[uid] = False
+                self.moved[uid] += 1
+                mp[uid] = max(0, mp[uid] - cost)
+            for uid in want:  # 敵に接したら足が止まる
+                u = self.units[uid]
+                if self.moved[uid] and active(u) and self.foes(u, 1, True):
+                    mp[uid] = 0
+
+    def want(self, u, occ):
+        """この部隊が次に入りたいマス。動かないなら None。"""
+        here = pos(u)
+        enemies = {p for p, v in occ.items() if v["side"] != u["side"]}
+        allies = {p for p, v in occ.items() if v["side"] == u["side"] and p != here}
+        step_to = lambda goal, extra=(): self.board.next_step(here, goal, enemies | set(extra), allies, u["side"] == "east")
+        home = self.board.hq[u["side"]]
+        if u["state"] == "routed":
+            return None if dist(here, home) <= 1 else step_to(home, {home})
+        o = self.stance[u["id"]]
+        act = o["action"]
+        if act in ("wait", "defend"):
+            return None
+        if act == "support":
+            ally = self.units[o["target"]]
+            if not alive(ally):
+                return None
+            threats = self.foes(ally, 1, True)
+            if threats:
+                t = min(threats, key=lambda v: (dist(here, pos(v)), v["troops"]))
+                return None if dist(here, pos(t)) <= self.reach(u) else step_to(pos(t))
+            return None if dist(here, pos(ally)) <= 1 else step_to(pos(ally))
+        if act == "attack":
+            t = self.units[o["target"]]
+            if not alive(t) or dist(here, pos(t)) <= self.reach(u):
+                return None
+            return step_to(pos(t))
+        if act == "retreat":
+            return step_to(tuple(o.get("target") or home))
+        return step_to(tuple(o["target"]))
+
+    def reach(self, u):
+        a = self.cfg["arms"][u["arm"]]
+        return a["range"] + (self.board.tdata(pos(u)).get("range_bonus", 0) if u["arm"] == "bow" else 0)
+
+    def resolve_steps(self, want, occ):
+        """同じマスの取り合いは足の速い隊が、互角なら運で勝つ。空かないマスには入れない。"""
+        by_cell, granted = {}, set()
+        for uid, (cell, _) in want.items():
+            by_cell.setdefault(cell, []).append(uid)
+        winner = {}
+        for cell, ids in by_cell.items():
+            ids.sort(key=lambda i: (-self.cfg["arms"][self.units[i]["arm"]]["move"], self.rng.random()))
+            winner[cell] = ids[0]
+            for i in ids[1:]:
+                if self.units[i]["side"] != self.units[ids[0]]["side"]:
+                    self.blocked_by[i] = ids[0]
+        changed = True
+        while changed:
+            changed = False
+            for cell, uid in winner.items():
+                if uid in granted:
+                    continue
+                holder = occ.get(cell)
+                swap = holder and holder["side"] == self.units[uid]["side"] and want.get(holder["id"], (None,))[0] == pos(self.units[uid])
+                if holder is None or holder["id"] in granted or (swap and winner.get(want[holder["id"]][0]) == holder["id"]):
+                    granted.add(uid)
+                    if swap:
+                        granted.add(holder["id"])
+                    changed = True
+                elif holder["side"] != self.units[uid]["side"]:
+                    self.blocked_by[uid] = holder["id"]
+        return sorted(granted)
+
+    def landmarks(self):
+        for p, m in self.board.landmarks.items():
+            u = next((v for v in self.units.values() if active(v) and pos(v) == p), None)
+            if u and self.s["landmark_owner"].get(m["id"]) != u["side"]:
+                old = self.s["landmark_owner"].get(m["id"])
+                self.s["landmark_owner"][m["id"]] = u["side"]
+                verb = "奪い取った" if old else "押さえた"
+                self.ev("landmark", f"{u['name']}隊が{m['name']}を{verb}", unit=u["id"], landmark=m["id"], place=m["name"], taken_from=old)
+
+    # ---- 固有スキル ----
+    def fire(self, u):
+        if u["id"] in self.skill_used or not active(u):
+            return False
+        if self.rng.random() < u["skill"]["chance"]:
+            self.skill_used.add(u["id"])
+            return True
+        return False
+
+    def skill_event(self, u, effect, **data):
+        return self.ev("skill", f"{u['name']}の「{u['skill']['name']}」が発動。{u['skill']['text']}。{effect}",
+                       unit=u["id"], skill=u["skill"]["name"], effect=effect, **data)
+
+    def aid_skills(self):
+        for u in self.units.values():
+            sk = u["skill"]
+            if sk["phase"] != "aid" or not active(u):
+                continue
+            needy = [v for v in self.friends(u, sk["when"]["ally_within"]) if v["morale"] <= sk["when"]["ally_morale_max"]]
+            if needy and self.fire(u):
+                v = min(needy, key=lambda v: v["morale"])
+                old = v["morale"]
+                self.shift(v, sk["effect"]["ally_morale"])
+                self.skill_event(u, f"{v['name']}隊の士気が{old:.0f}から{v['morale']:.0f}へ上がった", ally=v["id"])
+
+    def strike_skill(self, u, t, melee):
+        w = u["skill"]["when"]
+        if u["skill"]["phase"] != "strike" or not active(t):
+            return False
+        ok = ((not w.get("melee") or melee) and (not w.get("ranged") or not melee)
+              and self.moved[u["id"]] >= w.get("moved_min", 0) and self.moved[t["id"]] >= w.get("target_moved_min", 0)
+              and ("terrain" not in w or self.board.terrain(pos(u)) in w["terrain"])
+              and (not w.get("target_weak") or t["state"] == "wavering" or t["troops"] <= t["initial"] * 0.55)
+              and (not w.get("outnumbered") or u["troops"] < t["troops"] * 0.9))
+        return ok and self.fire(u)
+
+    # ---- 戦闘（全部隊の攻撃を同時に計算する） ----
+    def combat(self):
+        aims = {}
+        for u in self.units.values():
+            if active(u) and self.stance[u["id"]]["action"] != "retreat":
+                t = self.pick(u)
+                if t:
+                    aims[u["id"]] = t["id"]
+        struck_by = {}
+        for a, b in aims.items():
+            struck_by.setdefault(b, []).append(a)
+        for u in self.units.values():  # 自分から攻めなかった隊も、斬りかかられれば応戦する
+            if active(u) and u["id"] not in aims:
+                near = [i for i in struck_by.get(u["id"], []) if dist(pos(u), pos(self.units[i])) <= 1]
+                if near:
+                    aims[u["id"]] = max(near, key=lambda i: self.units[i]["troops"])
+        struck_by = {}
+        for a, b in aims.items():
+            struck_by.setdefault(b, []).append(a)
+        if not aims:
+            return
+        for tid, ids in struck_by.items():
+            self.check_flank(self.units[tid], [i for i in ids if dist(pos(self.units[i]), pos(self.units[tid])) <= 1])
+            t, sk = self.units[tid], self.units[tid]["skill"]
+            if sk["phase"] == "guard" and active(t):
+                w = sk["when"]
+                if len(ids) >= w.get("attackers_min", 1) and ("terrain" not in w or self.board.terrain(pos(t)) in w["terrain"]) and self.fire(t):
+                    self.guard[tid] = sk["effect"]["guard"]
+                    cut = round((1 - 1 / self.guard[tid]) * 100)
+                    self.shift(t, sk["effect"]["self_morale"])
+                    self.skill_event(t, f"このターンに受ける損害を約{cut}%減らし、士気も上がった", foes=ids)
+        damage = {}
+        for a in sorted(aims):
+            damage[a] = self.strike(self.units[a], self.units[aims[a]])
+        if not self.s["first_clash"]:
+            self.s["first_clash"] = True
+            a = max(aims, key=lambda i: damage[i][0])
+            self.ev("first_clash", f"{self.n(a)}隊と{self.n(aims[a])}隊がぶつかり、合戦の口火が切られた", unit=a, target=aims[a])
+        pairs = {}
+        for a, (d, melee, mods) in damage.items():
+            b = aims[a]
+            self.dealt[a][b] = d
+            self.taken[b][a] = d
+            pairs.setdefault(pair_key(a, b), {"melee": melee})[a] = mods
+        for b in struck_by:
+            u = self.units[b]
+            total = sum(self.taken[b].values())
+            if total > u["troops"]:  # 残兵より多くは討てない。寄せ手ごとに按分する
+                for a in self.taken[b]:
+                    self.taken[b][a] = self.dealt[a][b] = int(self.taken[b][a] * u["troops"] / total)
+                total = u["troops"]
+            u["troops"] -= total
+        for key, info in pairs.items():
+            a, b = key.split("|")
+            self.clashes.append({"units": [a, b], "names": [self.n(a), self.n(b)], "melee": info["melee"],
+                                 "place": self.board.place(self.units[b]["pos"]),
+                                 "damage_by": {a: self.dealt[a].get(b, 0), b: self.dealt[b].get(a, 0)},
+                                 "factors": {i: info[i] for i in (a, b) if i in info}})
+            r = self.rival(a, b)
+            r["turns"].append(self.turn)
+            r["damage"][a] += self.dealt[a].get(b, 0)
+            r["damage"][b] += self.dealt[b].get(a, 0)
+        self.duels(aims)
+
+    def rival(self, a, b):
+        key = pair_key(a, b)
+        x, y = key.split("|")
+        return self.s["rivalries"].setdefault(key, {"names": {x: self.n(x), y: self.n(y)}, "turns": [], "damage": {x: 0, y: 0},
+                                                    "duels": [], "routs": []})
+
+    def pick(self, u):
+        o = self.stance[u["id"]]
+        near = self.foes(u, self.reach(u))
+        if u["arm"] != "bow" and o["action"] in ("defend", "wait"):
+            return None
+        if not near:
+            return None
+        if o["action"] == "attack":
+            t = self.units[o["target"]]
+            if t in near:
+                return t
+        if o["action"] == "support":
+            ally = self.units[o["target"]]
+            helping = [v for v in near if active(v) and dist(pos(v), pos(ally)) <= 1]
+            near = helping or near
+        return min(near, key=lambda v: (not active(v), dist(pos(u), pos(v)), v["troops"], v["id"]))
+
+    def check_flank(self, t, melee_ids):
+        if len(melee_ids) < 2:
+            return
+        tp = pos(t)
+        d = {(self.units[i]["pos"][0] - tp[0], self.units[i]["pos"][1] - tp[1]) for i in melee_ids}
+        full = any((-x, -y) in d for x, y in d)
+        self.pinched[t["id"]] = "pincer" if full else "side"
+        names = "と".join(self.n(i) for i in melee_ids)
+        how = "前後から挟み撃ちにした" if full else "二方向から攻め立てた"
+        if active(t):
+            self.ev("pincer", f"{names}が{t['name']}隊を{self.board.place(tp)}で{how}", attackers=melee_ids, target=t["id"], full=full,
+                    place=self.board.place(tp))
+
+    def leader(self, u, kind):
+        v = u["wit"] if kind == "ranged" else u["valor"] if kind == "melee" else u["command"]
+        if u["wounded"]:
+            v -= self.cfg["duel"]["wound_penalty"]
+        return 1 + max(-1, min(1, (v - 50) / 50)) * self.cfg["combat"]["leader_effect"]
+
+    def strike(self, u, t):
+        c = self.cfg["combat"]
+        melee = dist(pos(u), pos(t)) <= 1
+        arm = self.cfg["arms"][u["arm"]]
+        m = {"相性": self.cfg["matchup"][u["arm"]][t["arm"]]}
+        ter = self.board.tdata(pos(u))
+        m["地形"] = round(ter["attack"] * ter.get("attack_by_arm", {}).get(u["arm"], 1) / self.board.tdata(pos(t))["defense"], 3)
+        m["将"] = round(self.leader(u, "melee" if melee else "ranged") / self.leader(t, "guard"), 3)
+        m["士気"] = round(c["morale_base"] + c["morale_scale"] * u["morale"] / 100, 3)
+        m["構え"] = c["stance_attack"][self.stance[u["id"]]["action"]]
+        if active(t):
+            m["構え"] = round(m["構え"] / c["stance_defense"][self.stance[t["id"]]["action"]], 3)
+        else:
+            m["追撃"] = c["vs_routed"]
+        if t["id"] in self.pinched and melee:
+            m["挟撃"] = c["pincer_attack"] if self.pinched[t["id"]] == "pincer" else c["side_attack"]
+        m["運"] = round(1 + self.rng.uniform(-1, 1) * c["random_spread"], 3)
+        used = self.strike_skill(u, t, melee)
+        if used:
+            m["スキル"] = u["skill"]["effect"]["attack"]
+        if t["id"] in self.guard:
+            m["敵スキル"] = round(1 / self.guard[t["id"]], 3)
+        d = u["troops"] * c["damage_rate"] * (arm["melee"] if melee else arm["ranged"])
+        for v in m.values():
+            d *= v
+        d = max(1, int(d))
+        if used:
+            hit = u["skill"]["effect"]["target_morale"]
+            self.shift(t, hit)
+            self.skill_event(u, f"{t['name']}隊への攻めが{round((m['スキル'] - 1) * 100)}%強まり、相手の士気を{-hit}くじいた", target=t["id"])
+        return d, melee, m
+
+    def duels(self, aims):
+        c = self.cfg["duel"]
+        for a, b in sorted(aims.items()):
+            if not (a < b and aims.get(b) == a):
+                continue
+            u, v = self.units[a], self.units[b]
+            if dist(pos(u), pos(v)) > 1 or min(u["valor"], v["valor"]) < c["min_valor"] or min(u["troops"], v["troops"]) <= 0:
+                continue
+            if self.rng.random() >= c["chance"]:
+                continue
+            place = self.board.place(pos(v))
+            if self.rng.random() < c["draw"]:
+                self.rival(a, b)["duels"].append({"turn": self.turn, "winner": None})
+                self.ev("duel", f"{u['name']}と{v['name']}が{place}で一騎打ち。決着はつかず、両者引き分けた", units=[a, b], winner=None, place=place)
+                continue
+            pu, pv = ((x["valor"] - (c["wound_penalty"] if x["wounded"] else 0)) ** 3 for x in (u, v))
+            win, lose = (u, v) if self.rng.random() < pu / (pu + pv) else (v, u)
+            self.shift(win, c["winner_morale"])
+            self.shift(lose, c["loser_morale"])
+            hurt = self.rng.random() < c["wound_chance"]
+            lose["wounded"] = lose["wounded"] or hurt
+            self.rival(a, b)["duels"].append({"turn": self.turn, "winner": win["id"]})
+            self.ev("duel", f"{win['name']}と{lose['name']}が{place}で一騎打ち。{win['name']}が勝ち、{lose['name']}は{'手傷を負って' if hurt else '無傷のまま'}退いた",
+                    units=[a, b], winner=win["id"], loser=lose["id"], wounded=hurt, place=place)
+
+    # ---- 士気、壊走、潰滅 ----
+    def morale_phase(self):
+        m, near = self.cfg["morale"], self.cfg["morale"]["near_range"]
+        for u in self.units.values():
+            if not alive(u):
+                continue
+            uid = u["id"]
+            lost, gave = sum(self.taken[uid].values()), sum(self.dealt[uid].values())
+            if lost:
+                self.shift(u, -lost / u["initial"] * 100 * m["per_loss_percent"])
+            if active(u):
+                if uid in self.pinched:
+                    self.shift(u, m["pincered"] if self.pinched[uid] == "pincer" else m["side_attacked"])
+                if lost > gave:
+                    self.shift(u, m["outfought"])
+                elif gave > lost:
+                    self.shift(u, m["outfighting"])
+                if not lost and not gave:
+                    self.shift(u, m["rest"] + (m["rest_near_hq"] if dist(pos(u), self.board.hq[u["side"]]) <= 2 else 0))
+                alone = not self.friends(u, self.cfg["isolation_range"]) and bool(self.foes(u, 2, True))
+                if alone:
+                    self.shift(u, m["isolated"])
+                    if not u["isolated"]:
+                        self.ev("isolated", f"{u['name']}隊が{self.board.place(pos(u))}で孤立した。近くに戦える味方がいない", unit=uid,
+                                place=self.board.place(pos(u)), foes=[v["id"] for v in self.foes(u, 2, True)])
+                u["isolated"] = alone
+        broken = []
+        for u in self.units.values():  # まず全隊の崩れを判定し、その後で周囲に影響を広げる
+            if not alive(u):
+                continue
+            if u["troops"] < u["initial"] * self.cfg["combat"]["destroy_ratio"]:
+                broken.append((u, "destroyed", u["state"]))
+            elif active(u) and (u["morale"] <= m["rout"] or (u["morale"] <= m["waver"] and self.taken[u["id"]]
+                                                             and self.rng.random() < m["waver_rout_chance"])):
+                if u["skill"]["phase"] == "brink" and self.fire(u):
+                    old = u["morale"]
+                    u["morale"] = float(u["skill"]["effect"]["set_morale"])
+                    self.skill_event(u, f"壊走を免れ、士気が{old:.0f}から{u['morale']:.0f}へ戻った")
+                else:
+                    broken.append((u, "routed", u["state"]))
+        for u, new, old in broken:
+            u["state"], u["isolated"] = new, False
+        for u, new, old in broken:
+            uid = u["id"]
+            by = sorted(self.taken[uid], key=lambda i: -self.taken[uid][i])
+            top, helpers = (by[0], by[1:]) if by else (None, [])
+            place = self.board.place(pos(u))
+            if top:
+                self.rival(uid, top)["routs"].append({"turn": self.turn, "winner": top, "loser": uid, "how": new})
+            with_text = f"（{'・'.join(self.n(i) for i in helpers)}も攻めに加わる）" if helpers else ""
+            who = f"{self.n(top)}隊が{u['name']}隊を{place}で" if top else f"{u['name']}隊が{place}で"
+            if new == "destroyed":
+                u["troops_left"], u["troops"] = u["troops"], 0
+                verb = "潰滅させた" if top else "潰滅した"
+                exit_ = f"残兵{u['troops_left']}とともに" if u["troops_left"] else "兵をすべて失い、"
+                self.ev("destroyed", f"{who}{verb}{with_text}。{u['name']}は{exit_}戦場を離れた", unit=uid, by=top, helpers=helpers,
+                        place=place, was=old)
+            else:
+                verb = "破り、壊走させた" if top else "士気を失い、壊走した"
+                self.ev("rout", f"{who}{verb}{with_text}", unit=uid, by=top, helpers=helpers, place=place)
+            for v in self.friends(u, near):
+                self.shift(v, m["ally_destroyed"] if new == "destroyed" else m["ally_routed_near"])
+            for v in self.units.values():
+                if v["side"] != u["side"] and active(v):
+                    self.shift(v, m["enemy_routed_by_me"] if v["id"] in by else m["enemy_routed_army"])
+        self.waver_check()
+
+    def waver_check(self):
+        m = self.cfg["morale"]
+        for u in self.units.values():
+            if u["state"] == "normal" and u["morale"] <= m["waver"]:
+                u["state"] = "wavering"
+                self.ev("wavering", f"{u['name']}隊の士気が{u['morale']:.0f}まで落ち、壊走寸前となった", unit=u["id"], morale=u["morale"],
+                        foes=list(self.taken[u["id"]]))
+            elif u["state"] == "wavering" and u["morale"] >= m["steady"]:
+                u["state"] = "normal"
+                self.ev("steadied", f"壊走寸前だった{u['name']}隊が士気{u['morale']:.0f}まで持ち直した", unit=u["id"], morale=u["morale"])
+
+    def rally(self):
+        c = self.cfg["rout"]
+        for u in self.units.values():
+            if u["state"] != "routed" or self.start[u["id"]]["state"] != "routed":
+                continue
+            if self.foes(u, 1, True) or self.taken[u["id"]]:
+                continue
+            p = c["rally_base"] + u["command"] * c["rally_command"]
+            p += c["rally_near_hq"] if dist(pos(u), self.board.hq[u["side"]]) <= 2 else 0
+            p += c["rally_calm"] if u["trait"] == "calm" else 0
+            if self.rng.random() < p:
+                u["state"], u["morale"] = "normal", float(c["rally_morale"])
+                self.ev("rally", f"壊走していた{u['name']}が{self.board.place(pos(u))}で兵をまとめ直し、残る{u['troops']}で戦列に戻った", unit=u["id"],
+                        place=self.board.place(pos(u)), troops=u["troops"])
+            else:
+                u["troops"] -= int(u["troops"] * c["straggler_loss"])
+
+    def rescues(self):
+        """ターンの初めに危なかった味方が、別の隊の働きで敵から逃れられたら「救出」。敵を叩いただけなら「加勢」。"""
+        for uid, threats in self.danger0.items():
+            u = self.units[uid]
+            if not active(u):
+                continue
+            for e in threats:
+                helpers = [i for i in self.taken[e] if i != uid and self.units[i]["side"] == u["side"]]
+                if not helpers:
+                    continue
+                enemy = self.units[e]
+                h = max(helpers, key=lambda i: self.taken[e][i])
+                fell = not active(enemy)
+                share = self.taken[e][h] >= self.taken[e].get(uid, 0)
+                if fell and share and not self.foes(u, 1, True):
+                    self.ev("rescue", f"{self.n(h)}隊が{enemy['name']}隊を崩し、窮地の{u['name']}隊を救った", unit=h, saved=uid, enemy=e)
+                elif not fell and self.start[h]["pos"] != self.units[h]["pos"]:
+                    self.ev("relief", f"{self.n(h)}隊が駆けつけ、{u['name']}隊に迫っていた{enemy['name']}隊に攻めかかった", unit=h, ally=uid, enemy=e)
+
+    # ---- 本陣と勝敗 ----
+    def hq_phase(self):
+        for side in SIDES:  # side = 攻め手
+            own = foe(side)
+            u = next((v for v in self.units.values() if v["side"] == side and active(v) and pos(v) == self.board.hq[own]), None)
+            hold = self.s["hq_hold"]
+            hold[side] = hold[side] + 1 if u else 0
+            if hold[side] == 1:
+                for v in self.units.values():
+                    if v["side"] == own and active(v):
+                        self.shift(v, self.cfg["morale"]["hq_entered"])
+                rest = self.cfg["hq_hold_turns"] - 1
+                self.ev("hq_breach", f"{u['name']}隊が{self.board.army_name[own]}の本陣に踏み込んだ。あと{rest}ターン保てば制圧となる", unit=u["id"], side=side)
+        self.waver_check()
+
+    def score(self):
+        """接近度（最も近い隊が開戦時の距離をどれだけ詰めたか）と残存兵力の割合。時間切れの判定に使う。"""
+        out, j = {}, self.cfg["judge"]
+        full = dist(self.board.hq["west"], self.board.hq["east"])
+        for side in SIDES:
+            mine = [u for u in self.units.values() if u["side"] == side]
+            near = min((dist(pos(u), self.board.hq[foe(side)]) for u in mine if active(u)), default=full)
+            approach = max(0.0, 1 - near / full)
+            troops = sum(u["troops"] for u in mine) / sum(u["initial"] for u in mine)
+            out[side] = {"approach": round(approach, 3), "troops": round(troops, 3), "active": sum(active(u) for u in mine),
+                         "total": round(j["weight_approach"] * approach + j["weight_troops"] * troops, 3)}
+        return out
+
+    def judge(self):
+        s, names = self.score(), self.board.army_name
+        captured = [x for x in SIDES if self.s["hq_hold"][x] >= self.cfg["hq_hold_turns"]]
+        broken = [x for x in SIDES if s[x]["active"] == 0]
+        winner = how = None
+        if captured:
+            how = "hq_captured"
+            winner = captured[0] if len(captured) == 1 else self.by_score(s)
+        elif broken:
+            how = "army_broken"
+            winner = foe(broken[0]) if len(broken) == 1 else self.by_score(s)
+        elif self.turn >= self.cfg["max_turns"]:
+            how, winner = "timeup", self.by_score(s)
+        if not how:
+            return
+        if how == "hq_captured" and winner:
+            text = f"{names[winner]}が{names[foe(winner)]}の本陣を制圧した。{names[winner]}の勝利"
+        elif how == "army_broken" and winner:
+            text = f"{names[foe(winner)]}に戦える部隊がなくなった。{names[winner]}の勝利"
+        else:
+            detail = "、".join(f"{names[x]}は接近度{s[x]['approach'] * 100:.0f}%・残存兵力{s[x]['troops'] * 100:.0f}%" for x in SIDES)
+            head = "日没の判定。" if how == "timeup" else "両軍が同時に決着の条件を満たした。"
+            text = f"{head}{detail}。" + (f"{names[winner]}の判定勝ち" if winner else "引き分け")
+        self.s["result"] = {"winner": winner, "how": how, "turn": self.turn, "text": text}
+        self.ev(how, text, winner=winner)
+
+    def by_score(self, s):
+        gap = s["west"]["total"] - s["east"]["total"]
+        return None if abs(gap) < self.cfg["judge"]["draw_margin"] else ("west" if gap > 0 else "east")
+
+    # ---- 軍師の狙いと結果のずれ ----
+    def evaluate(self, side_records):
+        defied = {e["unit"] for e in self.events if e["type"] == "defiance"}
+        for side in SIDES:
+            for o in side_records[side]["orders"]:
+                uid = o["unit"]
+                u = self.units[uid]
+                outcome, note = self.outcome(u, o, uid in defied)
+                r = {"unit": uid, "name": u["name"], "side": side, "action": o["action"], "target": o.get("target"), "aim": o["aim"],
+                     "outcome": outcome, "note": note}
+                self.results.append(r)
+                if outcome in ("失敗", "阻止") and uid not in defied:
+                    self.ev("gap", f"{self.board.army_name[side]}の狙い「{o['aim']}」は外れた。{note}", unit=uid, aim=o["aim"], outcome=outcome)
+
+    def outcome(self, u, o, defied):
+        uid, act = u["id"], o["action"]
+        gave, lost = sum(self.dealt[uid].values()), sum(self.taken[uid].values())
+        if defied:
+            return "逸脱", f"{u['name']}が命令に従わなかった"
+        if not active(u):
+            return "失敗", f"{u['name']}隊は{'潰滅した' if u['state'] == 'destroyed' else '壊走した'}"
+        stopper = self.blocked_by.get(uid) or next((e["id"] for e in self.foes(u, 1, True)), None)
+        if act == "attack":
+            t = self.units[o["target"]]
+            if t["id"] in self.dealt[uid]:
+                if not active(t):
+                    return "成就", f"{t['name']}隊は{'潰滅した' if t['state'] == 'destroyed' else '壊走した' if self.start[t['id']]['state'] != 'routed' else '壊走を続けている'}"
+                back = self.dealt[t["id"]].get(uid, 0)
+                a = self.dealt[uid][t["id"]]
+                if back > a * 1.3:
+                    return "苦戦", f"{t['name']}隊に損害{a}を与えたが、{back}を失った"
+                return "前進", f"{t['name']}隊に損害{a}を与え、{back}を失った"
+            if stopper and stopper != t["id"]:
+                return "阻止", f"{t['name']}隊に届く前に、{self.n(stopper)}隊に行く手を阻まれた"
+            return "途上", f"{t['name']}隊にはまだ届かなかった"
+        if act == "move":
+            if tuple(o["target"]) == pos(u):
+                return "成就", f"{self.board.place(pos(u))}に着いた"
+            if stopper:
+                return "阻止", f"{self.n(stopper)}隊に行く手を阻まれた"
+            return "途上", f"{self.board.place(pos(u))}まで進んだ" if self.moved[uid] else "動けなかった"
+        if act == "support":
+            ally = self.units[o["target"]]
+            if not active(ally):
+                return "失敗", f"{ally['name']}隊を支えきれなかった"
+            return ("成就", f"{ally['name']}隊を支えた") if gave else ("途上", f"{ally['name']}隊のもとへ向かっている")
+        if act == "retreat":
+            return ("苦戦", "退く途中で追撃を受けた") if lost else ("成就", "無事に間合いを取った")
+        return ("成就", f"攻撃に耐え、{lost}を失いながら踏みとどまった") if lost else ("成就", "その場を保った")
+
+    def highlights(self):
+        """報告の見どころ候補。同じ部隊の出来事ばかりにならないよう上位を選ぶ。"""
+        picked, seen = [], set()
+        for e in sorted(self.events, key=lambda e: -e["drama"]):
+            who = {v for k in ("unit", "by", "saved", "target", "winner", "loser") if isinstance(v := e.get(k), str)}
+            if who and who <= seen:
+                continue
+            picked.append(e["id"])
+            seen |= who
+            if len(picked) == 3:
+                break
+        return picked

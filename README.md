@@ -1,0 +1,86 @@
+# cortegis — AI同士の合戦シミュレーション（試作）
+
+二人の軍師が命令だけを出し、移動、戦闘、士気、勝敗はエンジンが計算する合戦です。Pythonの標準ライブラリだけで動き、追加の部品は要りません（3.13で動作確認）。
+
+## まず読むもの
+
+- **[戦況報告](battles/seed-58/report.md)** — 代表の1合戦。全17ターンを戦況図つきで通して読めます
+- [100合戦の集計](results/batch-100/summary.md)、[何が勝敗を決めるか](results/sensitivity.md)
+- [面白さとバランスの課題](docs/findings.md)
+
+## 動かし方
+
+別の種で1合戦を最後まで動かす（記録は `battles/seed-7/` に保存）:
+
+```bash
+python3 -m cortegis battle --seed 7
+```
+
+100合戦を集計する（数秒）:
+
+```bash
+python3 -m cortegis batch --count 100
+```
+
+代表の合戦を同じ種で再現し、記録と一致するか確かめる:
+
+```bash
+python3 -m cortegis verify battles/seed-58
+```
+
+報告と記録の食い違いを調べる:
+
+```bash
+python3 -m cortegis check battles/seed-58
+```
+
+テスト（約1秒）:
+
+```bash
+python3 -m unittest
+```
+
+ほかに、`report`（`narration.md` から `report.md` を作る）と `sensitivity`（条件を変えて勝率を比べる、30秒前後）があります。`batch` と `sensitivity` は `--out <フォルダー>` で結果を保存します。
+
+`battle` が自動で作るのは記録と、事実だけの抜き書き（`digest.md`）までです。読み物としての報告は、`narration.md` を書いてから `report` で組み立てます。
+
+## 1合戦の記録
+
+| ファイル | 中身 |
+|---|---|
+| `battle.json` | 使った設定、開始時と終了時の状態、勝敗、部隊長同士の対戦履歴 |
+| `turns/turn_NN.json` | そのターンの命令、出来事、交戦、命令の結果、前後の盤面 |
+| `digest.md` | 上の記録から作った、人が読むための抜き書き |
+| `narration.md` | 報告の本文（人かAIが書く） |
+| `report.md` | 本文に戦況図と兵力を付けた完成版 |
+
+## 中の構成
+
+| 場所 | 役割 |
+|---|---|
+| `config/balance.json` | 強さの数値、発動率、見どころの点数。調整はここだけで済む |
+| `config/scenario_seorigahara.json` | 地図、両軍、部隊長、固有スキル |
+| `cortegis/engine.py` | 1ターンの同時解決 |
+| `cortegis/orders.py` | 命令の検証。不正なら待機にして記録 |
+| `cortegis/view.py` | 軍師に渡す盤面。敵の命令と狙いは含めない |
+| `cortegis/strategists/` | 軍師の差し替え口と、仮の軍師 |
+| `cortegis/runner.py` | 進行役。`advance()` で1ターンだけ進められる |
+| `cortegis/record.py`、`draw.py`、`report.py` | 記録、戦況図、報告の組み立てと検査 |
+| `cortegis/batch.py` | 集計 |
+| `prompts/report_prompt.md` | 将来、報告をAPIで書かせるための指示文 |
+
+## ルールの要点
+
+- 盤面は13×9マス。地図と初期配置は180度の点対称なので、地形の有利不利はない。
+- 1ターンの順番は、命令の検証 → 性格による逸脱 → 移動 → 戦闘 → 士気と壊走 → 立て直し → 本陣と勝敗。
+- 槍は騎馬に、騎馬は弓に、弓は槍に強い。
+- 士気が10以下になると壊走し、25以下（壊走寸前）でも損害を受けると20%の確率で崩れる。壊走した隊は本陣へ逃げ、敵から離れると立て直すことがある。
+- 勝利は、敵本陣を3ターン続けて占めるか、敵に戦える部隊がなくなったとき。
+- 24ターンで決着しなければ、接近度40%と残存兵力60%で判定する。差が2ポイント未満なら引き分け。
+
+## 後から足すとき
+
+- **AI軍師**: `decide(view)` を持つクラスを作り、`cortegis/strategists/__init__.py` の `REGISTRY` に足す。シナリオの `strategist` か `--west` / `--east` で軍ごとに選べる。例外や壊れた返答は待機として扱うので、合戦は止まらない。
+- **1時間に1ターン**: 状態はすべてJSONで、乱数は種とターン番号から毎回作る。保存した状態を読み、`advance()` を1回呼べば続きになる（毎ターン保存と読み直しをしても結果が同じことはテスト済み）。
+- **部隊長の追加**: シナリオの `units` に足す。人数の上限はない。戦況図の1文字（`glyph`）は重ならないようにする。
+- **成長と因縁**: `battle.json` の `rivalries` に、交戦したターン、与えた損害、一騎打ち、勝敗が組ごとに残る。

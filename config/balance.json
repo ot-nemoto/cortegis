@@ -1,0 +1,80 @@
+{
+  "max_turns": 24,
+  "arms": {
+    "spear":   {"name": "槍",   "move": 2, "range": 1, "melee": 1.0},
+    "cavalry": {"name": "騎馬", "move": 3, "range": 1, "melee": 1.0},
+    "bow":     {"name": "弓",   "move": 2, "range": 2, "melee": 0.7, "ranged": 0.75}
+  },
+  "matchup": {
+    "spear":   {"spear": 1.0, "cavalry": 1.3, "bow": 0.85},
+    "cavalry": {"spear": 0.8, "cavalry": 1.0, "bow": 1.35},
+    "bow":     {"spear": 1.25, "cavalry": 0.85, "bow": 1.0}
+  },
+  "terrain": {
+    "plain":  {"name": "平地", "cost": 1, "defense": 1.0,  "attack": 1.0},
+    "forest": {"name": "森",   "cost": 2, "defense": 1.25, "attack": 1.0, "attack_by_arm": {"cavalry": 0.85}},
+    "hill":   {"name": "丘",   "cost": 2, "defense": 1.2,  "attack": 1.1, "range_bonus": 1},
+    "river":  {"name": "川",   "cost": 3, "defense": 0.75, "attack": 0.85},
+    "bridge": {"name": "橋",   "cost": 1, "defense": 1.0,  "attack": 1.0},
+    "hq":     {"name": "本陣", "cost": 1, "defense": 1.15, "attack": 1.0}
+  },
+  "combat": {
+    "damage_rate": 0.12,
+    "random_spread": 0.12,
+    "morale_base": 0.7,
+    "morale_scale": 0.45,
+    "side_attack": 1.12,
+    "pincer_attack": 1.3,
+    "vs_routed": 1.4,
+    "stance_attack":  {"attack": 1.0, "support": 1.0, "move": 0.85, "defend": 0.8, "wait": 0.7, "retreat": 0.4},
+    "stance_defense": {"attack": 1.0, "support": 1.0, "move": 0.95, "defend": 1.25, "wait": 1.05, "retreat": 0.95},
+    "leader_effect": 0.05,
+    "destroy_ratio": 0.12
+  },
+  "morale": {
+    "per_loss_percent": 1.25,
+    "side_attacked": -2,
+    "pincered": -6,
+    "outfought": -3,
+    "outfighting": 3,
+    "isolated": -4,
+    "rest": 5,
+    "rest_near_hq": 4,
+    "ally_routed_near": -5,
+    "ally_destroyed": -5,
+    "enemy_routed_by_me": 10,
+    "enemy_routed_army": 3,
+    "hq_entered": -8,
+    "near_range": 3,
+    "cap_base": 45,
+    "waver": 25,
+    "steady": 42,
+    "rout": 10,
+    "waver_rout_chance": 0.2
+  },
+  "rout": {
+    "move": 3,
+    "rally_base": 0.2,
+    "rally_command": 0.0025,
+    "rally_near_hq": 0.2,
+    "rally_calm": 0.1,
+    "rally_morale": 38,
+    "straggler_loss": 0.04
+  },
+  "duel": {"chance": 0.07, "min_valor": 55, "draw": 0.3, "loser_morale": -16, "winner_morale": 8, "wound_chance": 0.5, "wound_penalty": 20},
+  "traits": {
+    "rush":     {"name": "猛進", "chance": 0.15, "range": 2},
+    "caution":  {"name": "慎重", "chance": 0.12, "odds": 1.2},
+    "chivalry": {"name": "義侠", "chance": 0.2,  "range": 4},
+    "glory":    {"name": "功名", "chance": 0.2,  "range": 3},
+    "calm":     {"name": "冷静", "chance": 0.0}
+  },
+  "isolation_range": 3,
+  "hq_hold_turns": 3,
+  "judge": {"weight_approach": 0.4, "weight_troops": 0.6, "draw_margin": 0.02},
+  "drama": {
+    "hq_captured": 100, "army_broken": 100, "timeup": 90, "hq_breach": 80, "destroyed": 60, "duel": 55, "rescue": 50, "skill": 50,
+    "rout": 45, "rally": 40, "steadied": 35, "defiance": 32, "relief": 28, "trapped": 27, "pincer": 25, "wavering": 22,
+    "isolated": 18, "landmark": 15, "first_clash": 15, "gap": 12, "invalid_order": 10, "clash": 5
+  }
+}

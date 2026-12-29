@@ -1,0 +1,617 @@
+{
+ "turn": 2,
+ "armies": {
+  "west": {
+   "plan": "中央突破の構え。橋を越えて敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "move",
+     "aim": "北橋を押さえる",
+     "target": [
+      7,
+      1
+     ]
+    },
+    {
+     "unit": "fukami",
+     "action": "move",
+     "aim": "中橋を押さえる",
+     "target": [
+      6,
+      4
+     ]
+    },
+    {
+     "unit": "hayase",
+     "action": "move",
+     "aim": "中橋を押さえる",
+     "target": [
+      6,
+      4
+     ]
+    },
+    {
+     "unit": "sawatari",
+     "action": "move",
+     "aim": "中橋を押さえる",
+     "target": [
+      6,
+      4
+     ]
+    },
+    {
+     "unit": "kuroyanagi",
+     "action": "move",
+     "aim": "南橋を押さえる",
+     "target": [
+      5,
+      7
+     ]
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "北回りの構え。橋を越えて敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "move",
+     "aim": "中橋を押さえる",
+     "target": [
+      6,
+      4
+     ]
+    },
+    {
+     "unit": "sakomizu",
+     "action": "move",
+     "aim": "中橋を押さえる",
+     "target": [
+      6,
+      4
+     ]
+    },
+    {
+     "unit": "shiomi",
+     "action": "move",
+     "aim": "北橋を押さえる",
+     "target": [
+      7,
+      1
+     ]
+    },
+    {
+     "unit": "isogai",
+     "action": "move",
+     "aim": "北橋を押さえる",
+     "target": [
+      7,
+      1
+     ]
+    },
+    {
+     "unit": "namikawa",
+     "action": "move",
+     "aim": "北橋を押さえる",
+     "target": [
+      7,
+      1
+     ]
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t02-01",
+   "type": "landmark",
+   "drama": 15,
+   "text": "浪川宗八隊が北橋を押さえた",
+   "unit": "namikawa",
+   "landmark": "north_bridge",
+   "place": "北橋",
+   "taken_from": null
+  },
+  {
+   "id": "t02-02",
+   "type": "landmark",
+   "drama": 15,
+   "text": "沢渡伊織隊が中橋を押さえた",
+   "unit": "sawatari",
+   "landmark": "center_bridge",
+   "place": "中橋",
+   "taken_from": null
+  },
+  {
+   "id": "t02-03",
+   "type": "landmark",
+   "drama": 15,
+   "text": "黒柳団蔵隊が南橋を押さえた",
+   "unit": "kuroyanagi",
+   "landmark": "south_bridge",
+   "place": "南橋",
+   "taken_from": null
+  },
+  {
+   "id": "t02-04",
+   "type": "first_clash",
+   "drama": 15,
+   "text": "鷹取豪介隊と浪川宗八隊がぶつかり、合戦の口火が切られた",
+   "unit": "takatori",
+   "target": "namikawa"
+  },
+  {
+   "id": "t02-05",
+   "type": "gap",
+   "drama": 12,
+   "text": "白嶺軍の狙い「北橋を押さえる」は外れた。浪川宗八隊に行く手を阻まれた",
+   "unit": "takatori",
+   "aim": "北橋を押さえる",
+   "outcome": "阻止"
+  },
+  {
+   "id": "t02-06",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「中橋を押さえる」は外れた。沢渡伊織隊に行く手を阻まれた",
+   "unit": "sakomizu",
+   "aim": "中橋を押さえる",
+   "outcome": "阻止"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "hayase",
+    "sakomizu"
+   ],
+   "names": [
+    "早瀬小夜",
+    "迫水烈"
+   ],
+   "melee": false,
+   "place": "中橋近くの平地",
+   "damage_by": {
+    "hayase": 100,
+    "sakomizu": 0
+   },
+   "factors": {
+    "hayase": {
+     "相性": 1.25,
+     "地形": 1.0,
+     "将": 1.024,
+     "士気": 1.065,
+     "構え": 0.895,
+     "運": 0.919
+    }
+   }
+  },
+  {
+   "units": [
+    "namikawa",
+    "takatori"
+   ],
+   "names": [
+    "浪川宗八",
+    "鷹取豪介"
+   ],
+   "melee": true,
+   "place": "北橋近くの平地",
+   "damage_by": {
+    "namikawa": 114,
+    "takatori": 123
+   },
+   "factors": {
+    "namikawa": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.014,
+     "士気": 1.046,
+     "構え": 0.895,
+     "運": 1.003
+    },
+    "takatori": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.016,
+     "士気": 1.046,
+     "構え": 0.895,
+     "運": 1.078
+    }
+   }
+  },
+  {
+   "units": [
+    "sakomizu",
+    "sawatari"
+   ],
+   "names": [
+    "迫水烈",
+    "沢渡伊織"
+   ],
+   "melee": true,
+   "place": "中橋",
+   "damage_by": {
+    "sakomizu": 103,
+    "sawatari": 102
+   },
+   "factors": {
+    "sakomizu": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.01,
+     "士気": 1.065,
+     "構え": 0.895,
+     "運": 0.894
+    },
+    "sawatari": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.008,
+     "士気": 1.046,
+     "構え": 0.895,
+     "運": 0.902
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "move",
+   "target": [
+    7,
+    1
+   ],
+   "aim": "北橋を押さえる",
+   "outcome": "阻止",
+   "note": "浪川宗八隊に行く手を阻まれた"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "move",
+   "target": [
+    6,
+    4
+   ],
+   "aim": "中橋を押さえる",
+   "outcome": "途上",
+   "note": "狐塚近くの平地まで進んだ"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "move",
+   "target": [
+    6,
+    4
+   ],
+   "aim": "中橋を押さえる",
+   "outcome": "途上",
+   "note": "中橋近くの平地まで進んだ"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "move",
+   "target": [
+    6,
+    4
+   ],
+   "aim": "中橋を押さえる",
+   "outcome": "成就",
+   "note": "中橋に着いた"
+  },
+  {
+   "unit": "kuroyanagi",
+   "name": "黒柳団蔵",
+   "side": "west",
+   "action": "move",
+   "target": [
+    5,
+    7
+   ],
+   "aim": "南橋を押さえる",
+   "outcome": "成就",
+   "note": "南橋に着いた"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "move",
+   "target": [
+    6,
+    4
+   ],
+   "aim": "中橋を押さえる",
+   "outcome": "途上",
+   "note": "烏塚近くの平地まで進んだ"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "move",
+   "target": [
+    6,
+    4
+   ],
+   "aim": "中橋を押さえる",
+   "outcome": "阻止",
+   "note": "沢渡伊織隊に行く手を阻まれた"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "move",
+   "target": [
+    7,
+    1
+   ],
+   "aim": "北橋を押さえる",
+   "outcome": "途上",
+   "note": "北橋近くの平地まで進んだ"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "move",
+   "target": [
+    7,
+    1
+   ],
+   "aim": "北橋を押さえる",
+   "outcome": "途上",
+   "note": "北橋近くの川まで進んだ"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "move",
+   "target": [
+    7,
+    1
+   ],
+   "aim": "北橋を押さえる",
+   "outcome": "成就",
+   "note": "北橋に着いた"
+  }
+ ],
+ "highlights": [
+  "t02-01",
+  "t02-02",
+  "t02-03"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    4,
+    1
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    4,
+    3
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    3,
+    4
+   ],
+   "troops": 1000,
+   "morale": 81,
+   "state": "normal"
+  },
+  "sawatari": {
+   "pos": [
+    4,
+    4
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    3,
+    7
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  },
+  "nada": {
+   "pos": [
+    9,
+    5
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    9,
+    4
+   ],
+   "troops": 1000,
+   "morale": 81,
+   "state": "normal"
+  },
+  "shiomi": {
+   "pos": [
+    10,
+    2
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    8,
+    2
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    9,
+    1
+   ],
+   "troops": 1000,
+   "morale": 77,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    6,
+    1
+   ],
+   "troops": 886,
+   "morale": 65.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "北橋近くの平地"
+  },
+  "fukami": {
+   "pos": [
+    5,
+    3
+   ],
+   "troops": 1000,
+   "morale": 82,
+   "state": "normal",
+   "wounded": false,
+   "place": "狐塚近くの平地"
+  },
+  "hayase": {
+   "pos": [
+    5,
+    4
+   ],
+   "troops": 1000,
+   "morale": 84,
+   "state": "normal",
+   "wounded": false,
+   "place": "中橋近くの平地"
+  },
+  "sawatari": {
+   "pos": [
+    6,
+    4
+   ],
+   "troops": 897,
+   "morale": 61.1,
+   "state": "normal",
+   "wounded": false,
+   "place": "中橋"
+  },
+  "kuroyanagi": {
+   "pos": [
+    5,
+    7
+   ],
+   "troops": 1000,
+   "morale": 82,
+   "state": "normal",
+   "wounded": false,
+   "place": "南橋"
+  },
+  "nada": {
+   "pos": [
+    7,
+    5
+   ],
+   "troops": 1000,
+   "morale": 82,
+   "state": "normal",
+   "wounded": false,
+   "place": "烏塚近くの平地"
+  },
+  "sakomizu": {
+   "pos": [
+    7,
+    4
+   ],
+   "troops": 798,
+   "morale": 52.8,
+   "state": "normal",
+   "wounded": false,
+   "place": "中橋近くの平地"
+  },
+  "shiomi": {
+   "pos": [
+    8,
+    2
+   ],
+   "troops": 1000,
+   "morale": 82,
+   "state": "normal",
+   "wounded": false,
+   "place": "北橋近くの平地"
+  },
+  "isogai": {
+   "pos": [
+    7,
+    2
+   ],
+   "troops": 1000,
+   "morale": 82,
+   "state": "normal",
+   "wounded": false,
+   "place": "北橋近くの川"
+  },
+  "namikawa": {
+   "pos": [
+    7,
+    1
+   ],
+   "troops": 877,
+   "morale": 58.6,
+   "state": "normal",
+   "wounded": false,
+   "place": "北橋"
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.5,
+   "troops": 0.957,
+   "active": 5,
+   "total": 0.774
+  },
+  "east": {
+   "approach": 0.4,
+   "troops": 0.935,
+   "active": 5,
+   "total": 0.721
+  }
+ },
+ "result": null
+}

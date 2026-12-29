@@ -1,0 +1,564 @@
+{
+ "turn": 12,
+ "armies": {
+  "west": {
+   "plan": "中央突破の構え。橋を越えて敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "takatori",
+     "action": "attack",
+     "aim": "浪川宗八隊を破る",
+     "target": "namikawa"
+    },
+    {
+     "unit": "fukami",
+     "action": "attack",
+     "aim": "灘梓隊を破る",
+     "target": "nada"
+    },
+    {
+     "unit": "hayase",
+     "action": "attack",
+     "aim": "迫水烈隊を破る",
+     "target": "sakomizu"
+    },
+    {
+     "unit": "sawatari",
+     "action": "attack",
+     "aim": "深見静馬隊と力を合わせて灘梓隊を破る",
+     "target": "nada"
+    }
+   ],
+   "invalid": []
+  },
+  "east": {
+   "plan": "北回りの構え。橋を越えて敵本陣を目指す",
+   "orders": [
+    {
+     "unit": "nada",
+     "action": "retreat",
+     "aim": "いったん下げて立て直す"
+    },
+    {
+     "unit": "sakomizu",
+     "action": "retreat",
+     "aim": "いったん下げて立て直す"
+    },
+    {
+     "unit": "shiomi",
+     "action": "defend",
+     "aim": "傷ついた隊を休ませる"
+    },
+    {
+     "unit": "isogai",
+     "action": "defend",
+     "aim": "傷ついた隊を休ませる"
+    },
+    {
+     "unit": "namikawa",
+     "action": "attack",
+     "aim": "鷹取豪介隊を破る",
+     "target": "takatori"
+    }
+   ],
+   "invalid": []
+  }
+ },
+ "events": [
+  {
+   "id": "t12-01",
+   "type": "defiance",
+   "drama": 32,
+   "text": "迫水烈は後退の命令に従わず、早瀬小夜隊へ打ちかかった",
+   "unit": "sakomizu",
+   "trait": "猛進",
+   "ordered": "retreat",
+   "did": "attack",
+   "target": "hayase"
+  },
+  {
+   "id": "t12-02",
+   "type": "landmark",
+   "drama": 15,
+   "text": "鷹取豪介隊が北橋を奪い取った",
+   "unit": "takatori",
+   "landmark": "north_bridge",
+   "place": "北橋",
+   "taken_from": "east"
+  },
+  {
+   "id": "t12-03",
+   "type": "duel",
+   "drama": 55,
+   "text": "深見静馬と灘梓が中橋近くの川で一騎打ち。深見静馬が勝ち、灘梓は手傷を負って退いた",
+   "units": [
+    "fukami",
+    "nada"
+   ],
+   "winner": "fukami",
+   "loser": "nada",
+   "wounded": true,
+   "place": "中橋近くの川"
+  },
+  {
+   "id": "t12-04",
+   "type": "isolated",
+   "drama": 18,
+   "text": "鷹取豪介隊が北橋で孤立した。近くに戦える味方がいない",
+   "unit": "takatori",
+   "place": "北橋",
+   "foes": [
+    "namikawa"
+   ]
+  },
+  {
+   "id": "t12-05",
+   "type": "rout",
+   "drama": 45,
+   "text": "深見静馬隊が灘梓隊を中橋近くの川で破り、壊走させた",
+   "unit": "nada",
+   "by": "fukami",
+   "helpers": [],
+   "place": "中橋近くの川"
+  },
+  {
+   "id": "t12-06",
+   "type": "rout",
+   "drama": 45,
+   "text": "早瀬小夜隊が迫水烈隊を中橋近くの平地で破り、壊走させた",
+   "unit": "sakomizu",
+   "by": "hayase",
+   "helpers": [],
+   "place": "中橋近くの平地"
+  },
+  {
+   "id": "t12-07",
+   "type": "gap",
+   "drama": 12,
+   "text": "朱浜軍の狙い「いったん下げて立て直す」は外れた。灘梓隊は壊走した",
+   "unit": "nada",
+   "aim": "いったん下げて立て直す",
+   "outcome": "失敗"
+  }
+ ],
+ "clashes": [
+  {
+   "units": [
+    "fukami",
+    "nada"
+   ],
+   "names": [
+    "深見静馬",
+    "灘梓"
+   ],
+   "melee": true,
+   "place": "中橋近くの川",
+   "damage_by": {
+    "fukami": 57,
+    "nada": 11
+   },
+   "factors": {
+    "fukami": {
+     "相性": 1.3,
+     "地形": 1.133,
+     "将": 1.004,
+     "士気": 0.891,
+     "構え": 1.053,
+     "運": 0.894
+    },
+    "nada": {
+     "相性": 0.8,
+     "地形": 1.133,
+     "将": 0.996,
+     "士気": 0.857,
+     "構え": 0.4,
+     "運": 1.049
+    }
+   }
+  },
+  {
+   "units": [
+    "hayase",
+    "sakomizu"
+   ],
+   "names": [
+    "早瀬小夜",
+    "迫水烈"
+   ],
+   "melee": true,
+   "place": "中橋近くの平地",
+   "damage_by": {
+    "hayase": 108,
+    "sakomizu": 17
+   },
+   "factors": {
+    "hayase": {
+     "相性": 1.25,
+     "地形": 1.0,
+     "将": 0.992,
+     "士気": 1.143,
+     "構え": 1.0,
+     "運": 1.025
+    },
+    "sakomizu": {
+     "相性": 0.85,
+     "地形": 1.0,
+     "将": 1.022,
+     "士気": 0.746,
+     "構え": 1.0,
+     "運": 0.928
+    }
+   }
+  },
+  {
+   "units": [
+    "namikawa",
+    "takatori"
+   ],
+   "names": [
+    "浪川宗八",
+    "鷹取豪介"
+   ],
+   "melee": true,
+   "place": "北橋",
+   "damage_by": {
+    "namikawa": 41,
+    "takatori": 72
+   },
+   "factors": {
+    "namikawa": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.014,
+     "士気": 0.909,
+     "構え": 1.0,
+     "運": 0.916
+    },
+    "takatori": {
+     "相性": 1.0,
+     "地形": 1.0,
+     "将": 1.016,
+     "士気": 1.019,
+     "構え": 1.0,
+     "運": 1.014
+    }
+   }
+  }
+ ],
+ "order_results": [
+  {
+   "unit": "takatori",
+   "name": "鷹取豪介",
+   "side": "west",
+   "action": "attack",
+   "target": "namikawa",
+   "aim": "浪川宗八隊を破る",
+   "outcome": "前進",
+   "note": "浪川宗八隊に損害72を与え、41を失った"
+  },
+  {
+   "unit": "fukami",
+   "name": "深見静馬",
+   "side": "west",
+   "action": "attack",
+   "target": "nada",
+   "aim": "灘梓隊を破る",
+   "outcome": "成就",
+   "note": "灘梓隊は壊走した"
+  },
+  {
+   "unit": "hayase",
+   "name": "早瀬小夜",
+   "side": "west",
+   "action": "attack",
+   "target": "sakomizu",
+   "aim": "迫水烈隊を破る",
+   "outcome": "成就",
+   "note": "迫水烈隊は壊走した"
+  },
+  {
+   "unit": "sawatari",
+   "name": "沢渡伊織",
+   "side": "west",
+   "action": "attack",
+   "target": "nada",
+   "aim": "深見静馬隊と力を合わせて灘梓隊を破る",
+   "outcome": "途上",
+   "note": "灘梓隊にはまだ届かなかった"
+  },
+  {
+   "unit": "nada",
+   "name": "灘梓",
+   "side": "east",
+   "action": "retreat",
+   "target": null,
+   "aim": "いったん下げて立て直す",
+   "outcome": "失敗",
+   "note": "灘梓隊は壊走した"
+  },
+  {
+   "unit": "sakomizu",
+   "name": "迫水烈",
+   "side": "east",
+   "action": "retreat",
+   "target": null,
+   "aim": "いったん下げて立て直す",
+   "outcome": "逸脱",
+   "note": "迫水烈が命令に従わなかった"
+  },
+  {
+   "unit": "shiomi",
+   "name": "潮見千景",
+   "side": "east",
+   "action": "defend",
+   "target": null,
+   "aim": "傷ついた隊を休ませる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "isogai",
+   "name": "磯貝巌",
+   "side": "east",
+   "action": "defend",
+   "target": null,
+   "aim": "傷ついた隊を休ませる",
+   "outcome": "成就",
+   "note": "その場を保った"
+  },
+  {
+   "unit": "namikawa",
+   "name": "浪川宗八",
+   "side": "east",
+   "action": "attack",
+   "target": "takatori",
+   "aim": "鷹取豪介隊を破る",
+   "outcome": "苦戦",
+   "note": "鷹取豪介隊に損害41を与えたが、72を失った"
+  }
+ ],
+ "highlights": [
+  "t12-03",
+  "t12-06",
+  "t12-04"
+ ],
+ "before": {
+  "takatori": {
+   "pos": [
+    6,
+    1
+   ],
+   "troops": 576,
+   "morale": 71.0,
+   "state": "normal"
+  },
+  "fukami": {
+   "pos": [
+    4,
+    5
+   ],
+   "troops": 389,
+   "morale": 42.5,
+   "state": "normal"
+  },
+  "hayase": {
+   "pos": [
+    6,
+    4
+   ],
+   "troops": 891,
+   "morale": 98.5,
+   "state": "normal"
+  },
+  "sawatari": {
+   "pos": [
+    3,
+    4
+   ],
+   "troops": 483,
+   "morale": 65.0,
+   "state": "normal"
+  },
+  "kuroyanagi": {
+   "pos": [
+    4,
+    4
+   ],
+   "troops": 205,
+   "morale": 0,
+   "state": "routed"
+  },
+  "nada": {
+   "pos": [
+    5,
+    5
+   ],
+   "troops": 293,
+   "morale": 35.0,
+   "state": "normal"
+  },
+  "sakomizu": {
+   "pos": [
+    7,
+    3
+   ],
+   "troops": 241,
+   "morale": 10.2,
+   "state": "wavering"
+  },
+  "shiomi": {
+   "pos": [
+    9,
+    3
+   ],
+   "troops": 186,
+   "morale": 38.0,
+   "state": "normal"
+  },
+  "isogai": {
+   "pos": [
+    11,
+    3
+   ],
+   "troops": 240,
+   "morale": 56.0,
+   "state": "normal"
+  },
+  "namikawa": {
+   "pos": [
+    8,
+    1
+   ],
+   "troops": 405,
+   "morale": 46.5,
+   "state": "normal"
+  }
+ },
+ "after": {
+  "takatori": {
+   "pos": [
+    7,
+    1
+   ],
+   "troops": 535,
+   "morale": 70.9,
+   "state": "normal",
+   "wounded": false,
+   "place": "北橋"
+  },
+  "fukami": {
+   "pos": [
+    5,
+    5
+   ],
+   "troops": 378,
+   "morale": 65.1,
+   "state": "normal",
+   "wounded": false,
+   "place": "南橋近くの川"
+  },
+  "hayase": {
+   "pos": [
+    6,
+    4
+   ],
+   "troops": 874,
+   "morale": 97.4,
+   "state": "normal",
+   "wounded": false,
+   "place": "中橋"
+  },
+  "sawatari": {
+   "pos": [
+    5,
+    4
+   ],
+   "troops": 483,
+   "morale": 74.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "中橋近くの平地"
+  },
+  "kuroyanagi": {
+   "pos": [
+    3,
+    3
+   ],
+   "troops": 197,
+   "morale": 0,
+   "state": "routed",
+   "wounded": false,
+   "place": "狐塚近くの平地"
+  },
+  "nada": {
+   "pos": [
+    6,
+    5
+   ],
+   "troops": 236,
+   "morale": 8.9,
+   "state": "routed",
+   "wounded": true,
+   "place": "中橋近くの川"
+  },
+  "sakomizu": {
+   "pos": [
+    7,
+    4
+   ],
+   "troops": 133,
+   "morale": 0,
+   "state": "routed",
+   "wounded": false,
+   "place": "中橋近くの平地"
+  },
+  "shiomi": {
+   "pos": [
+    9,
+    3
+   ],
+   "troops": 186,
+   "morale": 38.0,
+   "state": "normal",
+   "wounded": false,
+   "place": "東岸の森"
+  },
+  "isogai": {
+   "pos": [
+    11,
+    3
+   ],
+   "troops": 240,
+   "morale": 59.4,
+   "state": "normal",
+   "wounded": false,
+   "place": "朱浜軍本陣近くの平地"
+  },
+  "namikawa": {
+   "pos": [
+    8,
+    1
+   ],
+   "troops": 333,
+   "morale": 34.5,
+   "state": "normal",
+   "wounded": false,
+   "place": "北橋近くの平地"
+  }
+ },
+ "score": {
+  "west": {
+   "approach": 0.5,
+   "troops": 0.493,
+   "active": 4,
+   "total": 0.496
+  },
+  "east": {
+   "approach": 0.1,
+   "troops": 0.226,
+   "active": 3,
+   "total": 0.175
+  }
+ },
+ "result": null
+}
