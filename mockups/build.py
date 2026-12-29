@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from cortegis.record import clock_name, load_battle, turn_name  # noqa: E402
+from cortegis.record import clock_name, load, load_battle, turn_name  # noqa: E402
 from cortegis.report import read_narration  # noqa: E402
 
 from cortegis.board import SIDES, Board  # noqa: E402
@@ -25,6 +25,8 @@ sc, cfg, units = b["scenario"], b["config"], b["initial"]["units"]
 board = Board(sc, cfg)
 told = (folder / "narration.md").exists()
 text, titles = read_narration(folder / "narration.md") if told else ({"序": sc["description"], "総評": ""}, {})
+# エージェントが采配した合戦では、命令を出した時の「読み」も載せる
+councils = {c["turn"]: c for c in load(folder / "councils.json")} if (folder / "councils.json").exists() else {}
 HEAD = {"hq_captured": "本陣、落ちる", "army_broken": "決着", "timeup": "時間切れ", "hq_breach": "本陣に踏み込む", "destroyed": "一隊、潰える", "duel": "一騎打ち",
         "ambush": "伏兵、立つ", "skill": "秘技", "rescue": "救いの手", "trap_sprung": "罠にかかる", "rout": "崩れる隊", "rally": "立て直し", "steadied": "踏みとどまる",
         "defiance": "命令に背く", "trap_spotted": "罠を見破る", "relief": "加勢", "trapped": "塞がれた退路", "pincer": "二方向の攻め", "trap_set": "罠を張る",
@@ -66,7 +68,7 @@ for r in b["records"]:
     turns.append({"name": f"{clock_name(r)}　{turn_name(n)}" if clock_name(r) else turn_name(n), "hot": any(e["drama"] >= 45 for e in r["events"]), "hour": r.get("hour"), "tired": {i: c["fatigue"] for i, c in r.get("condition", {}).items()}, "title": titles.get(n) or (HEAD.get(top[0]["type"], "動き") if top else "静かな一刻"), "text": text.get(n, ""),
                   "ev": [[e["text"], [s for s in SIDES if _told(e, s, by_side[s], bool(board.field))]] for e in top],
                   "fight": [[*c["units"], c["melee"]] for c in r["clashes"]], "after": now, **field(now, r),
-                  **({} if told else {"plans": {s: r["armies"][s]["plan"] for s in SIDES}})})
+                  **({} if told else {"plans": {s: r["armies"][s]["plan"] + (f"\n\n軍師の読み　{why}" if (why := councils.get(n, {}).get(s, {}).get("why")) else "") for s in SIDES}})})
 if b.get("live"):
     start = len(turns) - 1
 data = {"live": {**b["live"], "over": bool(b["result"])} if b.get("live") else None, "map": sc["map"], "height": sc.get("height"), "start": start, "marks": sc["landmarks"], "turns": turns, "review": text["総評"], "units": {i: {
@@ -74,7 +76,7 @@ data = {"live": {**b["live"], "over": bool(b["result"])} if b.get("live") else N
     "trait": cfg["traits"][u["trait"]]["name"], "skill": u["skill"]["name"], "skilltext": u["skill"]["text"]} for i, u in units.items()}}
 extra = "" if told else "戦況報告の本文はまだなく、両軍の策と記録の出来事をそのまま出しています。×印の丸は罠です。" + ("1ターンは1時間です。" if cfg.get("field", {}).get("calendar") else "")
 page = (HERE / "template.html").read_text("utf-8")
-for k, v in {"/*DIORAMA*/": (HERE / "diorama.js").read_text("utf-8") if board.field else "", "/*DATA*/": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"), "/*NAME*/": sc["name"], "/*SEED*/": str(b["seed"]), "/*EXTRA*/": extra}.items():
+for k, v in {"/*DIORAMA*/": (HERE / "diorama.js").read_text("utf-8") if board.field else "", "/*DATA*/": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"), "/*NAME*/": sc["name"] + ("（AI軍師の対決）" if councils else ""), "/*SEED*/": str(b["seed"]), "/*EXTRA*/": extra}.items():
     page = page.replace(k, v)
 if site:
     site.mkdir(parents=True, exist_ok=True)

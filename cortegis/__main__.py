@@ -7,7 +7,7 @@ from pathlib import Path
 from . import batch, live, report, strategists
 from .board import SIDES
 from .record import dump, load, load_battle, load_setting, save_battle
-from .runner import run_battle
+from .runner import replay, run_battle
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -68,7 +68,10 @@ def main(argv=None):
         print(text)
     elif o.cmd == "verify":
         old = load_battle(o.folder)
-        new = json.loads(json.dumps(run_battle(old["scenario"], old["config"], old["seed"], old["strategists"], old["turns"])))
+        given = Path(o.folder) / "replies.json"
+        new = replay(old["scenario"], old["config"], old["seed"], load(given)) if given.exists() else \
+            run_battle(old["scenario"], old["config"], old["seed"], old["strategists"], old["turns"])
+        new = json.loads(json.dumps(new))
         same = new["records"] == old["records"] and new["final"] == old["final"]
         print("一致: 同じ種で全ターンが再現できた" if same else "不一致: 記録を再現できない")
         return 0 if same else 1

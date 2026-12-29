@@ -22,6 +22,15 @@ def advance(state, records, scenario, cfg, generals):
     return step(state, replies, scenario, cfg)
 
 
+def replay(scenario, cfg, seed, replies):
+    """保存した命令書から合戦を再現する。エージェントのように、同じ答えを返すとは限らない軍師のため。"""
+    state, records = new_battle(scenario, cfg, seed), []
+    for reply in replies:
+        state, rec = step(state, reply, scenario, cfg)
+        records.append(rec)
+    return {"final": state, "records": records}
+
+
 def run_battle(scenario, cfg, seed, names=None, until=None):
     """until を渡すと、そのターンまでで止める。"""
     names = names or {s: scenario["armies"][s]["strategist"] for s in SIDES}

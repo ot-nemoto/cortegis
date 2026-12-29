@@ -71,6 +71,7 @@ class Plots(unittest.TestCase):
         self.decoy()
         rec = self.go(east=[{"unit": "nada", "action": "attack", "target": "fukami"}])
         self.assertFalse([e for e in rec["events"] if e["type"] == "invalid_order" and e["unit"] == "nada"])
+        self.assertNotIn("見せ旗", json.dumps(build_view(self.s, SC, CFG, "east", self.recs[-1:])["history"], ensure_ascii=False) if "decoy_exposed" not in [e["type"] for e in rec["events"]] else "")  # 命令の結果からも漏らさない
         kinds = [e["type"] for e in rec["events"]]
         while "decoy_exposed" not in kinds and self.s["turn"] < 9:
             kinds = [e["type"] for e in self.go(east=[{"unit": "nada", "action": "attack", "target": "fukami"}])["events"]]

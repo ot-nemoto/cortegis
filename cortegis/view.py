@@ -38,6 +38,9 @@ def build_view(state, scenario, cfg, side, records):
             "events": [e["text"] for e in r["events"] if _told(e, side, mine, fog)],
             "positions": {i: {"pos": list(a["pos"]), "troops": a["troops"], "state": a["state"]} for i, a in r["after"].items()
                           if not fog or i in mine or i in r["seen"][side]}})
+        for x in history[-1]["my_results"]:
+            if x.get("note") == "見せ旗を本物と信じて追っている":  # 記録には残すが、だまされている軍師には明かさない
+                x["note"] = "追っている途中"
         if plots:  # 騙されていた間は、見えていたとおりの位置を渡す
             for d in r["decoys"]:
                 if d["by"] in r["fooled"][side]:
@@ -52,7 +55,7 @@ def build_view(state, scenario, cfg, side, records):
                  "traps_made": {i: state["units"][i].get("traps_made", 0) for i in sorted(mine)}}
     if plots:
         extra.update(fires=[{"pos": list(f["pos"]), "left": f["left"]} for f in state["fires"]], burnt=[list(p) for p in state["burnt"]],
-                     my_decoys=[copy.deepcopy(d) for d in state["decoys"] if d["side"] == side])
+                     hq_hold=dict(state["hq_hold"]), my_decoys=[copy.deepcopy(d) for d in state["decoys"] if d["side"] == side])
     if long:
         extra.update(day=board.day, hour=board.hour, night=board.night, landmark_owner=dict(state["landmark_owner"]))
     return {

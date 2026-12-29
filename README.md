@@ -96,6 +96,18 @@ python3 -m cortegis --scenario config/scenario_yatsudani.json battle --seed 16 -
 - 数値は `config/balance_grand.json`（一週間の設定への上書き）。地形は `python3 tools/make_wide_map.py 1 --write` で作った。
 - [100合戦の集計](results/batch-100-yatsudani/summary.md)
 
+### 二人のエージェントに采配させる
+
+`tools/duel.py` は、別々に動く二つのAIエージェントを両軍の軍師にする進行役と、軍師が使う道具。進行役は軍ごとのフォルダーに、その軍から見えるものだけを書き出す。両軍の命令書がそろうと1〜8時間進み、大きな動きがあれば早めに止まる。
+
+```bash
+python3 tools/duel.py host /tmp/duel --until 150 --save battles/yatsudani-duel-1
+```
+
+軍師には `/tmp/duel/west`（または `east`）の `brief.md` を読ませ、`wait` と `send` をくり返させる。命令書は `replies.json`、軍師の読みは `councils.json` に残り、`verify` はその命令書から合戦を再現する。フォルダーは分けてあるが、互いのファイルを読めないように閉じてはいない。
+
+最初の対決の記録は `battles/yatsudani-duel-1`、画面は `mockups/yatsudani-duel.html`。
+
 朧谷と八谷の観戦画面は立体で、回す、寄る、上や低くから見ることができる（`mockups/diorama.js`。描画に three.js 0.170.0 を配信元から読むため、開くときに通信が要る。読めないときは平面の地図になる）。山の高さと人の大きさは見やすく誇張し、小さな兵ひとりが約50人を表す。
 
 観戦画面は `mockups/build.py` で作る（`mockups/yatsudani.html`、`mockups/oborodani-week.html`、`mockups/viewer.html`、`mockups/oborodani.html`）。
