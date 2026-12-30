@@ -1,0 +1,4138 @@
+{
+ "format": 1,
+ "scenario": {
+  "id": "trial_miyama",
+  "name": "深山の戦い",
+  "place": "深山",
+  "description": "森と山が目をさえぎる。道は峠の辻と、南北の切通し。36時間の腕試し。地形は180度の点対称。",
+  "legend": {
+   ".": "plain",
+   "F": "forest",
+   "M": "mountain",
+   "R": "river",
+   "D": "ford",
+   "B": "bridge",
+   "S": "marsh",
+   "=": "road",
+   "V": "village",
+   "W": "hq",
+   "E": "hq"
+  },
+  "landmarks": [
+   {
+    "id": "center_bridge",
+    "name": "峠の辻",
+    "kind": "crossing",
+    "pos": [
+     15,
+     9
+    ]
+   },
+   {
+    "id": "north_bridge",
+    "name": "北の切通し",
+    "kind": "crossing",
+    "pos": [
+     15,
+     3
+    ]
+   },
+   {
+    "id": "south_bridge",
+    "name": "南の切通し",
+    "kind": "crossing",
+    "pos": [
+     15,
+     15
+    ]
+   },
+   {
+    "id": "w_village0",
+    "name": "里山村",
+    "kind": "village",
+    "pos": [
+     9,
+     14
+    ]
+   },
+   {
+    "id": "e_village0",
+    "name": "奥山村",
+    "kind": "village",
+    "pos": [
+     21,
+     4
+    ]
+   },
+   {
+    "id": "w_hill",
+    "name": "西の岳",
+    "kind": "hill",
+    "pos": [
+     13,
+     11
+    ]
+   },
+   {
+    "id": "e_hill",
+    "name": "東の岳",
+    "kind": "hill",
+    "pos": [
+     17,
+     7
+    ]
+   },
+   {
+    "id": "w_forest",
+    "name": "西の森",
+    "kind": "forest",
+    "pos": [
+     0,
+     5
+    ]
+   },
+   {
+    "id": "e_forest",
+    "name": "東の森",
+    "kind": "forest",
+    "pos": [
+     30,
+     13
+    ]
+   }
+  ],
+  "map": [
+   "........FFFFFF.......F.........",
+   "........FFFFFF.......F.........",
+   ".......FFFFFFF.......FF........",
+   "FF.....FFFFFFF.=========.......",
+   "FFF...FFFFFFFF......FVF==.FF...",
+   "FFFF..FFFFFFFFF.M...FFF.=FF....",
+   "FFFF..FFFFFFFFFMMM..F.F.=F.....",
+   "......FFF..FFFMMMMM..FFF=..E...",
+   "......FFF..FF.MMMM.F..FF=F.=...",
+   "...=========================...",
+   "...=.F=FF..F.MMMM.FF..FFF......",
+   "...W..=FFF..MMMMMFFF..FFF......",
+   ".....F=.F.F..MMMFFFFFFFFF..FFFF",
+   "....FF=.FFF...M.FFFFFFFFF..FFFF",
+   "...FF.==FVF......FFFFFFFF...FFF",
+   ".......=========.FFFFFFF.....FF",
+   "........FF.......FFFFFFF.......",
+   ".........F.......FFFFFF........",
+   ".........F.......FFFFFF........"
+  ],
+  "height": [
+   "0000000110000000011000001211000",
+   "1100001221000000121000002332112",
+   "2200000232000001221000002333223",
+   "1100001221000001221000001321111",
+   "0000001110000012332000001110000",
+   "0000001100000133433210000000000",
+   "0000001000000234443310100000000",
+   "0000001000000244444301100000000",
+   "0000001000000344443200000000000",
+   "0000000000002222222000000000000",
+   "0000000000023444430000001000000",
+   "0000000011034444420000001000000",
+   "0000000010133444320000001000000",
+   "0000000000123343310000011000000",
+   "0000111000002332100000111000000",
+   "1111231000001221000001221000011",
+   "3223332000001221000002320000022",
+   "2112332000001210000001221000011",
+   "0001121000001100000000110000000"
+  ],
+  "balance": [
+   "balance_wide.json",
+   "balance_week.json",
+   "balance_grand.json",
+   "balance_duel.json",
+   "balance_trial.json"
+  ],
+  "armies": {
+   "west": {
+    "name": "白嶺軍",
+    "mark": "白",
+    "hq": [
+     3,
+     11
+    ],
+    "strategist": "grand",
+    "units": [
+     {
+      "id": "takatori",
+      "name": "鷹取豪介",
+      "kana": "たかとり ごうすけ",
+      "glyph": "鷹",
+      "arm": "cavalry",
+      "pos": [
+       9,
+       7
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "rush",
+      "persona": "曲がったことと待つことが嫌いな猛将。先頭を駆けねば気が済まない。",
+      "valor": 88,
+      "command": 58,
+      "wit": 42,
+      "skill": {
+       "name": "鷹落とし",
+       "phase": "strike",
+       "chance": 0.2,
+       "when": {
+        "moved_min": 3,
+        "melee": true
+       },
+       "effect": {
+        "attack": 1.6,
+        "target_morale": -8
+       },
+       "text": "駆けた勢いのまま敵陣へ突き入る"
+      }
+     },
+     {
+      "id": "fukami",
+      "name": "深見静馬",
+      "kana": "ふかみ しずま",
+      "glyph": "深",
+      "arm": "spear",
+      "pos": [
+       10,
+       8
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "calm",
+      "persona": "口数の少ない守りの名手。崩れた隊を立て直すのがうまい。",
+      "valor": 60,
+      "command": 86,
+      "wit": 66,
+      "skill": {
+       "name": "岩根の陣",
+       "phase": "guard",
+       "chance": 0.25,
+       "when": {
+        "attackers_min": 2
+       },
+       "effect": {
+        "guard": 1.8,
+        "self_morale": 10
+       },
+       "text": "囲まれてなお槍の輪を崩さない"
+      }
+     },
+     {
+      "id": "hayase",
+      "name": "早瀬小夜",
+      "kana": "はやせ さよ",
+      "glyph": "早",
+      "arm": "bow",
+      "pos": [
+       9,
+       8
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "caution",
+      "persona": "勝てる間合いでしか射ない弓の名人。無駄な矢を嫌う。",
+      "valor": 52,
+      "command": 64,
+      "wit": 84,
+      "skill": {
+       "name": "葉隠れの矢",
+       "phase": "strike",
+       "chance": 0.15,
+       "when": {
+        "terrain": [
+         "forest",
+         "hill"
+        ],
+        "ranged": true
+       },
+       "effect": {
+        "attack": 1.3,
+        "target_morale": -14
+       },
+       "text": "身を隠した高みや木立から、将の旗を狙い撃つ"
+      }
+     },
+     {
+      "id": "sawatari",
+      "name": "沢渡伊織",
+      "kana": "さわたり いおり",
+      "glyph": "沢",
+      "arm": "spear",
+      "pos": [
+       10,
+       9
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "chivalry",
+      "persona": "味方の苦境を見過ごせない情の将。兵に慕われる。",
+      "valor": 68,
+      "command": 76,
+      "wit": 56,
+      "skill": {
+       "name": "呼び声",
+       "phase": "aid",
+       "chance": 0.25,
+       "when": {
+        "ally_morale_max": 30,
+        "ally_within": 3
+       },
+       "effect": {
+        "ally_morale": 22
+       },
+       "text": "崩れかけた味方に声を届かせ、踏みとどまらせる"
+      }
+     },
+     {
+      "id": "kuroyanagi",
+      "name": "黒柳団蔵",
+      "kana": "くろやなぎ だんぞう",
+      "glyph": "黒",
+      "arm": "cavalry",
+      "pos": [
+       9,
+       12
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "glory",
+      "persona": "手柄に目がない野心家。逃げる背中を見ると追わずにいられない。",
+      "valor": 78,
+      "command": 54,
+      "wit": 62,
+      "skill": {
+       "name": "一番首",
+       "phase": "strike",
+       "chance": 0.2,
+       "when": {
+        "target_weak": true,
+        "melee": true
+       },
+       "effect": {
+        "attack": 1.6,
+        "target_morale": -6
+       },
+       "text": "弱った敵を見極め、一気に喰らいつく"
+      }
+     },
+     {
+      "id": "kirishima",
+      "name": "霧島楓",
+      "kana": "きりしま かえで",
+      "glyph": "霧",
+      "arm": "bow",
+      "pos": [
+       9,
+       9
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "calm",
+      "persona": "霧のように気配を消す弓将。敵の癖を読み、怒らせて動かすのが得意。",
+      "valor": 50,
+      "command": 66,
+      "wit": 90,
+      "skill": {
+       "name": "朧の矢衾",
+       "phase": "strike",
+       "chance": 0.18,
+       "when": {
+        "ranged": true,
+        "target_moved_min": 3
+       },
+       "effect": {
+        "attack": 1.35,
+        "target_morale": -12
+       },
+       "text": "足の鈍った敵へ、見えぬ所から矢を降らせる"
+      }
+     },
+     {
+      "id": "iwashiro",
+      "name": "岩代重蔵",
+      "kana": "いわしろ じゅうぞう",
+      "glyph": "岩",
+      "arm": "spear",
+      "pos": [
+       10,
+       10
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "caution",
+      "persona": "退くことも戦のうちと知る老将。持ち場を決めたら動かない。",
+      "valor": 64,
+      "command": 86,
+      "wit": 62,
+      "skill": {
+       "name": "不動の構え",
+       "phase": "guard",
+       "chance": 0.2,
+       "when": {
+        "terrain": [
+         "bridge",
+         "hill",
+         "forest",
+         "hq"
+        ]
+       },
+       "effect": {
+        "guard": 1.7,
+        "self_morale": 8
+       },
+       "text": "要の地に根を下ろし、押し寄せる敵を受け止める"
+      }
+     },
+     {
+      "id": "yukishiro",
+      "name": "雪代冬馬",
+      "kana": "ゆきしろ とうま",
+      "glyph": "雪",
+      "arm": "spear",
+      "pos": [
+       10,
+       11
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "calm",
+      "persona": "寒村の出の沈着な槍将。先に罠を張り、後から笑う。",
+      "valor": 66,
+      "command": 72,
+      "wit": 78,
+      "skill": {
+       "name": "雪崩返し",
+       "phase": "strike",
+       "chance": 0.15,
+       "when": {
+        "outnumbered": true,
+        "melee": true
+       },
+       "effect": {
+        "attack": 1.6,
+        "target_morale": -8
+       },
+       "text": "押されるほどに隊をまとめ、一息に押し返す"
+      }
+     },
+     {
+      "id": "hiyama",
+      "name": "檜山源吾",
+      "kana": "ひやま げんご",
+      "glyph": "檜",
+      "arm": "cavalry",
+      "pos": [
+       10,
+       7
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "rush",
+      "persona": "声の大きい一番槍。挑まれて背を向けたことがない。",
+      "valor": 84,
+      "command": 60,
+      "wit": 40,
+      "skill": {
+       "name": "山颪",
+       "phase": "strike",
+       "chance": 0.2,
+       "when": {
+        "moved_min": 3,
+        "melee": true
+       },
+       "effect": {
+        "attack": 1.6,
+        "target_morale": -8
+       },
+       "text": "駆け下りる勢いのまま、敵の列を割る"
+      }
+     },
+     {
+      "id": "kuzumi",
+      "name": "葛見凛",
+      "kana": "くずみ りん",
+      "glyph": "葛",
+      "arm": "bow",
+      "pos": [
+       9,
+       10
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "glory",
+      "persona": "功を焦る若き弓将。逃げる敵を見ると弦が鳴る。",
+      "valor": 58,
+      "command": 60,
+      "wit": 74,
+      "skill": {
+       "name": "追い矢",
+       "phase": "strike",
+       "chance": 0.15,
+       "when": {
+        "target_weak": true,
+        "ranged": true
+       },
+       "effect": {
+        "attack": 1.4,
+        "target_morale": -12
+       },
+       "text": "崩れかけた敵の背へ、続けざまに射かける"
+      }
+     }
+    ]
+   },
+   "east": {
+    "name": "朱浜軍",
+    "mark": "朱",
+    "hq": [
+     27,
+     7
+    ],
+    "strategist": "grand",
+    "units": [
+     {
+      "id": "nada",
+      "name": "灘梓",
+      "kana": "なだ あずさ",
+      "glyph": "灘",
+      "arm": "cavalry",
+      "pos": [
+       21,
+       11
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "glory",
+      "persona": "負けず嫌いの若武者。追い込まれるほど目が輝く。",
+      "valor": 82,
+      "command": 56,
+      "wit": 52,
+      "skill": {
+       "name": "逆波",
+       "phase": "brink",
+       "chance": 0.3,
+       "when": {},
+       "effect": {
+        "set_morale": 32
+       },
+       "text": "崩れる寸前で踏みとどまり、隊を押し返す"
+      }
+     },
+     {
+      "id": "sakomizu",
+      "name": "迫水烈",
+      "kana": "さこみず れつ",
+      "glyph": "迫",
+      "arm": "spear",
+      "pos": [
+       20,
+       10
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "rush",
+      "persona": "燃えるような闘志の槍使い。強い相手ほど向かっていく。",
+      "valor": 86,
+      "command": 60,
+      "wit": 44,
+      "skill": {
+       "name": "火の穂先",
+       "phase": "strike",
+       "chance": 0.15,
+       "when": {
+        "outnumbered": true,
+        "melee": true
+       },
+       "effect": {
+        "attack": 1.6,
+        "target_morale": -8
+       },
+       "text": "兵の少なさをものともせず、一点を突き破る"
+      }
+     },
+     {
+      "id": "shiomi",
+      "name": "潮見千景",
+      "kana": "しおみ ちかげ",
+      "glyph": "潮",
+      "arm": "bow",
+      "pos": [
+       21,
+       10
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "calm",
+      "persona": "戦の潮目を読む弓将。敵が前のめりになる瞬間を待つ。",
+      "valor": 50,
+      "command": 68,
+      "wit": 86,
+      "skill": {
+       "name": "引き潮の計",
+       "phase": "strike",
+       "chance": 0.2,
+       "when": {
+        "target_moved_min": 3,
+        "ranged": true
+       },
+       "effect": {
+        "attack": 1.3,
+        "target_morale": -14
+       },
+       "text": "突出した敵の足が止まる一瞬に矢を集める"
+      }
+     },
+     {
+      "id": "isogai",
+      "name": "磯貝巌",
+      "kana": "いそがい いわお",
+      "glyph": "磯",
+      "arm": "spear",
+      "pos": [
+       20,
+       9
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "caution",
+      "persona": "石橋を叩いて渡る古強者。地の利なしには動かない。",
+      "valor": 62,
+      "command": 84,
+      "wit": 64,
+      "skill": {
+       "name": "干潟の守り",
+       "phase": "guard",
+       "chance": 0.2,
+       "when": {
+        "terrain": [
+         "bridge",
+         "hill",
+         "forest",
+         "hq"
+        ]
+       },
+       "effect": {
+        "guard": 1.7,
+        "self_morale": 8
+       },
+       "text": "地の利に根を張り、寄せ手の勢いを吸い取る"
+      }
+     },
+     {
+      "id": "namikawa",
+      "name": "浪川宗八",
+      "kana": "なみかわ そうはち",
+      "glyph": "浪",
+      "arm": "cavalry",
+      "pos": [
+       21,
+       6
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "chivalry",
+      "persona": "恩義に厚い騎馬武者。呼ばれる前に駆けつける。",
+      "valor": 72,
+      "command": 72,
+      "wit": 56,
+      "skill": {
+       "name": "早駆けの加勢",
+       "phase": "move",
+       "chance": 0.3,
+       "when": {
+        "ally_danger_within": 9
+       },
+       "effect": {
+        "move": 4
+       },
+       "text": "味方の危機に、馬を飛ばして駆けつける"
+      }
+     },
+     {
+      "id": "shiota",
+      "name": "汐田真澄",
+      "kana": "しおた ますみ",
+      "glyph": "汐",
+      "arm": "bow",
+      "pos": [
+       21,
+       9
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "calm",
+      "persona": "海霧を味方につける知将。偽りの旗で敵を迷わせる。",
+      "valor": 50,
+      "command": 68,
+      "wit": 90,
+      "skill": {
+       "name": "霧笛の矢",
+       "phase": "strike",
+       "chance": 0.18,
+       "when": {
+        "ranged": true,
+        "target_moved_min": 3
+       },
+       "effect": {
+        "attack": 1.35,
+        "target_morale": -12
+       },
+       "text": "敵の足が止まった隙に、矢の雨を注ぐ"
+      }
+     },
+     {
+      "id": "samejima",
+      "name": "鮫島鉄心",
+      "kana": "さめじま てっしん",
+      "glyph": "鮫",
+      "arm": "spear",
+      "pos": [
+       20,
+       8
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "caution",
+      "persona": "口が重く、守りはさらに重い槍将。無理な攻めを何より嫌う。",
+      "valor": 66,
+      "command": 84,
+      "wit": 62,
+      "skill": {
+       "name": "鉄鎖の陣",
+       "phase": "guard",
+       "chance": 0.2,
+       "when": {
+        "terrain": [
+         "bridge",
+         "hill",
+         "forest",
+         "hq"
+        ]
+       },
+       "effect": {
+        "guard": 1.7,
+        "self_morale": 8
+       },
+       "text": "地形に槍の列をつなぎ、敵の足を絡め取る"
+      }
+     },
+     {
+      "id": "nagisa",
+      "name": "渚蔵之介",
+      "kana": "なぎさ くらのすけ",
+      "glyph": "渚",
+      "arm": "spear",
+      "pos": [
+       20,
+       7
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "calm",
+      "persona": "穏やかな策士肌の槍将。火の扱いに長ける。",
+      "valor": 64,
+      "command": 74,
+      "wit": 78,
+      "skill": {
+       "name": "返し波",
+       "phase": "strike",
+       "chance": 0.15,
+       "when": {
+        "outnumbered": true,
+        "melee": true
+       },
+       "effect": {
+        "attack": 1.6,
+        "target_morale": -8
+       },
+       "text": "数に勝る敵の力を受け流し、返す波で打つ"
+      }
+     },
+     {
+      "id": "misaki",
+      "name": "岬隼人",
+      "kana": "みさき はやと",
+      "glyph": "岬",
+      "arm": "cavalry",
+      "pos": [
+       20,
+       11
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "rush",
+      "persona": "風より先に着くと豪語する騎馬武者。挑発にはすぐ乗る。",
+      "valor": 84,
+      "command": 60,
+      "wit": 40,
+      "skill": {
+       "name": "疾風駆け",
+       "phase": "strike",
+       "chance": 0.2,
+       "when": {
+        "moved_min": 3,
+        "melee": true
+       },
+       "effect": {
+        "attack": 1.6,
+        "target_morale": -8
+       },
+       "text": "風を巻いて駆け込み、敵の備えを散らす"
+      }
+     },
+     {
+      "id": "hosaka",
+      "name": "帆坂律",
+      "kana": "ほさか りつ",
+      "glyph": "帆",
+      "arm": "bow",
+      "pos": [
+       21,
+       8
+      ],
+      "troops": 1000,
+      "morale": 72,
+      "trait": "glory",
+      "persona": "首級の数を数える弓将。追撃となれば誰より早い。",
+      "valor": 58,
+      "command": 60,
+      "wit": 74,
+      "skill": {
+       "name": "落日の矢",
+       "phase": "strike",
+       "chance": 0.15,
+       "when": {
+        "target_weak": true,
+        "ranged": true
+       },
+       "effect": {
+        "attack": 1.4,
+        "target_morale": -12
+       },
+       "text": "弱った敵に狙いを定め、とどめの矢を放つ"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "config": {
+  "max_turns": 36,
+  "arms": {
+   "spear": {
+    "name": "槍",
+    "move": 2,
+    "range": 1,
+    "melee": 1.0
+   },
+   "cavalry": {
+    "name": "騎馬",
+    "move": 3,
+    "range": 1,
+    "melee": 1.0
+   },
+   "bow": {
+    "name": "弓",
+    "move": 2,
+    "range": 2,
+    "melee": 0.7,
+    "ranged": 0.75
+   }
+  },
+  "matchup": {
+   "spear": {
+    "spear": 1.0,
+    "cavalry": 1.3,
+    "bow": 0.85
+   },
+   "cavalry": {
+    "spear": 0.8,
+    "cavalry": 1.0,
+    "bow": 1.35
+   },
+   "bow": {
+    "spear": 1.25,
+    "cavalry": 0.85,
+    "bow": 1.0
+   }
+  },
+  "terrain": {
+   "plain": {
+    "name": "平地",
+    "cost": 2,
+    "defense": 1.0,
+    "attack": 1.0
+   },
+   "forest": {
+    "name": "森",
+    "cost": 4,
+    "defense": 1.25,
+    "attack": 1.0,
+    "attack_by_arm": {
+     "cavalry": 0.85
+    },
+    "conceal": 3
+   },
+   "hill": {
+    "name": "丘",
+    "cost": 2,
+    "defense": 1.2,
+    "attack": 1.1,
+    "range_bonus": 1
+   },
+   "river": {
+    "name": "川",
+    "cost": 9,
+    "defense": 0.7,
+    "attack": 0.75
+   },
+   "bridge": {
+    "name": "橋",
+    "cost": 1,
+    "defense": 1.0,
+    "attack": 1.0
+   },
+   "hq": {
+    "name": "本陣",
+    "cost": 1,
+    "defense": 1.15,
+    "attack": 1.0
+   },
+   "road": {
+    "name": "街道",
+    "cost": 1,
+    "defense": 1.0,
+    "attack": 1.0
+   },
+   "mountain": {
+    "name": "険しい山",
+    "cost": 9,
+    "defense": 1.3,
+    "attack": 1.0,
+    "conceal": 3
+   },
+   "ford": {
+    "name": "浅瀬",
+    "cost": 4,
+    "defense": 0.85,
+    "attack": 0.9
+   },
+   "marsh": {
+    "name": "湿地",
+    "cost": 5,
+    "defense": 0.85,
+    "attack": 0.9,
+    "attack_by_arm": {
+     "cavalry": 0.8
+    }
+   },
+   "village": {
+    "name": "村",
+    "cost": 2,
+    "defense": 1.2,
+    "attack": 1.0,
+    "conceal": 4
+   },
+   "burnt": {
+    "name": "焼け跡",
+    "cost": 2,
+    "defense": 1.0,
+    "attack": 1.0
+   }
+  },
+  "combat": {
+   "damage_rate": 0.12,
+   "random_spread": 0.12,
+   "morale_base": 0.7,
+   "morale_scale": 0.45,
+   "side_attack": 1.12,
+   "pincer_attack": 1.3,
+   "vs_routed": 1.4,
+   "stance_attack": {
+    "attack": 1.0,
+    "support": 1.0,
+    "move": 0.85,
+    "defend": 0.8,
+    "wait": 0.7,
+    "retreat": 0.4
+   },
+   "stance_defense": {
+    "attack": 1.0,
+    "support": 1.0,
+    "move": 0.95,
+    "defend": 1.25,
+    "wait": 1.05,
+    "retreat": 0.95
+   },
+   "leader_effect": 0.05,
+   "destroy_ratio": 0.12
+  },
+  "morale": {
+   "per_loss_percent": 1.25,
+   "side_attacked": -1,
+   "pincered": -3,
+   "outfought": -1,
+   "outfighting": 1,
+   "isolated": -1,
+   "rest": 1,
+   "rest_near_hq": 1,
+   "ally_routed_near": -5,
+   "ally_destroyed": -5,
+   "enemy_routed_by_me": 10,
+   "enemy_routed_army": 3,
+   "hq_entered": -8,
+   "near_range": 4,
+   "cap_base": 45,
+   "waver": 25,
+   "steady": 42,
+   "rout": 10,
+   "waver_rout_chance": 0.1
+  },
+  "rout": {
+   "move": 3,
+   "rally_base": 0.02,
+   "rally_command": 0.0012,
+   "rally_near_hq": 0.1,
+   "rally_calm": 0.04,
+   "rally_morale": 38,
+   "straggler_loss": 0.01
+  },
+  "duel": {
+   "chance": 0.03,
+   "min_valor": 55,
+   "draw": 0.3,
+   "loser_morale": -16,
+   "winner_morale": 8,
+   "wound_chance": 0.5,
+   "wound_penalty": 20
+  },
+  "traits": {
+   "rush": {
+    "name": "猛進",
+    "chance": 0.15,
+    "range": 3
+   },
+   "caution": {
+    "name": "慎重",
+    "chance": 0.12,
+    "odds": 1.2
+   },
+   "chivalry": {
+    "name": "義侠",
+    "chance": 0.2,
+    "range": 6
+   },
+   "glory": {
+    "name": "功名",
+    "chance": 0.2,
+    "range": 4
+   },
+   "calm": {
+    "name": "冷静",
+    "chance": 0.0
+   }
+  },
+  "isolation_range": 4,
+  "hq_hold_turns": 4,
+  "judge": {
+   "weight_approach": 0.4,
+   "weight_troops": 0.6,
+   "draw_margin": 0.02
+  },
+  "drama": {
+   "hq_captured": 100,
+   "army_broken": 100,
+   "timeup": 90,
+   "hq_breach": 80,
+   "destroyed": 60,
+   "duel": 55,
+   "rescue": 50,
+   "skill": 50,
+   "rout": 45,
+   "rally": 40,
+   "steadied": 35,
+   "defiance": 32,
+   "relief": 28,
+   "trapped": 27,
+   "pincer": 25,
+   "wavering": 22,
+   "isolated": 18,
+   "landmark": 15,
+   "first_clash": 15,
+   "gap": 12,
+   "invalid_order": 10,
+   "clash": 5,
+   "ambush": 52,
+   "trap_sprung": 48,
+   "trap_spotted": 30,
+   "trap_set": 20,
+   "sighted": 14,
+   "night_raid": 54,
+   "provoked": 46,
+   "provoke_failed": 14,
+   "decoy_set": 16,
+   "decoy_fooled": 38,
+   "decoy_exposed": 30,
+   "fire": 48,
+   "fire_failed": 12,
+   "burned": 44
+  },
+  "field": {
+   "slow_cost": 1,
+   "climb_cost": 1,
+   "cavalry_forest": 2,
+   "near_place": 3,
+   "height_attack": 0.08,
+   "height_attack_max": 0.2,
+   "hill_height": 3,
+   "sight": 6,
+   "sight_per_height": 1,
+   "hq_sight": 4,
+   "ambush_conceal": 1,
+   "ambush_spring": 2,
+   "ambush_attack": 1.45,
+   "ambush_morale": -10,
+   "trap_turns": 4,
+   "trap_radius": 1,
+   "trap_loss": 0.08,
+   "trap_morale": -12,
+   "trap_spot": 0.003,
+   "traps_per_unit": 4,
+   "skill_rate": 0.35,
+   "trait_rate": 0.35,
+   "moved_cap": 1,
+   "skill_move": 2,
+   "calendar": {
+    "start_hour": 6,
+    "night_from": 19,
+    "night_to": 5,
+    "night_sight": 3,
+    "night_attack": 0.75,
+    "night_shot": 0.5,
+    "night_raid_attack": 1.6,
+    "night_raid_morale": -8,
+    "tire_fight": 6,
+    "tire_march": 1,
+    "tire_night": 2,
+    "rest": 5,
+    "rest_shelter": 8,
+    "tired_attack": 0.4,
+    "return_rate": 0.4,
+    "return_per_turn": 8,
+    "shelter_range": 3,
+    "march_cap": 14,
+    "history_turns": 24
+   },
+   "plots": {
+    "provoke": {
+     "range": 4,
+     "base": 0.4,
+     "wit": 0.006,
+     "trait": {
+      "rush": 0.25,
+      "glory": 0.15,
+      "chivalry": 0,
+      "caution": -0.1,
+      "calm": -0.2
+     },
+     "turns": 4,
+     "cool": 6
+    },
+    "decoy": {
+     "turns": 2,
+     "limit": 3,
+     "expose": 2
+    },
+    "fire": {
+     "range": 1,
+     "bow_range": 2,
+     "base": 0.35,
+     "wit": 0.005,
+     "burn": 3,
+     "spread": 0.22,
+     "loss": 0.09,
+     "morale": -14,
+     "limit": 3
+    }
+   },
+   "drill": {
+    "pass": 3,
+    "avoid": 4
+   }
+  },
+  "army_break": 2
+ },
+ "seed": 500100,
+ "strategists": {
+  "west": "agent",
+  "east": "agent"
+ },
+ "turns": 36,
+ "result": {
+  "winner": "west",
+  "how": "timeup",
+  "turn": 36,
+  "text": "日没の判定。白嶺軍は接近度46%・残存兵力68%、朱浜軍は接近度46%・残存兵力52%。白嶺軍の判定勝ち"
+ },
+ "score": {
+  "west": {
+   "approach": 0.464,
+   "troops": 0.679,
+   "active": 7,
+   "total": 0.593
+  },
+  "east": {
+   "approach": 0.464,
+   "troops": 0.524,
+   "active": 5,
+   "total": 0.5
+  }
+ },
+ "initial": {
+  "scenario": "trial_miyama",
+  "seed": 500100,
+  "turn": 0,
+  "units": {
+   "takatori": {
+    "id": "takatori",
+    "name": "鷹取豪介",
+    "kana": "たかとり ごうすけ",
+    "glyph": "鷹",
+    "arm": "cavalry",
+    "pos": [
+     9,
+     7
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "rush",
+    "persona": "曲がったことと待つことが嫌いな猛将。先頭を駆けねば気が済まない。",
+    "valor": 88,
+    "command": 58,
+    "wit": 42,
+    "skill": {
+     "name": "鷹落とし",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "moved_min": 3,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "駆けた勢いのまま敵陣へ突き入る"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "fukami": {
+    "id": "fukami",
+    "name": "深見静馬",
+    "kana": "ふかみ しずま",
+    "glyph": "深",
+    "arm": "spear",
+    "pos": [
+     10,
+     8
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "calm",
+    "persona": "口数の少ない守りの名手。崩れた隊を立て直すのがうまい。",
+    "valor": 60,
+    "command": 86,
+    "wit": 66,
+    "skill": {
+     "name": "岩根の陣",
+     "phase": "guard",
+     "chance": 0.25,
+     "when": {
+      "attackers_min": 2
+     },
+     "effect": {
+      "guard": 1.8,
+      "self_morale": 10
+     },
+     "text": "囲まれてなお槍の輪を崩さない"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "hayase": {
+    "id": "hayase",
+    "name": "早瀬小夜",
+    "kana": "はやせ さよ",
+    "glyph": "早",
+    "arm": "bow",
+    "pos": [
+     9,
+     8
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "caution",
+    "persona": "勝てる間合いでしか射ない弓の名人。無駄な矢を嫌う。",
+    "valor": 52,
+    "command": 64,
+    "wit": 84,
+    "skill": {
+     "name": "葉隠れの矢",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "terrain": [
+       "forest",
+       "hill"
+      ],
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.3,
+      "target_morale": -14
+     },
+     "text": "身を隠した高みや木立から、将の旗を狙い撃つ"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "sawatari": {
+    "id": "sawatari",
+    "name": "沢渡伊織",
+    "kana": "さわたり いおり",
+    "glyph": "沢",
+    "arm": "spear",
+    "pos": [
+     10,
+     9
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "chivalry",
+    "persona": "味方の苦境を見過ごせない情の将。兵に慕われる。",
+    "valor": 68,
+    "command": 76,
+    "wit": 56,
+    "skill": {
+     "name": "呼び声",
+     "phase": "aid",
+     "chance": 0.25,
+     "when": {
+      "ally_morale_max": 30,
+      "ally_within": 3
+     },
+     "effect": {
+      "ally_morale": 22
+     },
+     "text": "崩れかけた味方に声を届かせ、踏みとどまらせる"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "kuroyanagi": {
+    "id": "kuroyanagi",
+    "name": "黒柳団蔵",
+    "kana": "くろやなぎ だんぞう",
+    "glyph": "黒",
+    "arm": "cavalry",
+    "pos": [
+     9,
+     12
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "glory",
+    "persona": "手柄に目がない野心家。逃げる背中を見ると追わずにいられない。",
+    "valor": 78,
+    "command": 54,
+    "wit": 62,
+    "skill": {
+     "name": "一番首",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "target_weak": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -6
+     },
+     "text": "弱った敵を見極め、一気に喰らいつく"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "kirishima": {
+    "id": "kirishima",
+    "name": "霧島楓",
+    "kana": "きりしま かえで",
+    "glyph": "霧",
+    "arm": "bow",
+    "pos": [
+     9,
+     9
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "calm",
+    "persona": "霧のように気配を消す弓将。敵の癖を読み、怒らせて動かすのが得意。",
+    "valor": 50,
+    "command": 66,
+    "wit": 90,
+    "skill": {
+     "name": "朧の矢衾",
+     "phase": "strike",
+     "chance": 0.18,
+     "when": {
+      "ranged": true,
+      "target_moved_min": 3
+     },
+     "effect": {
+      "attack": 1.35,
+      "target_morale": -12
+     },
+     "text": "足の鈍った敵へ、見えぬ所から矢を降らせる"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "iwashiro": {
+    "id": "iwashiro",
+    "name": "岩代重蔵",
+    "kana": "いわしろ じゅうぞう",
+    "glyph": "岩",
+    "arm": "spear",
+    "pos": [
+     10,
+     10
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "caution",
+    "persona": "退くことも戦のうちと知る老将。持ち場を決めたら動かない。",
+    "valor": 64,
+    "command": 86,
+    "wit": 62,
+    "skill": {
+     "name": "不動の構え",
+     "phase": "guard",
+     "chance": 0.2,
+     "when": {
+      "terrain": [
+       "bridge",
+       "hill",
+       "forest",
+       "hq"
+      ]
+     },
+     "effect": {
+      "guard": 1.7,
+      "self_morale": 8
+     },
+     "text": "要の地に根を下ろし、押し寄せる敵を受け止める"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "yukishiro": {
+    "id": "yukishiro",
+    "name": "雪代冬馬",
+    "kana": "ゆきしろ とうま",
+    "glyph": "雪",
+    "arm": "spear",
+    "pos": [
+     10,
+     11
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "calm",
+    "persona": "寒村の出の沈着な槍将。先に罠を張り、後から笑う。",
+    "valor": 66,
+    "command": 72,
+    "wit": 78,
+    "skill": {
+     "name": "雪崩返し",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "outnumbered": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "押されるほどに隊をまとめ、一息に押し返す"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "hiyama": {
+    "id": "hiyama",
+    "name": "檜山源吾",
+    "kana": "ひやま げんご",
+    "glyph": "檜",
+    "arm": "cavalry",
+    "pos": [
+     10,
+     7
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "rush",
+    "persona": "声の大きい一番槍。挑まれて背を向けたことがない。",
+    "valor": 84,
+    "command": 60,
+    "wit": 40,
+    "skill": {
+     "name": "山颪",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "moved_min": 3,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "駆け下りる勢いのまま、敵の列を割る"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "kuzumi": {
+    "id": "kuzumi",
+    "name": "葛見凛",
+    "kana": "くずみ りん",
+    "glyph": "葛",
+    "arm": "bow",
+    "pos": [
+     9,
+     10
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "glory",
+    "persona": "功を焦る若き弓将。逃げる敵を見ると弦が鳴る。",
+    "valor": 58,
+    "command": 60,
+    "wit": 74,
+    "skill": {
+     "name": "追い矢",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "target_weak": true,
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.4,
+      "target_morale": -12
+     },
+     "text": "崩れかけた敵の背へ、続けざまに射かける"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "nada": {
+    "id": "nada",
+    "name": "灘梓",
+    "kana": "なだ あずさ",
+    "glyph": "灘",
+    "arm": "cavalry",
+    "pos": [
+     21,
+     11
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "glory",
+    "persona": "負けず嫌いの若武者。追い込まれるほど目が輝く。",
+    "valor": 82,
+    "command": 56,
+    "wit": 52,
+    "skill": {
+     "name": "逆波",
+     "phase": "brink",
+     "chance": 0.3,
+     "when": {},
+     "effect": {
+      "set_morale": 32
+     },
+     "text": "崩れる寸前で踏みとどまり、隊を押し返す"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "sakomizu": {
+    "id": "sakomizu",
+    "name": "迫水烈",
+    "kana": "さこみず れつ",
+    "glyph": "迫",
+    "arm": "spear",
+    "pos": [
+     20,
+     10
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "rush",
+    "persona": "燃えるような闘志の槍使い。強い相手ほど向かっていく。",
+    "valor": 86,
+    "command": 60,
+    "wit": 44,
+    "skill": {
+     "name": "火の穂先",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "outnumbered": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "兵の少なさをものともせず、一点を突き破る"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "shiomi": {
+    "id": "shiomi",
+    "name": "潮見千景",
+    "kana": "しおみ ちかげ",
+    "glyph": "潮",
+    "arm": "bow",
+    "pos": [
+     21,
+     10
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "calm",
+    "persona": "戦の潮目を読む弓将。敵が前のめりになる瞬間を待つ。",
+    "valor": 50,
+    "command": 68,
+    "wit": 86,
+    "skill": {
+     "name": "引き潮の計",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "target_moved_min": 3,
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.3,
+      "target_morale": -14
+     },
+     "text": "突出した敵の足が止まる一瞬に矢を集める"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "isogai": {
+    "id": "isogai",
+    "name": "磯貝巌",
+    "kana": "いそがい いわお",
+    "glyph": "磯",
+    "arm": "spear",
+    "pos": [
+     20,
+     9
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "caution",
+    "persona": "石橋を叩いて渡る古強者。地の利なしには動かない。",
+    "valor": 62,
+    "command": 84,
+    "wit": 64,
+    "skill": {
+     "name": "干潟の守り",
+     "phase": "guard",
+     "chance": 0.2,
+     "when": {
+      "terrain": [
+       "bridge",
+       "hill",
+       "forest",
+       "hq"
+      ]
+     },
+     "effect": {
+      "guard": 1.7,
+      "self_morale": 8
+     },
+     "text": "地の利に根を張り、寄せ手の勢いを吸い取る"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "namikawa": {
+    "id": "namikawa",
+    "name": "浪川宗八",
+    "kana": "なみかわ そうはち",
+    "glyph": "浪",
+    "arm": "cavalry",
+    "pos": [
+     21,
+     6
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "chivalry",
+    "persona": "恩義に厚い騎馬武者。呼ばれる前に駆けつける。",
+    "valor": 72,
+    "command": 72,
+    "wit": 56,
+    "skill": {
+     "name": "早駆けの加勢",
+     "phase": "move",
+     "chance": 0.3,
+     "when": {
+      "ally_danger_within": 9
+     },
+     "effect": {
+      "move": 4
+     },
+     "text": "味方の危機に、馬を飛ばして駆けつける"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "shiota": {
+    "id": "shiota",
+    "name": "汐田真澄",
+    "kana": "しおた ますみ",
+    "glyph": "汐",
+    "arm": "bow",
+    "pos": [
+     21,
+     9
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "calm",
+    "persona": "海霧を味方につける知将。偽りの旗で敵を迷わせる。",
+    "valor": 50,
+    "command": 68,
+    "wit": 90,
+    "skill": {
+     "name": "霧笛の矢",
+     "phase": "strike",
+     "chance": 0.18,
+     "when": {
+      "ranged": true,
+      "target_moved_min": 3
+     },
+     "effect": {
+      "attack": 1.35,
+      "target_morale": -12
+     },
+     "text": "敵の足が止まった隙に、矢の雨を注ぐ"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "samejima": {
+    "id": "samejima",
+    "name": "鮫島鉄心",
+    "kana": "さめじま てっしん",
+    "glyph": "鮫",
+    "arm": "spear",
+    "pos": [
+     20,
+     8
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "caution",
+    "persona": "口が重く、守りはさらに重い槍将。無理な攻めを何より嫌う。",
+    "valor": 66,
+    "command": 84,
+    "wit": 62,
+    "skill": {
+     "name": "鉄鎖の陣",
+     "phase": "guard",
+     "chance": 0.2,
+     "when": {
+      "terrain": [
+       "bridge",
+       "hill",
+       "forest",
+       "hq"
+      ]
+     },
+     "effect": {
+      "guard": 1.7,
+      "self_morale": 8
+     },
+     "text": "地形に槍の列をつなぎ、敵の足を絡め取る"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "nagisa": {
+    "id": "nagisa",
+    "name": "渚蔵之介",
+    "kana": "なぎさ くらのすけ",
+    "glyph": "渚",
+    "arm": "spear",
+    "pos": [
+     20,
+     7
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "calm",
+    "persona": "穏やかな策士肌の槍将。火の扱いに長ける。",
+    "valor": 64,
+    "command": 74,
+    "wit": 78,
+    "skill": {
+     "name": "返し波",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "outnumbered": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "数に勝る敵の力を受け流し、返す波で打つ"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "misaki": {
+    "id": "misaki",
+    "name": "岬隼人",
+    "kana": "みさき はやと",
+    "glyph": "岬",
+    "arm": "cavalry",
+    "pos": [
+     20,
+     11
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "rush",
+    "persona": "風より先に着くと豪語する騎馬武者。挑発にはすぐ乗る。",
+    "valor": 84,
+    "command": 60,
+    "wit": 40,
+    "skill": {
+     "name": "疾風駆け",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "moved_min": 3,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "風を巻いて駆け込み、敵の備えを散らす"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   },
+   "hosaka": {
+    "id": "hosaka",
+    "name": "帆坂律",
+    "kana": "ほさか りつ",
+    "glyph": "帆",
+    "arm": "bow",
+    "pos": [
+     21,
+     8
+    ],
+    "troops": 1000,
+    "morale": 72,
+    "trait": "glory",
+    "persona": "首級の数を数える弓将。追撃となれば誰より早い。",
+    "valor": 58,
+    "command": 60,
+    "wit": 74,
+    "skill": {
+     "name": "落日の矢",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "target_weak": true,
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.4,
+      "target_morale": -12
+     },
+     "text": "弱った敵に狙いを定め、とどめの矢を放つ"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false
+   }
+  },
+  "memo": {
+   "west": "",
+   "east": ""
+  },
+  "hq_hold": {
+   "west": 0,
+   "east": 0
+  },
+  "landmark_owner": {},
+  "rivalries": {},
+  "first_clash": false,
+  "result": null,
+  "traps": [],
+  "known": {
+   "west": {},
+   "east": {}
+  },
+  "decoys": [],
+  "fires": [],
+  "burnt": []
+ },
+ "final": {
+  "scenario": "trial_miyama",
+  "seed": 500100,
+  "turn": 36,
+  "units": {
+   "takatori": {
+    "id": "takatori",
+    "name": "鷹取豪介",
+    "kana": "たかとり ごうすけ",
+    "glyph": "鷹",
+    "arm": "cavalry",
+    "pos": [
+     4,
+     11
+    ],
+    "troops": 826,
+    "morale": 94.2,
+    "trait": "rush",
+    "persona": "曲がったことと待つことが嫌いな猛将。先頭を駆けねば気が済まない。",
+    "valor": 88,
+    "command": 58,
+    "wit": 42,
+    "skill": {
+     "name": "鷹落とし",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "moved_min": 3,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "駆けた勢いのまま敵陣へ突き入る"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 2,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 59,
+    "fatigue": 9
+   },
+   "fukami": {
+    "id": "fukami",
+    "name": "深見静馬",
+    "kana": "ふかみ しずま",
+    "glyph": "深",
+    "arm": "spear",
+    "pos": [
+     15,
+     9
+    ],
+    "troops": 420,
+    "morale": 22.5,
+    "trait": "calm",
+    "persona": "口数の少ない守りの名手。崩れた隊を立て直すのがうまい。",
+    "valor": 60,
+    "command": 86,
+    "wit": 66,
+    "skill": {
+     "name": "岩根の陣",
+     "phase": "guard",
+     "chance": 0.25,
+     "when": {
+      "attackers_min": 2
+     },
+     "effect": {
+      "guard": 1.8,
+      "self_morale": 10
+     },
+     "text": "囲まれてなお槍の輪を崩さない"
+    },
+    "side": "west",
+    "state": "routed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 231,
+    "fatigue": 13
+   },
+   "hayase": {
+    "id": "hayase",
+    "name": "早瀬小夜",
+    "kana": "はやせ さよ",
+    "glyph": "早",
+    "arm": "bow",
+    "pos": [
+     13,
+     8
+    ],
+    "troops": 1000,
+    "morale": 98,
+    "trait": "caution",
+    "persona": "勝てる間合いでしか射ない弓の名人。無駄な矢を嫌う。",
+    "valor": 52,
+    "command": 64,
+    "wit": 84,
+    "skill": {
+     "name": "葉隠れの矢",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "terrain": [
+       "forest",
+       "hill"
+      ],
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.3,
+      "target_morale": -14
+     },
+     "text": "身を隠した高みや木立から、将の旗を狙い撃つ"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": false,
+    "scattered": 0,
+    "fatigue": 0
+   },
+   "sawatari": {
+    "id": "sawatari",
+    "name": "沢渡伊織",
+    "kana": "さわたり いおり",
+    "glyph": "沢",
+    "arm": "spear",
+    "pos": [
+     14,
+     9
+    ],
+    "troops": 0,
+    "morale": 0,
+    "trait": "chivalry",
+    "persona": "味方の苦境を見過ごせない情の将。兵に慕われる。",
+    "valor": 68,
+    "command": 76,
+    "wit": 56,
+    "skill": {
+     "name": "呼び声",
+     "phase": "aid",
+     "chance": 0.25,
+     "when": {
+      "ally_morale_max": 30,
+      "ally_within": 3
+     },
+     "effect": {
+      "ally_morale": 22
+     },
+     "text": "崩れかけた味方に声を届かせ、踏みとどまらせる"
+    },
+    "side": "west",
+    "state": "destroyed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 2,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 356,
+    "fatigue": 46,
+    "angry": null,
+    "troops_left": 105
+   },
+   "kuroyanagi": {
+    "id": "kuroyanagi",
+    "name": "黒柳団蔵",
+    "kana": "くろやなぎ だんぞう",
+    "glyph": "黒",
+    "arm": "cavalry",
+    "pos": [
+     16,
+     14
+    ],
+    "troops": 910,
+    "morale": 99.6,
+    "trait": "glory",
+    "persona": "手柄に目がない野心家。逃げる背中を見ると追わずにいられない。",
+    "valor": 78,
+    "command": 54,
+    "wit": 62,
+    "skill": {
+     "name": "一番首",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "target_weak": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -6
+     },
+     "text": "弱った敵を見極め、一気に喰らいつく"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": false,
+    "scattered": 36,
+    "fatigue": 0
+   },
+   "kirishima": {
+    "id": "kirishima",
+    "name": "霧島楓",
+    "kana": "きりしま かえで",
+    "glyph": "霧",
+    "arm": "bow",
+    "pos": [
+     12,
+     10
+    ],
+    "troops": 1000,
+    "morale": 98,
+    "trait": "calm",
+    "persona": "霧のように気配を消す弓将。敵の癖を読み、怒らせて動かすのが得意。",
+    "valor": 50,
+    "command": 66,
+    "wit": 90,
+    "skill": {
+     "name": "朧の矢衾",
+     "phase": "strike",
+     "chance": 0.18,
+     "when": {
+      "ranged": true,
+      "target_moved_min": 3
+     },
+     "effect": {
+      "attack": 1.35,
+      "target_morale": -12
+     },
+     "text": "足の鈍った敵へ、見えぬ所から矢を降らせる"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": false,
+    "scattered": 0,
+    "fatigue": 0
+   },
+   "iwashiro": {
+    "id": "iwashiro",
+    "name": "岩代重蔵",
+    "kana": "いわしろ じゅうぞう",
+    "glyph": "岩",
+    "arm": "spear",
+    "pos": [
+     15,
+     9
+    ],
+    "troops": 0,
+    "morale": 0,
+    "trait": "caution",
+    "persona": "退くことも戦のうちと知る老将。持ち場を決めたら動かない。",
+    "valor": 64,
+    "command": 86,
+    "wit": 62,
+    "skill": {
+     "name": "不動の構え",
+     "phase": "guard",
+     "chance": 0.2,
+     "when": {
+      "terrain": [
+       "bridge",
+       "hill",
+       "forest",
+       "hq"
+      ]
+     },
+     "effect": {
+      "guard": 1.7,
+      "self_morale": 8
+     },
+     "text": "要の地に根を下ろし、押し寄せる敵を受け止める"
+    },
+    "side": "west",
+    "state": "destroyed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 378,
+    "fatigue": 39,
+    "angry": null,
+    "troops_left": 50
+   },
+   "yukishiro": {
+    "id": "yukishiro",
+    "name": "雪代冬馬",
+    "kana": "ゆきしろ とうま",
+    "glyph": "雪",
+    "arm": "spear",
+    "pos": [
+     16,
+     13
+    ],
+    "troops": 837,
+    "morale": 95.2,
+    "trait": "calm",
+    "persona": "寒村の出の沈着な槍将。先に罠を張り、後から笑う。",
+    "valor": 66,
+    "command": 72,
+    "wit": 78,
+    "skill": {
+     "name": "雪崩返し",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "outnumbered": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "押されるほどに隊をまとめ、一息に押し返す"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": false,
+    "scattered": 65,
+    "fatigue": 32,
+    "traps_made": 2
+   },
+   "hiyama": {
+    "id": "hiyama",
+    "name": "檜山源吾",
+    "kana": "ひやま げんご",
+    "glyph": "檜",
+    "arm": "cavalry",
+    "pos": [
+     3,
+     10
+    ],
+    "troops": 802,
+    "morale": 93.1,
+    "trait": "rush",
+    "persona": "声の大きい一番槍。挑まれて背を向けたことがない。",
+    "valor": 84,
+    "command": 60,
+    "wit": 40,
+    "skill": {
+     "name": "山颪",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "moved_min": 3,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "駆け下りる勢いのまま、敵の列を割る"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 2,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 78,
+    "fatigue": 19
+   },
+   "kuzumi": {
+    "id": "kuzumi",
+    "name": "葛見凛",
+    "kana": "くずみ りん",
+    "glyph": "葛",
+    "arm": "bow",
+    "pos": [
+     14,
+     9
+    ],
+    "troops": 1000,
+    "morale": 98,
+    "trait": "glory",
+    "persona": "功を焦る若き弓将。逃げる敵を見ると弦が鳴る。",
+    "valor": 58,
+    "command": 60,
+    "wit": 74,
+    "skill": {
+     "name": "追い矢",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "target_weak": true,
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.4,
+      "target_morale": -12
+     },
+     "text": "崩れかけた敵の背へ、続けざまに射かける"
+    },
+    "side": "west",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 1,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 0,
+    "fatigue": 22
+   },
+   "nada": {
+    "id": "nada",
+    "name": "灘梓",
+    "kana": "なだ あずさ",
+    "glyph": "灘",
+    "arm": "cavalry",
+    "pos": [
+     16,
+     12
+    ],
+    "troops": 0,
+    "morale": 0,
+    "trait": "glory",
+    "persona": "負けず嫌いの若武者。追い込まれるほど目が輝く。",
+    "valor": 82,
+    "command": 56,
+    "wit": 52,
+    "skill": {
+     "name": "逆波",
+     "phase": "brink",
+     "chance": 0.3,
+     "when": {},
+     "effect": {
+      "set_morale": 32
+     },
+     "text": "崩れる寸前で踏みとどまり、隊を押し返す"
+    },
+    "side": "east",
+    "state": "destroyed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": true,
+    "march": 3,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 368,
+    "fatigue": 46,
+    "troops_left": 73
+   },
+   "sakomizu": {
+    "id": "sakomizu",
+    "name": "迫水烈",
+    "kana": "さこみず れつ",
+    "glyph": "迫",
+    "arm": "spear",
+    "pos": [
+     16,
+     9
+    ],
+    "troops": 256,
+    "morale": 0,
+    "trait": "rush",
+    "persona": "燃えるような闘志の槍使い。強い相手ほど向かっていく。",
+    "valor": 86,
+    "command": 60,
+    "wit": 44,
+    "skill": {
+     "name": "火の穂先",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "outnumbered": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "兵の少なさをものともせず、一点を突き破る"
+    },
+    "side": "east",
+    "state": "routed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 297,
+    "fatigue": 12
+   },
+   "shiomi": {
+    "id": "shiomi",
+    "name": "潮見千景",
+    "kana": "しおみ ちかげ",
+    "glyph": "潮",
+    "arm": "bow",
+    "pos": [
+     17,
+     10
+    ],
+    "troops": 1000,
+    "morale": 97,
+    "trait": "calm",
+    "persona": "戦の潮目を読む弓将。敵が前のめりになる瞬間を待つ。",
+    "valor": 50,
+    "command": 68,
+    "wit": 86,
+    "skill": {
+     "name": "引き潮の計",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "target_moved_min": 3,
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.3,
+      "target_morale": -14
+     },
+     "text": "突出した敵の足が止まる一瞬に矢を集める"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 0,
+    "fatigue": 12
+   },
+   "isogai": {
+    "id": "isogai",
+    "name": "磯貝巌",
+    "kana": "いそがい いわお",
+    "glyph": "磯",
+    "arm": "spear",
+    "pos": [
+     20,
+     9
+    ],
+    "troops": 652,
+    "morale": 69.5,
+    "trait": "caution",
+    "persona": "石橋を叩いて渡る古強者。地の利なしには動かない。",
+    "valor": 62,
+    "command": 84,
+    "wit": 64,
+    "skill": {
+     "name": "干潟の守り",
+     "phase": "guard",
+     "chance": 0.2,
+     "when": {
+      "terrain": [
+       "bridge",
+       "hill",
+       "forest",
+       "hq"
+      ]
+     },
+     "effect": {
+      "guard": 1.7,
+      "self_morale": 8
+     },
+     "text": "地の利に根を張り、寄せ手の勢いを吸い取る"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": false,
+    "scattered": 84,
+    "fatigue": 0
+   },
+   "namikawa": {
+    "id": "namikawa",
+    "name": "浪川宗八",
+    "kana": "なみかわ そうはち",
+    "glyph": "浪",
+    "arm": "cavalry",
+    "pos": [
+     4,
+     10
+    ],
+    "troops": 336,
+    "morale": 8.0,
+    "trait": "chivalry",
+    "persona": "恩義に厚い騎馬武者。呼ばれる前に駆けつける。",
+    "valor": 72,
+    "command": 72,
+    "wit": 56,
+    "skill": {
+     "name": "早駆けの加勢",
+     "phase": "move",
+     "chance": 0.3,
+     "when": {
+      "ally_danger_within": 9
+     },
+     "effect": {
+      "move": 4
+     },
+     "text": "味方の危機に、馬を飛ばして駆けつける"
+    },
+    "side": "east",
+    "state": "routed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 264,
+    "fatigue": 40,
+    "angry": {
+     "by": "hiyama",
+     "left": 0
+    }
+   },
+   "shiota": {
+    "id": "shiota",
+    "name": "汐田真澄",
+    "kana": "しおた ますみ",
+    "glyph": "汐",
+    "arm": "bow",
+    "pos": [
+     17,
+     9
+    ],
+    "troops": 1000,
+    "morale": 100,
+    "trait": "calm",
+    "persona": "海霧を味方につける知将。偽りの旗で敵を迷わせる。",
+    "valor": 50,
+    "command": 68,
+    "wit": 90,
+    "skill": {
+     "name": "霧笛の矢",
+     "phase": "strike",
+     "chance": 0.18,
+     "when": {
+      "ranged": true,
+      "target_moved_min": 3
+     },
+     "effect": {
+      "attack": 1.35,
+      "target_morale": -12
+     },
+     "text": "敵の足が止まった隙に、矢の雨を注ぐ"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 0,
+    "fatigue": 12
+   },
+   "samejima": {
+    "id": "samejima",
+    "name": "鮫島鉄心",
+    "kana": "さめじま てっしん",
+    "glyph": "鮫",
+    "arm": "spear",
+    "pos": [
+     16,
+     9
+    ],
+    "troops": 0,
+    "morale": 0,
+    "trait": "caution",
+    "persona": "口が重く、守りはさらに重い槍将。無理な攻めを何より嫌う。",
+    "valor": 66,
+    "command": 84,
+    "wit": 62,
+    "skill": {
+     "name": "鉄鎖の陣",
+     "phase": "guard",
+     "chance": 0.2,
+     "when": {
+      "terrain": [
+       "bridge",
+       "hill",
+       "forest",
+       "hq"
+      ]
+     },
+     "effect": {
+      "guard": 1.7,
+      "self_morale": 8
+     },
+     "text": "地形に槍の列をつなぎ、敵の足を絡め取る"
+    },
+    "side": "east",
+    "state": "destroyed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 3,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 396,
+    "fatigue": 27,
+    "angry": null,
+    "troops_left": 6
+   },
+   "nagisa": {
+    "id": "nagisa",
+    "name": "渚蔵之介",
+    "kana": "なぎさ くらのすけ",
+    "glyph": "渚",
+    "arm": "spear",
+    "pos": [
+     16,
+     9
+    ],
+    "troops": 0,
+    "morale": 0,
+    "trait": "calm",
+    "persona": "穏やかな策士肌の槍将。火の扱いに長ける。",
+    "valor": 64,
+    "command": 74,
+    "wit": 78,
+    "skill": {
+     "name": "返し波",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "outnumbered": true,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "数に勝る敵の力を受け流し、返す波で打つ"
+    },
+    "side": "east",
+    "state": "destroyed",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": true,
+    "scattered": 359,
+    "fatigue": 91,
+    "troops_left": 96
+   },
+   "misaki": {
+    "id": "misaki",
+    "name": "岬隼人",
+    "kana": "みさき はやと",
+    "glyph": "岬",
+    "arm": "cavalry",
+    "pos": [
+     19,
+     9
+    ],
+    "troops": 1000,
+    "morale": 99,
+    "trait": "rush",
+    "persona": "風より先に着くと豪語する騎馬武者。挑発にはすぐ乗る。",
+    "valor": 84,
+    "command": 60,
+    "wit": 40,
+    "skill": {
+     "name": "疾風駆け",
+     "phase": "strike",
+     "chance": 0.2,
+     "when": {
+      "moved_min": 3,
+      "melee": true
+     },
+     "effect": {
+      "attack": 1.6,
+      "target_morale": -8
+     },
+     "text": "風を巻いて駆け込み、敵の備えを散らす"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": false,
+    "scattered": 0,
+    "fatigue": 0
+   },
+   "hosaka": {
+    "id": "hosaka",
+    "name": "帆坂律",
+    "kana": "ほさか りつ",
+    "glyph": "帆",
+    "arm": "bow",
+    "pos": [
+     18,
+     9
+    ],
+    "troops": 1000,
+    "morale": 99,
+    "trait": "glory",
+    "persona": "首級の数を数える弓将。追撃となれば誰より早い。",
+    "valor": 58,
+    "command": 60,
+    "wit": 74,
+    "skill": {
+     "name": "落日の矢",
+     "phase": "strike",
+     "chance": 0.15,
+     "when": {
+      "target_weak": true,
+      "ranged": true
+     },
+     "effect": {
+      "attack": 1.4,
+      "target_morale": -12
+     },
+     "text": "弱った敵に狙いを定め、とどめの矢を放つ"
+    },
+    "side": "east",
+    "state": "normal",
+    "initial": 1000,
+    "wounded": false,
+    "isolated": false,
+    "provoke_rest": 0,
+    "lurking": false,
+    "march": 0,
+    "trap_work": 0,
+    "decoy_work": 0,
+    "fought": false,
+    "scattered": 0,
+    "fatigue": 0
+   }
+  },
+  "memo": {
+   "west": "",
+   "east": ""
+  },
+  "hq_hold": {
+   "west": 0,
+   "east": 0
+  },
+  "landmark_owner": {
+   "center_bridge": "west",
+   "north_bridge": "east"
+  },
+  "rivalries": {
+   "hayase|isogai": {
+    "names": {
+     "hayase": "早瀬小夜",
+     "isogai": "磯貝巌"
+    },
+    "turns": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "damage": {
+     "hayase": 436,
+     "isogai": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "hayase|samejima": {
+    "names": {
+     "hayase": "早瀬小夜",
+     "samejima": "鮫島鉄心"
+    },
+    "turns": [
+     9,
+     10,
+     11
+    ],
+    "damage": {
+     "hayase": 334,
+     "samejima": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "kuzumi|samejima": {
+    "names": {
+     "kuzumi": "葛見凛",
+     "samejima": "鮫島鉄心"
+    },
+    "turns": [
+     10,
+     11
+    ],
+    "damage": {
+     "kuzumi": 188,
+     "samejima": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "samejima|sawatari": {
+    "names": {
+     "samejima": "鮫島鉄心",
+     "sawatari": "沢渡伊織"
+    },
+    "turns": [
+     10,
+     11,
+     12
+    ],
+    "damage": {
+     "samejima": 139,
+     "sawatari": 327
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 12,
+      "winner": "sawatari",
+      "loser": "samejima",
+      "how": "destroyed"
+     }
+    ]
+   },
+   "kirishima|samejima": {
+    "names": {
+     "kirishima": "霧島楓",
+     "samejima": "鮫島鉄心"
+    },
+    "turns": [
+     11
+    ],
+    "damage": {
+     "kirishima": 145,
+     "samejima": 0
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 11,
+      "winner": "kirishima",
+      "loser": "samejima",
+      "how": "routed"
+     }
+    ]
+   },
+   "sawatari|shiomi": {
+    "names": {
+     "sawatari": "沢渡伊織",
+     "shiomi": "潮見千景"
+    },
+    "turns": [
+     12,
+     14,
+     15
+    ],
+    "damage": {
+     "sawatari": 0,
+     "shiomi": 285
+    },
+    "duels": [],
+    "routs": []
+   },
+   "nagisa|sawatari": {
+    "names": {
+     "nagisa": "渚蔵之介",
+     "sawatari": "沢渡伊織"
+    },
+    "turns": [
+     14,
+     15,
+     16
+    ],
+    "damage": {
+     "nagisa": 283,
+     "sawatari": 78
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 15,
+      "winner": "nagisa",
+      "loser": "sawatari",
+      "how": "routed"
+     },
+     {
+      "turn": 16,
+      "winner": "nagisa",
+      "loser": "sawatari",
+      "how": "destroyed"
+     }
+    ]
+   },
+   "sawatari|shiota": {
+    "names": {
+     "sawatari": "沢渡伊織",
+     "shiota": "汐田真澄"
+    },
+    "turns": [
+     14,
+     15
+    ],
+    "damage": {
+     "sawatari": 0,
+     "shiota": 113
+    },
+    "duels": [],
+    "routs": []
+   },
+   "hayase|nagisa": {
+    "names": {
+     "hayase": "早瀬小夜",
+     "nagisa": "渚蔵之介"
+    },
+    "turns": [
+     16,
+     17,
+     18
+    ],
+    "damage": {
+     "hayase": 150,
+     "nagisa": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "hosaka|sawatari": {
+    "names": {
+     "hosaka": "帆坂律",
+     "sawatari": "沢渡伊織"
+    },
+    "turns": [
+     16
+    ],
+    "damage": {
+     "hosaka": 75,
+     "sawatari": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "hosaka|iwashiro": {
+    "names": {
+     "hosaka": "帆坂律",
+     "iwashiro": "岩代重蔵"
+    },
+    "turns": [
+     20,
+     21,
+     22,
+     23,
+     24
+    ],
+    "damage": {
+     "hosaka": 392,
+     "iwashiro": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "iwashiro|nagisa": {
+    "names": {
+     "iwashiro": "岩代重蔵",
+     "nagisa": "渚蔵之介"
+    },
+    "turns": [
+     20,
+     21,
+     22,
+     23
+    ],
+    "damage": {
+     "iwashiro": 235,
+     "nagisa": 128
+    },
+    "duels": [
+     {
+      "turn": 23,
+      "winner": null
+     }
+    ],
+    "routs": []
+   },
+   "iwashiro|shiomi": {
+    "names": {
+     "iwashiro": "岩代重蔵",
+     "shiomi": "潮見千景"
+    },
+    "turns": [
+     20,
+     21,
+     22,
+     23,
+     24
+    ],
+    "damage": {
+     "iwashiro": 0,
+     "shiomi": 430
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 23,
+      "winner": "shiomi",
+      "loser": "iwashiro",
+      "how": "routed"
+     },
+     {
+      "turn": 24,
+      "winner": "shiomi",
+      "loser": "iwashiro",
+      "how": "destroyed"
+     }
+    ]
+   },
+   "kuzumi|nagisa": {
+    "names": {
+     "kuzumi": "葛見凛",
+     "nagisa": "渚蔵之介"
+    },
+    "turns": [
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "damage": {
+     "kuzumi": 441,
+     "nagisa": 0
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 24,
+      "winner": "kuzumi",
+      "loser": "nagisa",
+      "how": "routed"
+     },
+     {
+      "turn": 25,
+      "winner": "kuzumi",
+      "loser": "nagisa",
+      "how": "destroyed"
+     }
+    ]
+   },
+   "fukami|sakomizu": {
+    "names": {
+     "fukami": "深見静馬",
+     "sakomizu": "迫水烈"
+    },
+    "turns": [
+     27,
+     35
+    ],
+    "damage": {
+     "fukami": 188,
+     "sakomizu": 157
+    },
+    "duels": [],
+    "routs": []
+   },
+   "hayase|sakomizu": {
+    "names": {
+     "hayase": "早瀬小夜",
+     "sakomizu": "迫水烈"
+    },
+    "turns": [
+     27
+    ],
+    "damage": {
+     "hayase": 101,
+     "sakomizu": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "kirishima|sakomizu": {
+    "names": {
+     "kirishima": "霧島楓",
+     "sakomizu": "迫水烈"
+    },
+    "turns": [
+     27
+    ],
+    "damage": {
+     "kirishima": 109,
+     "sakomizu": 0
+    },
+    "duels": [],
+    "routs": []
+   },
+   "kuzumi|sakomizu": {
+    "names": {
+     "kuzumi": "葛見凛",
+     "sakomizu": "迫水烈"
+    },
+    "turns": [
+     27,
+     35,
+     36
+    ],
+    "damage": {
+     "kuzumi": 346,
+     "sakomizu": 0
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 35,
+      "winner": "kuzumi",
+      "loser": "sakomizu",
+      "how": "routed"
+     }
+    ]
+   },
+   "nada|yukishiro": {
+    "names": {
+     "nada": "灘梓",
+     "yukishiro": "雪代冬馬"
+    },
+    "turns": [
+     27,
+     28,
+     29,
+     30,
+     32,
+     33,
+     35
+    ],
+    "damage": {
+     "nada": 163,
+     "yukishiro": 841
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 32,
+      "winner": "yukishiro",
+      "loser": "nada",
+      "how": "routed"
+     },
+     {
+      "turn": 35,
+      "winner": "yukishiro",
+      "loser": "nada",
+      "how": "destroyed"
+     }
+    ]
+   },
+   "kuroyanagi|nada": {
+    "names": {
+     "kuroyanagi": "黒柳団蔵",
+     "nada": "灘梓"
+    },
+    "turns": [
+     28
+    ],
+    "damage": {
+     "kuroyanagi": 85,
+     "nada": 90
+    },
+    "duels": [],
+    "routs": []
+   },
+   "namikawa|takatori": {
+    "names": {
+     "namikawa": "浪川宗八",
+     "takatori": "鷹取豪介"
+    },
+    "turns": [
+     31,
+     32,
+     36
+    ],
+    "damage": {
+     "namikawa": 190,
+     "takatori": 300
+    },
+    "duels": [],
+    "routs": []
+   },
+   "hiyama|namikawa": {
+    "names": {
+     "hiyama": "檜山源吾",
+     "namikawa": "浪川宗八"
+    },
+    "turns": [
+     34,
+     35,
+     36
+    ],
+    "damage": {
+     "hiyama": 364,
+     "namikawa": 198
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 36,
+      "winner": "hiyama",
+      "loser": "namikawa",
+      "how": "routed"
+     }
+    ]
+   },
+   "fukami|shiomi": {
+    "names": {
+     "fukami": "深見静馬",
+     "shiomi": "潮見千景"
+    },
+    "turns": [
+     35,
+     36
+    ],
+    "damage": {
+     "fukami": 0,
+     "shiomi": 240
+    },
+    "duels": [],
+    "routs": [
+     {
+      "turn": 36,
+      "winner": "shiomi",
+      "loser": "fukami",
+      "how": "routed"
+     }
+    ]
+   },
+   "fukami|shiota": {
+    "names": {
+     "fukami": "深見静馬",
+     "shiota": "汐田真澄"
+    },
+    "turns": [
+     35,
+     36
+    ],
+    "damage": {
+     "fukami": 0,
+     "shiota": 183
+    },
+    "duels": [],
+    "routs": []
+   }
+  },
+  "first_clash": true,
+  "result": {
+   "winner": "west",
+   "how": "timeup",
+   "turn": 36,
+   "text": "日没の判定。白嶺軍は接近度46%・残存兵力68%、朱浜軍は接近度46%・残存兵力52%。白嶺軍の判定勝ち"
+  },
+  "traps": [
+   {
+    "pos": [
+     14,
+     15
+    ],
+    "side": "west",
+    "by": "yukishiro",
+    "turn": 13
+   },
+   {
+    "pos": [
+     13,
+     15
+    ],
+    "side": "west",
+    "by": "yukishiro",
+    "turn": 18
+   }
+  ],
+  "known": {
+   "west": {
+    "isogai": {
+     "pos": [
+      20,
+      9
+     ],
+     "troops": 652,
+     "state": "normal",
+     "turn": 36
+    },
+    "sakomizu": {
+     "pos": [
+      16,
+      9
+     ],
+     "troops": 256,
+     "state": "routed",
+     "turn": 36
+    },
+    "samejima": {
+     "pos": [
+      14,
+      9
+     ],
+     "troops": 130,
+     "state": "routed",
+     "turn": 11
+    },
+    "shiota": {
+     "pos": [
+      17,
+      9
+     ],
+     "troops": 1000,
+     "state": "normal",
+     "turn": 36
+    },
+    "hosaka": {
+     "pos": [
+      18,
+      9
+     ],
+     "troops": 1000,
+     "state": "normal",
+     "turn": 36
+    },
+    "namikawa": {
+     "pos": [
+      4,
+      10
+     ],
+     "troops": 336,
+     "state": "routed",
+     "turn": 36
+    },
+    "misaki": {
+     "pos": [
+      19,
+      9
+     ],
+     "troops": 1000,
+     "state": "normal",
+     "turn": 36
+    },
+    "nagisa": {
+     "pos": [
+      16,
+      9
+     ],
+     "troops": 257,
+     "state": "routed",
+     "turn": 24
+    },
+    "nada": {
+     "pos": [
+      16,
+      13
+     ],
+     "troops": 189,
+     "state": "routed",
+     "turn": 33
+    },
+    "shiomi": {
+     "pos": [
+      17,
+      10
+     ],
+     "troops": 1000,
+     "state": "normal",
+     "turn": 36
+    }
+   },
+   "east": {
+    "sawatari": {
+     "pos": [
+      15,
+      9
+     ],
+     "troops": 285,
+     "state": "routed",
+     "turn": 15
+    },
+    "hayase": {
+     "pos": [
+      13,
+      8
+     ],
+     "troops": 1000,
+     "state": "normal",
+     "turn": 28
+    },
+    "kuzumi": {
+     "pos": [
+      14,
+      9
+     ],
+     "troops": 1000,
+     "state": "normal",
+     "turn": 36
+    },
+    "takatori": {
+     "pos": [
+      4,
+      11
+     ],
+     "troops": 826,
+     "state": "normal",
+     "turn": 36
+    },
+    "iwashiro": {
+     "pos": [
+      15,
+      9
+     ],
+     "troops": 366,
+     "state": "routed",
+     "turn": 23
+    },
+    "hiyama": {
+     "pos": [
+      3,
+      10
+     ],
+     "troops": 802,
+     "state": "normal",
+     "turn": 36
+    },
+    "kirishima": {
+     "pos": [
+      12,
+      10
+     ],
+     "troops": 1000,
+     "state": "normal",
+     "turn": 28
+    },
+    "yukishiro": {
+     "pos": [
+      15,
+      13
+     ],
+     "troops": 837,
+     "state": "normal",
+     "turn": 34
+    },
+    "fukami": {
+     "pos": [
+      15,
+      9
+     ],
+     "troops": 420,
+     "state": "routed",
+     "turn": 36
+    },
+    "kuroyanagi": {
+     "pos": [
+      15,
+      14
+     ],
+     "troops": 910,
+     "state": "normal",
+     "turn": 34
+    }
+   }
+  },
+  "decoys": [],
+  "fires": [],
+  "burnt": [],
+  "score": {
+   "west": {
+    "approach": 0.464,
+    "troops": 0.679,
+    "active": 7,
+    "total": 0.593
+   },
+   "east": {
+    "approach": 0.464,
+    "troops": 0.524,
+    "active": 5,
+    "total": 0.5
+   }
+  }
+ },
+ "rivalries": {
+  "hayase|isogai": {
+   "names": {
+    "hayase": "早瀬小夜",
+    "isogai": "磯貝巌"
+   },
+   "turns": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "damage": {
+    "hayase": 436,
+    "isogai": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "hayase|samejima": {
+   "names": {
+    "hayase": "早瀬小夜",
+    "samejima": "鮫島鉄心"
+   },
+   "turns": [
+    9,
+    10,
+    11
+   ],
+   "damage": {
+    "hayase": 334,
+    "samejima": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "kuzumi|samejima": {
+   "names": {
+    "kuzumi": "葛見凛",
+    "samejima": "鮫島鉄心"
+   },
+   "turns": [
+    10,
+    11
+   ],
+   "damage": {
+    "kuzumi": 188,
+    "samejima": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "samejima|sawatari": {
+   "names": {
+    "samejima": "鮫島鉄心",
+    "sawatari": "沢渡伊織"
+   },
+   "turns": [
+    10,
+    11,
+    12
+   ],
+   "damage": {
+    "samejima": 139,
+    "sawatari": 327
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 12,
+     "winner": "sawatari",
+     "loser": "samejima",
+     "how": "destroyed"
+    }
+   ]
+  },
+  "kirishima|samejima": {
+   "names": {
+    "kirishima": "霧島楓",
+    "samejima": "鮫島鉄心"
+   },
+   "turns": [
+    11
+   ],
+   "damage": {
+    "kirishima": 145,
+    "samejima": 0
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 11,
+     "winner": "kirishima",
+     "loser": "samejima",
+     "how": "routed"
+    }
+   ]
+  },
+  "sawatari|shiomi": {
+   "names": {
+    "sawatari": "沢渡伊織",
+    "shiomi": "潮見千景"
+   },
+   "turns": [
+    12,
+    14,
+    15
+   ],
+   "damage": {
+    "sawatari": 0,
+    "shiomi": 285
+   },
+   "duels": [],
+   "routs": []
+  },
+  "nagisa|sawatari": {
+   "names": {
+    "nagisa": "渚蔵之介",
+    "sawatari": "沢渡伊織"
+   },
+   "turns": [
+    14,
+    15,
+    16
+   ],
+   "damage": {
+    "nagisa": 283,
+    "sawatari": 78
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 15,
+     "winner": "nagisa",
+     "loser": "sawatari",
+     "how": "routed"
+    },
+    {
+     "turn": 16,
+     "winner": "nagisa",
+     "loser": "sawatari",
+     "how": "destroyed"
+    }
+   ]
+  },
+  "sawatari|shiota": {
+   "names": {
+    "sawatari": "沢渡伊織",
+    "shiota": "汐田真澄"
+   },
+   "turns": [
+    14,
+    15
+   ],
+   "damage": {
+    "sawatari": 0,
+    "shiota": 113
+   },
+   "duels": [],
+   "routs": []
+  },
+  "hayase|nagisa": {
+   "names": {
+    "hayase": "早瀬小夜",
+    "nagisa": "渚蔵之介"
+   },
+   "turns": [
+    16,
+    17,
+    18
+   ],
+   "damage": {
+    "hayase": 150,
+    "nagisa": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "hosaka|sawatari": {
+   "names": {
+    "hosaka": "帆坂律",
+    "sawatari": "沢渡伊織"
+   },
+   "turns": [
+    16
+   ],
+   "damage": {
+    "hosaka": 75,
+    "sawatari": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "hosaka|iwashiro": {
+   "names": {
+    "hosaka": "帆坂律",
+    "iwashiro": "岩代重蔵"
+   },
+   "turns": [
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "damage": {
+    "hosaka": 392,
+    "iwashiro": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "iwashiro|nagisa": {
+   "names": {
+    "iwashiro": "岩代重蔵",
+    "nagisa": "渚蔵之介"
+   },
+   "turns": [
+    20,
+    21,
+    22,
+    23
+   ],
+   "damage": {
+    "iwashiro": 235,
+    "nagisa": 128
+   },
+   "duels": [
+    {
+     "turn": 23,
+     "winner": null
+    }
+   ],
+   "routs": []
+  },
+  "iwashiro|shiomi": {
+   "names": {
+    "iwashiro": "岩代重蔵",
+    "shiomi": "潮見千景"
+   },
+   "turns": [
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "damage": {
+    "iwashiro": 0,
+    "shiomi": 430
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 23,
+     "winner": "shiomi",
+     "loser": "iwashiro",
+     "how": "routed"
+    },
+    {
+     "turn": 24,
+     "winner": "shiomi",
+     "loser": "iwashiro",
+     "how": "destroyed"
+    }
+   ]
+  },
+  "kuzumi|nagisa": {
+   "names": {
+    "kuzumi": "葛見凛",
+    "nagisa": "渚蔵之介"
+   },
+   "turns": [
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "damage": {
+    "kuzumi": 441,
+    "nagisa": 0
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 24,
+     "winner": "kuzumi",
+     "loser": "nagisa",
+     "how": "routed"
+    },
+    {
+     "turn": 25,
+     "winner": "kuzumi",
+     "loser": "nagisa",
+     "how": "destroyed"
+    }
+   ]
+  },
+  "fukami|sakomizu": {
+   "names": {
+    "fukami": "深見静馬",
+    "sakomizu": "迫水烈"
+   },
+   "turns": [
+    27,
+    35
+   ],
+   "damage": {
+    "fukami": 188,
+    "sakomizu": 157
+   },
+   "duels": [],
+   "routs": []
+  },
+  "hayase|sakomizu": {
+   "names": {
+    "hayase": "早瀬小夜",
+    "sakomizu": "迫水烈"
+   },
+   "turns": [
+    27
+   ],
+   "damage": {
+    "hayase": 101,
+    "sakomizu": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "kirishima|sakomizu": {
+   "names": {
+    "kirishima": "霧島楓",
+    "sakomizu": "迫水烈"
+   },
+   "turns": [
+    27
+   ],
+   "damage": {
+    "kirishima": 109,
+    "sakomizu": 0
+   },
+   "duels": [],
+   "routs": []
+  },
+  "kuzumi|sakomizu": {
+   "names": {
+    "kuzumi": "葛見凛",
+    "sakomizu": "迫水烈"
+   },
+   "turns": [
+    27,
+    35,
+    36
+   ],
+   "damage": {
+    "kuzumi": 346,
+    "sakomizu": 0
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 35,
+     "winner": "kuzumi",
+     "loser": "sakomizu",
+     "how": "routed"
+    }
+   ]
+  },
+  "nada|yukishiro": {
+   "names": {
+    "nada": "灘梓",
+    "yukishiro": "雪代冬馬"
+   },
+   "turns": [
+    27,
+    28,
+    29,
+    30,
+    32,
+    33,
+    35
+   ],
+   "damage": {
+    "nada": 163,
+    "yukishiro": 841
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 32,
+     "winner": "yukishiro",
+     "loser": "nada",
+     "how": "routed"
+    },
+    {
+     "turn": 35,
+     "winner": "yukishiro",
+     "loser": "nada",
+     "how": "destroyed"
+    }
+   ]
+  },
+  "kuroyanagi|nada": {
+   "names": {
+    "kuroyanagi": "黒柳団蔵",
+    "nada": "灘梓"
+   },
+   "turns": [
+    28
+   ],
+   "damage": {
+    "kuroyanagi": 85,
+    "nada": 90
+   },
+   "duels": [],
+   "routs": []
+  },
+  "namikawa|takatori": {
+   "names": {
+    "namikawa": "浪川宗八",
+    "takatori": "鷹取豪介"
+   },
+   "turns": [
+    31,
+    32,
+    36
+   ],
+   "damage": {
+    "namikawa": 190,
+    "takatori": 300
+   },
+   "duels": [],
+   "routs": []
+  },
+  "hiyama|namikawa": {
+   "names": {
+    "hiyama": "檜山源吾",
+    "namikawa": "浪川宗八"
+   },
+   "turns": [
+    34,
+    35,
+    36
+   ],
+   "damage": {
+    "hiyama": 364,
+    "namikawa": 198
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 36,
+     "winner": "hiyama",
+     "loser": "namikawa",
+     "how": "routed"
+    }
+   ]
+  },
+  "fukami|shiomi": {
+   "names": {
+    "fukami": "深見静馬",
+    "shiomi": "潮見千景"
+   },
+   "turns": [
+    35,
+    36
+   ],
+   "damage": {
+    "fukami": 0,
+    "shiomi": 240
+   },
+   "duels": [],
+   "routs": [
+    {
+     "turn": 36,
+     "winner": "shiomi",
+     "loser": "fukami",
+     "how": "routed"
+    }
+   ]
+  },
+  "fukami|shiota": {
+   "names": {
+    "fukami": "深見静馬",
+    "shiota": "汐田真澄"
+   },
+   "turns": [
+    35,
+    36
+   ],
+   "damage": {
+    "fukami": 0,
+    "shiota": 183
+   },
+   "duels": [],
+   "routs": []
+  }
+ }
+}
