@@ -33,6 +33,10 @@ ASK = """
 """
 
 
+class Limit(RuntimeError):
+    """利用上限に達した。もう一度試しても無駄なので、すべての対戦を止める。"""
+
+
 class Agent:
     """一人の軍師。対戦が終わるまで同じ会話を続ける。"""
 
@@ -58,6 +62,8 @@ class Agent:
                     if m.get("tools") or m.get("mcp_servers"):
                         raise RuntimeError(f"軍師に道具が渡っている: {self.about}")
                 if m.get("type") == "result":
+                    if m.get("is_error") and "limit" in str(m.get("result")).lower():
+                        raise Limit(str(m["result"])[:200])
                     if m.get("is_error"):
                         raise RuntimeError(f"軍師の返答に失敗: {str(m.get('result'))[:200]}")
                     self.tokens.update({k: v for k, v in m["usage"].items() if isinstance(v, int)})
@@ -143,16 +149,23 @@ def run(save, a, b, seeds):
         "a": Path(a).stem, "b": Path(b).stem if b else "なし", "seeds": {f: [secrets.randbelow(10**6) for _ in range(seeds)] for f in FIELDS}}
     dump(save / "plan.json", plan)  # 種は戦う前に決めて残す
 
+    stop = threading.Event()
+
     def one(job):
         field, n, west = job
         name = f"{field}{n + 1}-{west}_west"
         if (save / name / "done.json").exists():
             return name, "済み"
+        if stop.is_set():
+            return name, "まだ（上限で止めた）"
         side = {"west": west, "east": "b" if west == "a" else "a"}
         for tries in range(1, 4):
             try:
                 state, logs, tokens = play(field, plan["seeds"][field][n], {s: text[side[s]] for s in SIDES}, save / name)
                 break
+            except Limit as err:
+                stop.set()
+                return name, f"上限で止まった。同じ命令で続きから始められる: {err}"
             except RuntimeError as err:
                 print(name, f"{tries}回目の失敗", err, flush=True)
                 if tries == 3 or "漏れた" in str(err) or "連絡先" in str(err):
