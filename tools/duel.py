@@ -69,50 +69,25 @@ def standing(view, board, order, fresh):
     return o
 
 
-def host(folder, scenario, until, save):
-    cfg, sc = load_setting(ROOT / "config/balance.json", scenario)
-    state = new_battle(sc, cfg, secrets.randbelow(10**6))
+def fight(sc, cfg, seed, until, ask, done, names=None):
+    """合戦を最後まで進める。ask(k, 盤面の文, 確かめる関数, views) が両軍の命令書を返す。done(合戦, 命令, 評定) は区切りごとに呼ぶ。"""
+    state = new_battle(sc, cfg, seed)
     initial = json.loads(json.dumps(state))
     records, replies, why, held = [], [], [], {s: {} for s in SIDES}
     plans, since, k = {s: "" for s in SIDES}, 0, 0
-    for s in SIDES:
-        (folder / s).mkdir(parents=True, exist_ok=True)
-        dump(folder / s / "land.json", {"map": sc["map"], "height": sc["height"], "legend": sc["legend"], "landmarks": sc["landmarks"],
-                                        "armies": {x: {"name": sc["armies"][x]["name"], "hq": sc["armies"][x]["hq"]} for x in SIDES}, "cfg": cfg})
-        put(folder / s / "brief.md", brief(sc, cfg, s))
-
-    def finish():
-        b = {"initial": initial, "final": state, "records": records, "strategists": {s: "agent" for s in SIDES}}
-        save_battle(save, b, sc, cfg)
-        dump(Path(save) / "replies.json", replies)
-        dump(Path(save) / "councils.json", why)
-
     while state["result"] is None and state["turn"] < until:
         k += 1
         views = {s: build_view(state, sc, cfg, s, records) for s in SIDES}
-        for s in SIDES:
-            land = {"turn": state["turn"] + 1, "units": [{x: u[x] for x in ("id", "arm", "pos")} for u in views[s]["units"] if u["mine"]],
-                    "foes": [u["pos"] for u in views[s]["units"] if not u["mine"]], "burnt": views[s]["burnt"], "fires": [f["pos"] for f in views[s]["fires"]]}
-            put(folder / s / "now.json", json.dumps(land))
-            put(folder / s / f"view_{k:03}.txt", tell(views[s], sc, cfg, s, records[since:], held[s], k))
-        got = {}
-        while len(got) < 2:
-            for s in SIDES:
-                f = folder / s / f"send_{k:03}.json"
-                if s in got or not f.exists():
-                    continue
-                try:
-                    r = json.loads(f.read_text(encoding="utf-8"))
-                    assert isinstance(r, dict) and isinstance(r.get("orders", []), list)
-                    bad = check(state, sc, cfg, s, r, held[s], views[s])
-                except (ValueError, AssertionError, AttributeError, TypeError, KeyError) as err:
-                    bad = [f"命令書の形式が読めない: {err}"]
-                if bad and not (folder / s / f"bad_{k:03}.txt").exists():  # 書き直しは一度だけ
-                    f.unlink()
-                    put(folder / s / f"bad_{k:03}.txt", "\n".join(bad))
-                    continue
-                got[s] = r if not (bad and "形式" in bad[0]) else {}
-            time.sleep(0.3)
+        texts = {s: tell(views[s], sc, cfg, s, records[since:], held[s], k) for s in SIDES}
+
+        def flaws(s, r):
+            """命令書の不備。形式から読めなければ None ではなく「形式」で始まる文が一つだけ返る。"""
+            try:
+                assert isinstance(r, dict) and isinstance(r.get("orders", []), list)
+                return check(state, sc, cfg, s, r, held[s], views[s])
+            except (AssertionError, AttributeError, TypeError, KeyError) as err:
+                return [f"命令書の形式が読めない: {err}"]
+        got = ask(k, texts, flaws, views)
         for s in SIDES:
             plans[s] = str(got[s].get("plan") or plans[s])
             mine = {u["id"]: u for u in views[s]["units"] if u["can_order"]}
@@ -139,12 +114,61 @@ def host(folder, scenario, until, save):
             if state["result"] or state["turn"] >= until or any(
                     e["type"] in ALARM and _told(e, s, {i for i, u in state["units"].items() if u["side"] == s}, True) for e in rec["events"] for s in SIDES):
                 break
-        finish()
+        done({"initial": initial, "final": state, "records": records, "strategists": names or {s: "agent" for s in SIDES}}, replies, why)
         print(k, state["turn"], [e["text"] for e in rec["events"] if e["type"] in ALARM][:4], flush=True)
     text = (state["result"] or {"text": "予定の時刻になったので、ここで打ち切る"})["text"]
-    for s in SIDES:
-        put(folder / s / f"view_{k + 1:03}.txt", tell(build_view(state, sc, cfg, s, records), sc, cfg, s, records[since:], held[s], k + 1) + f"\n\n【終わり】{text}\n")
     print("終わり", text, flush=True)
+    return state, {s: tell(build_view(state, sc, cfg, s, records), sc, cfg, s, records[since:], held[s], k + 1) + f"\n\n【終わり】{text}\n" for s in SIDES}, k + 1
+
+
+def keep(save, sc, cfg):
+    def done(battle, replies, why):
+        save_battle(save, battle, sc, cfg)
+        dump(Path(save) / "replies.json", replies)
+        dump(Path(save) / "councils.json", why)
+    return done
+
+
+def host(folder, scenario, until, save):
+    """軍ごとのフォルダーに盤面を置き、命令書が置かれるのを待つ。"""
+    cfg, sc = load_setting(ROOT / "config/balance.json", scenario)
+    for s in SIDES:
+        (folder / s).mkdir(parents=True, exist_ok=True)
+        dump(folder / s / "land.json", {"map": sc["map"], "height": sc["height"], "legend": sc["legend"], "landmarks": sc["landmarks"],
+                                        "armies": {x: {"name": sc["armies"][x]["name"], "hq": sc["armies"][x]["hq"]} for x in SIDES}, "cfg": cfg})
+        put(folder / s / "brief.md", brief(sc, cfg, s))
+
+    def ask(k, texts, flaws, views):
+        for s in SIDES:
+            put(folder / s / "now.json", json.dumps(now(views[s])))
+            put(folder / s / f"view_{k:03}.txt", texts[s])
+        got = {}
+        while len(got) < 2:
+            for s in SIDES:
+                f = folder / s / f"send_{k:03}.json"
+                if s in got or not f.exists():
+                    continue
+                try:
+                    r = json.loads(f.read_text(encoding="utf-8"))
+                    bad = flaws(s, r)
+                except ValueError as err:
+                    bad = [f"命令書の形式が読めない: {err}"]
+                if bad and not (folder / s / f"bad_{k:03}.txt").exists():  # 書き直しは一度だけ
+                    f.unlink()
+                    put(folder / s / f"bad_{k:03}.txt", "\n".join(bad))
+                    continue
+                got[s] = r if not (bad and "形式" in bad[0]) else {}
+            time.sleep(0.3)
+        return got
+    _, last, k = fight(sc, cfg, secrets.randbelow(10**6), until, ask, keep(save, sc, cfg))
+    for s in SIDES:
+        put(folder / s / f"view_{k:03}.txt", last[s])
+
+
+def now(view):
+    """道のりの見積もりに使う、この軍に見えている今の盤面。"""
+    return {"turn": view["turn"], "units": [{x: u[x] for x in ("id", "arm", "pos")} for u in view["units"] if u["mine"]],
+            "foes": [u["pos"] for u in view["units"] if not u["mine"]], "burnt": view["burnt"], "fires": [f["pos"] for f in view["fires"]]}
 
 
 def check(state, sc, cfg, side, reply, held, view):
@@ -217,7 +241,7 @@ def brief(sc, cfg, side):
     high = "\n".join(f"{y:2} {r}" for y, r in enumerate(sc["height"]))
     return f"""# {a['name']}の軍師へ
 
-八谷の戦い。{a['name']}10隊と敵10隊（1隊1000人）が戦う。本陣は{tuple(a['hq'])}、{flip}。地図は61×37マス、1マス約1km、1ターン1時間。開戦は1日目の朝6時、最大150ターン。地形は180度の点対称で、条件は対等。
+{sc['name']}。{a['name']}{len(a['units'])}隊と敵{len(a['units'])}隊（1隊1000人）が戦う。本陣は{tuple(a['hq'])}、{flip}。地図は{len(sc['map'][0])}×{len(sc['map'])}マス、1マス約1km、1ターン1時間。開戦は1日目の朝{f['calendar']['start_hour']}時、最大{cfg['max_turns']}ターン。地形は180度の点対称で、条件は対等。
 **見えるのは自軍の部隊から見える敵だけ。** 敵の編成も位置も、見えるまで分からない。
 
 ## 勝ち方
@@ -298,6 +322,25 @@ def wait(home, k, bad=False):
     return "まだ時が進んでいない。wait をもう一度実行すること"
 
 
+def route(board, at_hand, side, uid, goal):
+    """見えている敵を避けて進む道と、かかる時間の見込み。"""
+    me = next((u for u in at_hand["units"] if u["id"] == uid), None)
+    if me is None or not board.inside(goal):
+        return "その隊がいないか、行き先が地図の外"
+    board.burnt, foes = {tuple(p) for p in at_hand["burnt"]}, {tuple(p) for p in at_hand["foes"]}
+    shut, wary = foes | {tuple(p) for p in at_hand["fires"]}, board.beside(foes)
+    allies = {tuple(u["pos"]) for u in at_hand["units"]} - {tuple(me["pos"])}
+    at, need, path = tuple(me["pos"]), 0, []
+    while at != goal and len(path) < 200:
+        nxt = board.next_step(at, goal, shut, allies, "east" == side, me["arm"], wary)
+        if nxt is None:
+            return "見えている敵か火に塞がれていて、道がない"
+        need += board.enter_cost(at, nxt, me["arm"])
+        at = nxt
+        path.append(at)
+    return f"約{-(-need // board.cfg['arms'][me['arm']]['move'])}時間。道筋（見えている敵を避けた今の見込み）: " + " ".join(map(str, [*path[::3], goal]))
+
+
 def latest(home):
     return max((int(p.stem[5:]) for p in home.glob("view_*.txt")), default=0)
 
@@ -333,20 +376,7 @@ def main():
             for j in range(max(0, y - r), min(board.h, y + r + 1)):
                 print(f"y={j:2}", " ".join(land["map"][j][i] + land["height"][j][i] for i in xs))
         elif cmd == "route":
-            now = load(home / "now.json")
-            me = next(u for u in now["units"] if u["id"] == rest[0])
-            board.burnt, foes = {tuple(p) for p in now["burnt"]}, {tuple(p) for p in now["foes"]}
-            shut, wary = foes | {tuple(p) for p in now["fires"]}, board.beside(foes)
-            allies = {tuple(u["pos"]) for u in now["units"]} - {tuple(me["pos"])}
-            at, goal, need, path = tuple(me["pos"]), (int(rest[1]), int(rest[2])), 0, []
-            while at != goal and len(path) < 200:
-                nxt = board.next_step(at, goal, shut, allies, "east" == home.name, me["arm"], wary)
-                if nxt is None:
-                    return print("見えている敵か火に塞がれていて、道がない")
-                need += board.enter_cost(at, nxt, me["arm"])
-                at = nxt
-                path.append(at)
-            print(f"約{-(-need // land['cfg']['arms'][me['arm']]['move'])}時間。道筋（見えている敵を避けた今の見込み）:", *path[::3], goal)
+            print(route(board, load(home / "now.json"), home.name, rest[0], (int(rest[1]), int(rest[2]))))
 
 
 if __name__ == "__main__":

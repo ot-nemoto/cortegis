@@ -54,6 +54,7 @@ class Board:
         self.night = False
         self.burnt, self.fires = set(), {}
         self.w, self.h = len(self.rows[0]), len(self.rows)
+        self.rivers = any(self.legend[c] == "river" for r in self.rows for c in set(r))
         self.landmarks = {tuple(m["pos"]): m for m in scenario["landmarks"]}
         self.hq = {s: tuple(scenario["armies"][s]["hq"]) for s in SIDES}
         self.army_name = {s: scenario["armies"][s]["name"] for s in SIDES}
@@ -157,6 +158,8 @@ class Board:
                 return f"{self.army_name[s]}本陣近くの{t}"
         if dist(p, near) <= self.field.get("near_place", 2):
             return f"{self.landmarks[near]['name']}近くの{t}"
+        if not self.rivers:
+            return f"{'西' if p[0] * 2 < self.w - 1 else '東' if p[0] * 2 > self.w - 1 else '中央'}{'' if p[0] * 2 == self.w - 1 else '側'}の{t}"
         bank = "川中" if t == "川" else ("西岸" if self._west_bank(p) else "東岸")
         return f"{bank}の{t}"
 
