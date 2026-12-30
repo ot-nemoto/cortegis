@@ -25,6 +25,8 @@ TASK = f"""
 上の記録を読み、次に別の戦場で別の軍を率いる軍師に渡す「ノウハウ」を書く。
 
 - 両軍の「読み」と、実際に起きたことの食い違いに注目する。うまくいった手と、同じ失敗のくり返しの両方から学ぶ。
+- 前の版を持って戦った記録があれば、その教えが勝ちにつながったか、かえって足を引いたかを確かめる。
+- 戦の長さは一日余りから数日まで、いろいろある。長さや勝ち方によって使い分ける教えは、その条件を書く。
 - **どの戦場でも使える形で書く。** 地名、座標、将の名前、軍の名前、ターン番号は本文に書かない。
 - 説明書にすでに書いてある決まりをくり返さない。決まりをどう使うか、いつ使わないかを書く。
 - 「いつ」「何をする」「なぜ」が分かる、すぐ動ける文にする。心構えだけの文は書かない。
@@ -43,6 +45,10 @@ def chronicle(folder):
     names = {i: u["name"] for i, u in b["initial"]["units"].items()}
     army = {s: b["scenario"]["armies"][s]["name"] for s in SIDES}
     out = [f"# 記録: {b['scenario']['name']}（{b['scenario']['description']}）", ""]
+    done = Path(folder) / "done.json"
+    if done.exists():  # 腕試しの記録。どちらが前の版を持っていたかを添える
+        plan, side = load(Path(folder).parent / "plan.json"), load(done)["side"]
+        out += ["、".join(f"{army[s]}の軍師のノウハウ: {plan[side[s]]}" for s in SIDES), ""]
     for r in b["records"]:
         c = why.get(r["turn"])
         if c:

@@ -1,6 +1,6 @@
 """軍師の腕試しに使う小さな戦場を三つ作る: python3 tools/make_trial_maps.py [--write]
 
-どれも31×19マスで、180度の点対称。24時間で決着が見えるよう、両軍を初めから近くに置く。
+どれも31×19マスで、180度の点対称。36時間で決着が見えるよう、両軍を初めから近くに置く。
   sewatari 川と橋（渡れる所が少ない） / miyama 森と山（見通しが悪く高低差がある） / hirono 平原と村（開けている）
 """
 import json
@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 W, H = 31, 19
 CX, CY = 15, 9
 HQ = (3, 11)
-START = [(6, 9), (7, 11), (5, 12), (7, 10), (6, 8), (5, 10), (6, 11), (7, 9), (6, 12), (5, 11)]  # 部隊の並び順。騎馬は脇、槍は前、弓は後ろ
+START = {"cavalry": [(9, 7), (9, 12), (10, 7)], "spear": [(10, 8), (10, 9), (10, 10), (10, 11)], "bow": [(9, 8), (9, 9), (9, 10)]}  # 騎馬は脇、槍は前、弓は後ろ
+SPOTS = [p for ps in START.values() for p in ps]
 
 
 def mirror(p):
@@ -51,7 +52,7 @@ def make(name):
         cell[p] = "M" if height[p] >= 4 else "F" if trees[p] < want else "."
     near = lambda p, q, r: math.dist(p, q) <= r
     for p in cells:  # 陣のまわりは開けた平地
-        if near(p, HQ, 2) or near(mirror(p), HQ, 2) or p in START or mirror(p) in START:
+        if near(p, HQ, 2) or near(mirror(p), HQ, 2) or p in SPOTS or mirror(p) in SPOTS:
             cell[p], height[p] = ".", 0
     roads, villages = [], []
     if name == "sewatari":
@@ -112,14 +113,13 @@ def main():
     for name, (title, text) in TITLE.items():
         rows, high, marks = make(name)
         assert [r[::-1].translate(str.maketrans("WE", "EW")) for r in rows[::-1]] == rows and [r[::-1] for r in high[::-1]] == high, name
-        sc = {"id": f"trial_{name}", "name": title, "place": title[:2], "description": text + "24時間の腕試し。地形は180度の点対称。",
+        sc = {"id": f"trial_{name}", "name": title, "place": title[:2], "description": text + "36時間の腕試し。地形は180度の点対称。",
               "legend": base["legend"], "landmarks": marks, "map": rows, "height": high,
               "balance": ["balance_wide.json", "balance_week.json", "balance_grand.json", "balance_duel.json", "balance_trial.json"], "armies": json.loads(json.dumps(base["armies"]))}
         for s in ("west", "east"):
             a = sc["armies"][s]
             a["hq"] = list(HQ if s == "west" else mirror(HQ))
-            spots = dict(zip(("cavalry", "spear", "bow"), ([(6, 8), (6, 12), (7, 8)], [(7, 9), (7, 10), (7, 11), (7, 12)], [(6, 9), (6, 10), (6, 11)])))
-            for arm, places in spots.items():
+            for arm, places in START.items():
                 us = [u for u in a["units"] if u["arm"] == arm]
                 assert len(us) == len(places), (arm, len(us))
                 for u, p in zip(us, places):

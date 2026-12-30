@@ -1,7 +1,7 @@
 """ノウハウの効き目を試す。隔離した軍師どうしを、三つの小さな戦場で東西を入れ替えて戦わせる。
 
-  python3 tools/trial.py run <保存先> --a knowhow/v1.md [--b knowhow/v0.md]   a と b を6戦させる（--b を省くとノウハウなし）
-  python3 tools/trial.py sum <保存先>                                         6戦をまとめる
+  python3 tools/trial.py run <保存先> --a knowhow/v1.md [--b knowhow/v0.md]   a と b を12戦させる（--b を省くとノウハウなし）
+  python3 tools/trial.py sum <保存先>                                         結果をまとめる
 
 軍師は、空のフォルダーで動く道具なしの `claude -p`。ファイルもネットも見られず、ここで渡す文だけを読む。
 渡したノウハウには一戦ごとに違う目印を入れ、相手側の文や返答に出たら、その対戦を無効にする。
@@ -140,18 +140,18 @@ def run(save, a, b, seeds=None):
     save.mkdir(parents=True, exist_ok=True)
     text = {"a": Path(a).read_text("utf-8"), "b": Path(b).read_text("utf-8") if b else ""}
     plan = load(save / "plan.json") if (save / "plan.json").exists() else {
-        "a": Path(a).stem, "b": Path(b).stem if b else "なし", "seeds": {f: secrets.randbelow(10**6) for f in FIELDS}}
+        "a": Path(a).stem, "b": Path(b).stem if b else "なし", "seeds": {f: [secrets.randbelow(10**6) for _ in range(2)] for f in FIELDS}}
     dump(save / "plan.json", plan)  # 種は戦う前に決めて残す
 
     def one(job):
-        field, west = job
-        name = f"{field}-{west}_west"
+        field, n, west = job
+        name = f"{field}{n + 1}-{west}_west"
         if (save / name / "done.json").exists():
             return name, "済み"
         side = {"west": west, "east": "b" if west == "a" else "a"}
         for tries in range(1, 4):
             try:
-                state, logs, tokens = play(field, plan["seeds"][field], {s: text[side[s]] for s in SIDES}, save / name)
+                state, logs, tokens = play(field, plan["seeds"][field][n], {s: text[side[s]] for s in SIDES}, save / name)
                 break
             except RuntimeError as err:
                 print(name, f"{tries}回目の失敗", err, flush=True)
@@ -163,7 +163,7 @@ def run(save, a, b, seeds=None):
         dump(save / name / "done.json", {"side": side, "tries": tries, "tokens": tokens, "leak": False})
         return name, state["result"]["text"]
     with ThreadPoolExecutor(6) as ex:
-        for r in ex.map(one, [(f, w) for f in FIELDS for w in ("a", "b")]):
+        for r in ex.map(one, [(f, n, w) for n in range(2) for f in FIELDS for w in ("a", "b")]):
             print(*r, flush=True)
 
 
@@ -200,16 +200,19 @@ def summary(save):
     save = Path(save)
     plan, rows = load(save / "plan.json"), {}
     for f in FIELDS:
-        for w in ("a", "b"):
-            if (save / f"{f}-{w}_west/done.json").exists():
-                rows[f"{f}-{w}_west"] = measure(save / f"{f}-{w}_west")
+        for done in sorted(save.glob(f"{f}*/done.json")):
+            rows[done.parent.name] = measure(done.parent)
     dump(save / "summary.json", {"plan": plan, "battles": rows})
-    gap = [r["a"]["troops"] - r["b"]["troops"] for r in rows.values()]
     print(f"{plan['a']} 対 {plan['b']}　{len(rows)}戦　{sum(r['a']['win'] for r in rows.values())}勝{sum(r['b']['win'] for r in rows.values())}敗{sum(r['draw'] for r in rows.values())}分")
     for k, r in rows.items():
         print(f"- {k}: {'○' if r['a']['win'] else '△' if r['draw'] else '●'} {r['how']} {r['turns']}T 兵 {r['a']['troops']:.1%} 対 {r['b']['troops']:.1%} 接近 {r['a']['approach']:.0%} 対 {r['b']['approach']:.0%}")
-    if len(gap) > 1:
-        print(f"残る兵の差の平均 {statistics.mean(gap):+.1%}（散らばり {statistics.stdev(gap):.1%}、平均の誤差 ±{statistics.stdev(gap) / len(gap) ** 0.5:.1%}）")
+    for label, key in (("判定値", "total"), ("残る兵", "troops"), ("接近度", "approach")):
+        pairs = {}  # 同じ種で東西を入れ替えた2戦を一組として平均する。軍や地形の偏りが消え、組どうしは独立になる
+        for k, r in rows.items():
+            pairs.setdefault(k.split("-")[0], []).append(r["a"][key] - r["b"][key])
+        gap = [statistics.mean(v) for v in pairs.values()]
+        if len(gap) > 1:
+            print(f"{label}の差の平均 {statistics.mean(gap):+.1%}（平均の誤差 ±{statistics.stdev(gap) / len(gap) ** 0.5:.1%}、{len(gap)}組）")
     for side in "ab":
         c = Counter()
         for r in rows.values():

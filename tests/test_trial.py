@@ -37,7 +37,7 @@ class Trial(unittest.TestCase):
             board, a = Board(sc, cfg), sc["armies"]
             self.assertEqual([r[::-1].translate(str.maketrans("WE", "EW")) for r in sc["map"][::-1]], sc["map"])
             self.assertEqual([r[::-1] for r in sc["height"][::-1]], sc["height"])
-            self.assertEqual(cfg["max_turns"], 24)
+            self.assertEqual(cfg["max_turns"], 36)
             spots = {s: sorted((u["arm"], *u["pos"]) for u in a[s]["units"]) for s in a}
             self.assertEqual(spots["west"], sorted((k, 30 - x, 18 - y) for k, x, y in spots["east"]))
             self.assertEqual(len({p for s in spots.values() for _, *p in ((k, x, y) for k, x, y in s) for p in [tuple(p)]}), 20)
