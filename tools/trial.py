@@ -1,6 +1,6 @@
 """ノウハウの効き目を試す。隔離した軍師どうしを、三つの小さな戦場で東西を入れ替えて戦わせる。
 
-  python3 tools/trial.py run <保存先> --a knowhow/v1.md [--b knowhow/v0.md]   a と b を12戦させる（--b を省くとノウハウなし）
+  python3 tools/trial.py run <保存先> --a knowhow/v1.md [--b knowhow/v0.md] [--seeds 4]   a と b を戦わせる（--b を省くとノウハウなし。戦数は 種の数×6）
   python3 tools/trial.py sum <保存先>                                         結果をまとめる
 
 軍師は、空のフォルダーで動く道具なしの `claude -p`。ファイルもネットも見られず、ここで渡す文だけを読む。
@@ -135,12 +135,12 @@ def play(field, seed, notes, save, until=None):
     return state, logs, {s: dict(who[s].tokens) for s in SIDES}
 
 
-def run(save, a, b, seeds=None):
+def run(save, a, b, seeds):
     save = Path(save)
     save.mkdir(parents=True, exist_ok=True)
     text = {"a": Path(a).read_text("utf-8"), "b": Path(b).read_text("utf-8") if b else ""}
     plan = load(save / "plan.json") if (save / "plan.json").exists() else {
-        "a": Path(a).stem, "b": Path(b).stem if b else "なし", "seeds": {f: [secrets.randbelow(10**6) for _ in range(2)] for f in FIELDS}}
+        "a": Path(a).stem, "b": Path(b).stem if b else "なし", "seeds": {f: [secrets.randbelow(10**6) for _ in range(seeds)] for f in FIELDS}}
     dump(save / "plan.json", plan)  # 種は戦う前に決めて残す
 
     def one(job):
@@ -163,7 +163,7 @@ def run(save, a, b, seeds=None):
         dump(save / name / "done.json", {"side": side, "tries": tries, "tokens": tokens, "leak": False})
         return name, state["result"]["text"]
     with ThreadPoolExecutor(6) as ex:
-        for r in ex.map(one, [(f, n, w) for n in range(2) for f in FIELDS for w in ("a", "b")]):
+        for r in ex.map(one, [(f, n, w) for n in range(len(plan["seeds"][FIELDS[0]])) for f in FIELDS for w in ("a", "b")]):
             print(*r, flush=True)
 
 
@@ -218,13 +218,17 @@ def summary(save):
         for r in rows.values():
             c.update(r[side]["count"])
         print(plan[side], dict(c))
+    for f in FIELDS:
+        part = [r for k, r in rows.items() if k.startswith(f)]
+        if part:
+            print(f"{f}: {sum(r['a']['win'] for r in part)}勝{sum(r['b']['win'] for r in part)}敗{sum(r['draw'] for r in part)}分 判定値の差 {statistics.mean(r['a']['total'] - r['b']['total'] for r in part):+.1%}")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["run", "sum"])
-    p.add_argument("save"), p.add_argument("--a"), p.add_argument("--b")
+    p.add_argument("save"), p.add_argument("--a"), p.add_argument("--b"), p.add_argument("--seeds", type=int, default=2)
     o = p.parse_args()
     if o.cmd == "run":
-        run(o.save, o.a, o.b)
+        run(o.save, o.a, o.b, o.seeds)
     summary(o.save)
