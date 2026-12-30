@@ -119,6 +119,8 @@ python3 tools/duel.py host /tmp/duel --until 150 --save battles/yatsudani-duel-1
 
 三戦目は `battles/yatsudani-duel-3`（[戦況報告](battles/yatsudani-duel-3/report.md)は25回分）、画面は `mockups/yatsudani-duel-3.html`。
 
+作戦の一覧と効果の数値は `mockups/tactics.html`（作戦の手引き。損害の計算と、挑発の確率の早見表つき）。数値は三戦目の設定から手で写しているので、設定を変えたらこのページも直す。
+
 | | 一戦目 | 二戦目 | 三戦目 |
 |---|---|---|---|
 | 勝者 | 朱浜軍（本陣制圧） | 朱浜軍（時間切れの判定） | 白嶺軍（敵の総崩れ） |
