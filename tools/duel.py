@@ -107,7 +107,7 @@ def fight(sc, cfg, seed, until, ask, done, names=None):
         hours = [r.get("hours") if type(r.get("hours")) is int else 3 for r in got.values()]
         why.append({"turn": state["turn"] + 1, **{s: {"plan": plans[s], "why": str(got[s].get("why", "")), "hours": got[s].get("hours"), "orders": got[s].get("orders", [])} for s in SIDES}})
         since = len(records)
-        for passed in range(1, max(1, min(MAX_HOURS, *hours)) + 1):
+        for passed in range(1, max(cfg.get("council", {}).get("respite", 1), min(MAX_HOURS, *hours)) + 1):  # 決まりがあれば、下限より短くは刻めない
             reply, board = {}, Board(sc, cfg).set_turn(state["turn"] + 1).load(state)
             for s in SIDES:
                 v = build_view(state, sc, cfg, s, records)
@@ -264,7 +264,7 @@ def brief(sc, cfg, side):
 ```
 - 書かなかった隊は前の命令を続ける。**最初の命令書には全{len(a['units'])}隊を書く。**
 - `then` は着いたあと、仕掛け終えたあとの行動（ambush / hide / defend / trap / decoy / wait、省略時は defend）。
-- `hours` は次に命令を出すまでの時間（1〜{MAX_HOURS}）。
+- `hours` は次に命令を出すまでの時間（{cfg.get('council', {}).get('respite', 1)}〜{MAX_HOURS}）。
 
 ## 自軍の部隊
 {units}

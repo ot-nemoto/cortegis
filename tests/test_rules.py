@@ -110,6 +110,17 @@ class Rules(unittest.TestCase):
         self.assertFalse(duel.pause(CFG, 5, {"clash"}))
         self.assertTrue(duel.pause({}, 1, {"sighted"}))  # 決まりのない昔の設定では、すぐに止まる
 
+    def test_orders_are_at_least_two_hours_apart(self):
+        """軍師が毎回1時間を選んでも、急ぎの知らせがなければ2時間ずつ進む。"""
+        cfg = merge(CFG, {"max_turns": 6})
+        at = []
+
+        def ask(k, texts, flaws, views):
+            at.append(views["west"]["turn"])
+            return {s: {"plan": "", "hours": 1, "orders": []} for s in ("west", "east")}
+        duel.fight(SC, cfg, 1, 6, ask, lambda *_: None)
+        self.assertEqual(len(at), 3)
+
 
 class Spec(unittest.TestCase):
     def test_documents_match_the_setting(self):
