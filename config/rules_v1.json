@@ -1,0 +1,361 @@
+{
+ "rules": "第1版",
+ "max_turns": 150,
+ "arms": {
+  "spear": {
+   "name": "槍",
+   "move": 2,
+   "range": 1,
+   "melee": 1.0
+  },
+  "cavalry": {
+   "name": "騎馬",
+   "move": 3,
+   "range": 1,
+   "melee": 1.0
+  },
+  "bow": {
+   "name": "弓",
+   "move": 2,
+   "range": 2,
+   "melee": 0.7,
+   "ranged": 0.75
+  }
+ },
+ "matchup": {
+  "spear": {
+   "spear": 1.0,
+   "cavalry": 1.3,
+   "bow": 0.85
+  },
+  "cavalry": {
+   "spear": 0.8,
+   "cavalry": 1.0,
+   "bow": 1.35
+  },
+  "bow": {
+   "spear": 1.25,
+   "cavalry": 0.85,
+   "bow": 1.0
+  }
+ },
+ "terrain": {
+  "plain": {
+   "name": "平地",
+   "cost": 2,
+   "defense": 1.0,
+   "attack": 1.0
+  },
+  "forest": {
+   "name": "森",
+   "cost": 4,
+   "defense": 1.25,
+   "attack": 1.0,
+   "attack_by_arm": {
+    "cavalry": 0.85
+   },
+   "conceal": 3
+  },
+  "hill": {
+   "name": "丘",
+   "cost": 2,
+   "defense": 1.2,
+   "attack": 1.1,
+   "range_bonus": 1
+  },
+  "river": {
+   "name": "川",
+   "cost": 9,
+   "defense": 0.7,
+   "attack": 0.75
+  },
+  "bridge": {
+   "name": "橋",
+   "cost": 1,
+   "defense": 1.0,
+   "attack": 1.0
+  },
+  "hq": {
+   "name": "本陣",
+   "cost": 1,
+   "defense": 1.15,
+   "attack": 1.0
+  },
+  "road": {
+   "name": "街道",
+   "cost": 1,
+   "defense": 1.0,
+   "attack": 1.0
+  },
+  "mountain": {
+   "name": "険しい山",
+   "cost": 9,
+   "defense": 1.3,
+   "attack": 1.0,
+   "conceal": 3
+  },
+  "ford": {
+   "name": "浅瀬",
+   "cost": 4,
+   "defense": 0.85,
+   "attack": 0.9
+  },
+  "marsh": {
+   "name": "湿地",
+   "cost": 5,
+   "defense": 0.85,
+   "attack": 0.9,
+   "attack_by_arm": {
+    "cavalry": 0.8
+   }
+  },
+  "village": {
+   "name": "村",
+   "cost": 2,
+   "defense": 1.2,
+   "attack": 1.0,
+   "conceal": 4
+  },
+  "burnt": {
+   "name": "焼け跡",
+   "cost": 2,
+   "defense": 1.0,
+   "attack": 1.0
+  }
+ },
+ "combat": {
+  "damage_rate": 0.15,
+  "random_spread": 0.12,
+  "morale_base": 0.7,
+  "morale_scale": 0.45,
+  "side_attack": 1.12,
+  "pincer_attack": 1.3,
+  "vs_routed": 1.4,
+  "stance_attack": {
+   "attack": 1.0,
+   "support": 1.0,
+   "move": 0.85,
+   "defend": 0.8,
+   "wait": 0.7,
+   "retreat": 0.4
+  },
+  "stance_defense": {
+   "attack": 1.0,
+   "support": 1.0,
+   "move": 0.95,
+   "defend": 1.25,
+   "wait": 1.05,
+   "retreat": 0.95
+  },
+  "leader_effect": 0.05,
+  "destroy_ratio": 0.12
+ },
+ "morale": {
+  "per_loss_percent": 1.25,
+  "side_attacked": -1,
+  "pincered": -3,
+  "outfought": -1,
+  "outfighting": 1,
+  "isolated": -1,
+  "rest": 1,
+  "rest_near_hq": 1,
+  "ally_routed_near": -5,
+  "ally_destroyed": -5,
+  "enemy_routed_by_me": 10,
+  "enemy_routed_army": 3,
+  "hq_entered": -8,
+  "near_range": 4,
+  "cap_base": 45,
+  "waver": 25,
+  "steady": 42,
+  "rout": 10,
+  "waver_rout_chance": 0.1
+ },
+ "rout": {
+  "move": 3,
+  "rally_base": 0.02,
+  "rally_command": 0.0012,
+  "rally_near_hq": 0.1,
+  "rally_calm": 0.04,
+  "rally_morale": 38,
+  "straggler_loss": 0.01
+ },
+ "duel": {
+  "chance": 0.03,
+  "min_valor": 55,
+  "draw": 0.3,
+  "loser_morale": -16,
+  "winner_morale": 8,
+  "wound_chance": 0.5,
+  "wound_penalty": 20
+ },
+ "traits": {
+  "rush": {
+   "name": "猛進",
+   "chance": 0.15,
+   "range": 3
+  },
+  "caution": {
+   "name": "慎重",
+   "chance": 0.12,
+   "odds": 1.2
+  },
+  "chivalry": {
+   "name": "義侠",
+   "chance": 0.2,
+   "range": 6
+  },
+  "glory": {
+   "name": "功名",
+   "chance": 0.2,
+   "range": 4
+  },
+  "calm": {
+   "name": "冷静",
+   "chance": 0.0
+  }
+ },
+ "isolation_range": 4,
+ "hq_hold_turns": 3,
+ "judge": {
+  "weight_approach": 0.4,
+  "weight_troops": 0.6,
+  "draw_margin": 0.02,
+  "nearest": 3
+ },
+ "drama": {
+  "hq_captured": 100,
+  "army_broken": 100,
+  "timeup": 90,
+  "hq_breach": 80,
+  "destroyed": 60,
+  "duel": 55,
+  "rescue": 50,
+  "skill": 50,
+  "rout": 45,
+  "rally": 40,
+  "steadied": 35,
+  "defiance": 32,
+  "relief": 28,
+  "trapped": 27,
+  "pincer": 25,
+  "wavering": 22,
+  "isolated": 18,
+  "landmark": 15,
+  "first_clash": 15,
+  "gap": 12,
+  "invalid_order": 10,
+  "clash": 5,
+  "ambush": 52,
+  "trap_sprung": 48,
+  "trap_spotted": 30,
+  "trap_set": 20,
+  "sighted": 14,
+  "night_raid": 54,
+  "provoked": 46,
+  "provoke_failed": 14,
+  "decoy_set": 16,
+  "decoy_fooled": 38,
+  "decoy_exposed": 30,
+  "fire": 48,
+  "fire_failed": 12,
+  "burned": 44,
+  "crumbling": 78,
+  "recovered": 46
+ },
+ "field": {
+  "slow_cost": 1,
+  "climb_cost": 1,
+  "cavalry_forest": 2,
+  "near_place": 3,
+  "height_attack": 0.08,
+  "height_attack_max": 0.2,
+  "hill_height": 3,
+  "sight": 6,
+  "sight_per_height": 1,
+  "hq_sight": 4,
+  "ambush_conceal": 1,
+  "ambush_spring": 2,
+  "ambush_attack": 1.45,
+  "ambush_morale": -10,
+  "trap_turns": 4,
+  "trap_radius": 1,
+  "trap_loss": 0.08,
+  "trap_morale": -12,
+  "trap_spot": 0.003,
+  "traps_per_unit": 4,
+  "skill_rate": 0.35,
+  "trait_rate": 0.35,
+  "moved_cap": 1,
+  "skill_move": 2,
+  "calendar": {
+   "start_hour": 6,
+   "night_from": 19,
+   "night_to": 5,
+   "night_sight": 3,
+   "night_attack": 0.75,
+   "night_shot": 0.5,
+   "night_raid_attack": 1.6,
+   "night_raid_morale": -8,
+   "tire_fight": 6,
+   "tire_march": 1,
+   "tire_night": 2,
+   "rest": 5,
+   "rest_shelter": 8,
+   "tired_attack": 0.4,
+   "return_rate": 0.4,
+   "return_per_turn": 8,
+   "shelter_range": 3,
+   "march_cap": 14,
+   "history_turns": 24
+  },
+  "plots": {
+   "provoke": {
+    "range": 4,
+    "base": 0.4,
+    "wit": 0.006,
+    "trait": {
+     "rush": 0.25,
+     "glory": 0.15,
+     "chivalry": 0,
+     "caution": -0.1,
+     "calm": -0.2
+    },
+    "turns": 4,
+    "cool": 6
+   },
+   "decoy": {
+    "turns": 2,
+    "limit": 3,
+    "expose": 2,
+    "lively": true
+   },
+   "fire": {
+    "range": 1,
+    "bow_range": 2,
+    "base": 0.5,
+    "wit": 0.005,
+    "burn": 3,
+    "spread": 0.22,
+    "loss": 0.09,
+    "morale": -14,
+    "limit": 3,
+    "sudden": true
+   }
+  },
+  "drill": {
+   "pass": 3,
+   "avoid": 4
+  }
+ },
+ "army_break": 4,
+ "army_break_turns": 3,
+ "council": {
+  "respite": 2,
+  "urgent": [
+   "hq_breach",
+   "night_raid",
+   "crumbling"
+  ]
+ }
+}

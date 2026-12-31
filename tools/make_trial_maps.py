@@ -115,7 +115,7 @@ def main():
         assert [r[::-1].translate(str.maketrans("WE", "EW")) for r in rows[::-1]] == rows and [r[::-1] for r in high[::-1]] == high, name
         sc = {"id": f"trial_{name}", "name": title, "place": title[:2], "description": text + "36時間の腕試し。地形は180度の点対称。",
               "legend": base["legend"], "landmarks": marks, "map": rows, "height": high,
-              "balance": ["balance_wide.json", "balance_week.json", "balance_grand.json", "balance_duel.json", "balance_trial.json"], "armies": json.loads(json.dumps(base["armies"]))}
+              "balance": ["rules_v1.json", "balance_trial.json"], "armies": json.loads(json.dumps(base["armies"]))}
         for s in ("west", "east"):
             a = sc["armies"][s]
             a["hq"] = list(HQ if s == "west" else mirror(HQ))

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>作戦の手引き</title>
+<meta name="claude:search" content="合戦シミュレーションの作戦の手引き（ルール⟦c["rules"]⟧）。罠、挑発、見せ旗、火計、伏兵、夜襲、挟み撃ち、休息などの条件、効果の数値、破り方を一覧にする。損害の計算機と、挑発が効く確率の早見表を操作できる。緑の野に朱と白の旗の絵。ウォーゲームのルールブック、攻略の早見表。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2e3,#141c15);--ink:light-dark(#16211a,#edf2e6);--sub:light-dark(#4c5b4e,#a9b8a8);--line:light-dark(#b7c3a3,#3a4a35);--field:light-dark(#b9cb8b,#2f4029);--shu:#c9301c;--shutext:light-dark(#a82412,#ff8d78);--ai:light-dark(#1f5f8f,#7db6dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-weight:400;line-height:1.2;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}h3{font-size:26px}
+p{margin:10px 0;max-width:40em}b{font-weight:700}
+.hero{background:var(--field)}.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 40px;align-items:center;padding-block:28px}
+.hero svg{display:block;width:100%;height:auto}
+.fall{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.fall li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:15px;line-height:1.5}
+.fall i{grid-column:1/-1;height:12px;border:1px solid var(--ink);background:linear-gradient(var(--ink) 0 0) 0/var(--w) 100% no-repeat}
+.fall em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+nav{border-bottom:1px solid var(--line)}nav .in{display:flex;gap:4px 22px;overflow-x:auto}
+nav a{flex:none;color:inherit;min-height:48px;display:flex;align-items:center;text-underline-offset:5px}
+section{padding-block:clamp(32px,4.5vw,60px)}
+.group{margin-top:34px}.group>p{color:var(--sub);margin:4px 0 12px}
+.tac{display:grid;grid-template-columns:9em minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px 28px;border-top:1px solid var(--ink);padding:18px 0}
+.tac h4{font:400 24px/1.25 "Yuji Syuku","Hiragino Mincho ProN",serif;margin:0}
+.tac h4 span{display:block;font:700 15px/1.5 "Zen Kaku Gothic New",sans-serif;color:var(--shutext);margin-top:4px}
+.tac dt,.tac small{font-size:14px;color:var(--sub);font-weight:700}.tac dl{margin:0}.tac dd{margin:0;font-size:16px;line-height:1.7}
+.calc{background:var(--field)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;margin-top:18px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+label{font-size:14px;font-weight:700;display:block}
+select,input[type=number]{width:100%;min-height:44px;font:16px "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:0 10px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;font-weight:400}.ck input{width:22px;height:22px;accent-color:var(--shu);flex:none}
+label.dim{opacity:.45}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.big{font:400 clamp(48px,7vw,76px)/1 "Yuji Syuku",serif;margin:0}.big small{font-size:20px}
+.fx{list-style:none;margin:14px 0 0;padding:0}.fx li{display:flex;justify-content:space-between;gap:14px;border-top:1px solid color-mix(in srgb,var(--ink) 30%,transparent);padding:6px 0}
+.fx b{font-variant-numeric:tabular-nums;white-space:nowrap}.up{color:var(--shutext)}.dn{color:var(--ai)}
+.bars{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.bars div{display:grid;grid-template-columns:5em 3em minmax(0,1fr) 3.2em;gap:10px;align-items:center;border-top:1px solid var(--line);min-height:40px}
+.bars i{height:14px;background:var(--line)}.bars i u{display:block;height:100%;background:var(--shu)}.bars small{font-size:14px;color:var(--sub)}.bars b{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;font-size:14px;color:var(--sub)}
+.steps{list-style:none;padding:0;margin:0}.steps li{padding:16px 0;border-top:1px solid var(--ink)}.steps p{margin:6px 0 0}
+.fine{font-size:14px;color:var(--sub)}
+@media(max-width:900px){.hero .in,.two,.bars{grid-template-columns:minmax(0,1fr)}.tac{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tac h4,.tac .ef{grid-column:1/-1}.tac h4 span{display:inline;margin-left:12px}}
+@media(max-width:480px){.tac{grid-template-columns:minmax(0,1fr)}.tac>*{grid-column:1/-1}th,td{font-size:14px;padding-right:6px}}
+</style></head><body>
+<header class="hero"><div class="in">
+<div><h1>作戦の手引き</h1>
+<p>戦わずに敵の兵、士気、足を奪う手と、その効き目の数字。いちばん効くのは重ねた時です。三戦目の六日目、朱浜軍は旗と罠と伏兵を一か所に重ね、深見静馬の隊を三時間で潰滅させました。</p>
+<ol class="fall">
+<li style="--w:64.3%"><span>偽の旗を確かめに来る</span><em>643</em><i></i></li>
+<li style="--w:59.2%"><span>一つ目の罠</span><em>592</em><i></i></li>
+<li style="--w:54.5%"><span>二つ目の罠</span><em>545</em><i></i></li>
+<li style="--w:37.4%"><span>弓二隊の奇襲</span><em>374</em><i></i></li>
+<li style="--w:8%"><span>弓三隊の矢で潰滅</span><em>80</em><i></i></li></ol></div>
+<svg viewBox="0 0 760 520" role="img" aria-label="街道を進む白い旗の隊の前に二つの罠と偽の旗があり、森と村に弓隊が伏せている絵">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cfe3e4"/><stop offset="1" stop-color="#eef0cf"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a9bf74"/><stop offset="1" stop-color="#7f9c50"/></linearGradient>
+<g id="t"><ellipse cx="6" cy="2" rx="24" ry="7" fill="#3f5a30" opacity=".45"/><path d="M0-78C10-50 24-24 22 0H-22C-24-24-10-50 0-78Z" fill="#3f6b3b"/><path d="M0-78C10-50 24-24 22 0H4C8-26 6-52 0-78Z" fill="#2c4f2d"/></g>
+<g id="b"><path d="M-9 0-3-34M0 0 3-36M9 0 9-34" stroke="#1b1b1b" stroke-width="2"/><circle cx="-8" cy="-12" r="6" fill="#2a1a16"/><circle cx="2" cy="-14" r="6" fill="#2a1a16"/><circle cx="11" cy="-12" r="6" fill="#2a1a16"/><path d="M-15 4q7-16 14 0zM-5 4q7-18 14 0zM5 4q7-16 14 0z" fill="#8f2314"/></g></defs>
+<rect width="760" height="520" fill="url(#sk)"/>
+<path d="M0 190C90 110 160 96 230 150 300 70 400 40 480 130 560 80 660 90 760 160V300H0Z" fill="#a7bcae"/><path d="M0 220C140 160 260 190 380 170 520 150 640 190 760 180V330H0Z" fill="#93ab7f"/>
+<rect y="215" width="760" height="305" fill="url(#gr)"/>
+<path d="M-10 470C160 440 250 400 360 372 480 342 560 330 640 262" fill="none" stroke="#b08d4c" stroke-width="58"/><path d="M-10 464C160 434 250 394 360 366 480 336 560 324 640 256" fill="none" stroke="#e6cf93" stroke-width="48"/>
+<use href="#t" x="470" y="250"/><use href="#t" x="510" y="238"/><use href="#t" x="430" y="244"/><use href="#t" x="392" y="256"/>
+<g><path d="M600 262h70v-40h-70z" fill="#e9dcc0"/><path d="M640 262h30v-40h-30z" fill="#cbb98f"/><path d="M588 226 634 186 682 226Z" fill="#6b4a2d"/><path d="M634 186 682 226H640Z" fill="#503520"/><path d="M684 274h54v-34h-54z" fill="#e3d4b3"/><path d="M674 244 710 210 748 244Z" fill="#5f4128"/></g>
+<use href="#b" x="694" y="300"/>
+<g fill="none" stroke="#c9301c" stroke-width="7"><ellipse cx="322" cy="382" rx="40" ry="17"/><path d="M304 372 340 392M340 372 304 392"/><ellipse cx="470" cy="340" rx="40" ry="17"/><path d="M452 330 488 350M488 330 452 350"/></g>
+<g><ellipse cx="560" cy="330" rx="26" ry="8" fill="#5c6f35" opacity=".5"/><path d="M556 326V196" stroke="#3b2a1a" stroke-width="6"/><path d="M559 198h58v78h-58z" fill="#c9301c"/><path d="M590 198h27v78h-27z" fill="#a82412"/><text x="588" y="250" font-size="38" fill="#fff" text-anchor="middle" font-family="Yuji Syuku,serif">汐</text></g>
+<use href="#t" x="520" y="470"/><use href="#t" x="650" y="462"/><use href="#b" x="585" y="452"/><use href="#t" x="560" y="500"/><use href="#t" x="612" y="506"/><use href="#t" x="690" y="500"/><use href="#t" x="480" y="506"/>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"><path d="M560 420C520 350 440 340 390 384"/><path d="M676 286C600 170 440 230 372 350"/></g>
+<g><ellipse cx="170" cy="446" rx="74" ry="14" fill="#6e7a3c" opacity=".55"/><path d="M106 436 124 352M130 440 148 350M156 440 172 348M196 434 206 344" stroke="#222" stroke-width="3"/><g fill="#23302a"><circle cx="112" cy="410" r="11"/><circle cx="138" cy="414" r="11"/><circle cx="164" cy="412" r="11"/><circle cx="196" cy="406" r="11"/></g><path d="M98 440q14-34 28 0zM124 444q14-36 28 0zM150 442q14-36 28 0zM182 436q14-34 28 0z" fill="#f4f1e6" stroke="#23302a" stroke-width="2"/><path d="M228 432V292" stroke="#3b2a1a" stroke-width="6"/><path d="M231 294h58v78h-58z" fill="#fff" stroke="#23302a" stroke-width="2"/><text x="260" y="346" font-size="38" fill="#16211a" text-anchor="middle" font-family="Yuji Syuku,serif">深</text></g>
+<g font-size="27" font-weight="700" fill="#16211a" font-family="Zen Kaku Gothic New,sans-serif" paint-order="stroke" stroke="#eef2e3" stroke-width="7" stroke-linejoin="round"><text x="296" y="432">罠</text><text x="446" y="390">罠</text><text x="522" y="184">偽の旗</text><text x="600" y="412">伏兵</text><text x="640" y="340">伏兵</text></g>
+</svg></div></header>
+<nav><div class="in"><a href="#list">作戦一覧</a><a href="#calc">損害の計算</a><a href="#provoke">挑発の確率</a><a href="#combo">重ね方</a><a href="#base">地形と相性</a><a href="#win">勝ち方</a></div></nav>
+<main>
+<section id="list" class="in"><h2>作戦一覧</h2><p>1ターンは1時間、1マスは約1km。「×1.45」は与える損害が1.45倍になるという意味です。</p><div id="tacs"></div></section>
+<section id="calc" class="calc"><div class="in"><h2>一時間の損害を計算する</h2><p>損害は、攻める兵の⟦pc(b["damage_rate"])⟧%を出発点に、条件ごとの倍率を順に掛けた数です。将の能力はどちらも50として計算します。</p>
+<div class="two"><div class="f">
+<label>攻める隊<select id="a"><option value="spear">槍</option><option value="cavalry" selected>騎馬</option><option value="bow">弓（離れて射る）</option><option value="bowm">弓（隣で戦う）</option></select></label>
+<label>受ける隊<select id="d"><option value="spear">槍</option><option value="cavalry">騎馬</option><option value="bow" selected>弓</option></select></label>
+<label>攻める兵<input id="n" type="number" min="0" max="1000" step="50" value="1000"></label>
+<label>攻める隊の士気（0〜100）<input id="m" type="number" min="0" max="100" step="5" value="80"></label>
+<label>攻める側の構え<select id="as"><option value="1">攻撃・射撃・援護・伏兵</option><option value="⟦b["stance_attack"]["move"]⟧">進軍</option><option value="⟦b["stance_attack"]["defend"]⟧">守備</option><option value="⟦b["stance_attack"]["wait"]⟧">待機</option></select></label>
+<label>受ける側の構え<select id="ds"><option value="1">攻撃・援護・計略の最中</option><option value="⟦b["stance_defense"]["defend"]⟧" selected>守備</option><option value="⟦b["stance_defense"]["wait"]⟧">待機</option><option value="⟦b["stance_defense"]["move"]⟧">進軍・後退</option><option value="r">壊走中</option></select></label>
+<label>攻める隊の足もと<select id="at"></select></label>
+<label>受ける隊の足もと<select id="dt"></select></label>
+<label>攻める側の高さの差（標高）<input id="h" type="number" min="-9" max="9" value="0"></label>
+<label>攻める隊の疲れ（0〜100）<input id="t" type="number" min="0" max="100" step="5" value="0"></label>
+<label>囲み方<select id="p"><option value="1">一方向だけ</option><option value="⟦b["side_attack"]⟧">二方向から</option><option value="⟦b["pincer_attack"]⟧">前後から挟む</option></select></label><span></span>
+<label class="ck"><input id="am" type="checkbox">奇襲（伏兵）</label><label class="ck"><input id="ni" type="checkbox" checked>夜</label>
+<label class="ck" id="ral"><input id="ra" type="checkbox" checked>夜襲（攻撃か進軍の時）</label></div>
+<div aria-live="polite"><p class="big"><span id="out"></span> <small>の兵を倒す見込み</small></p><p id="rng"></p><ul class="fx" id="fx"></ul></div></div></div></section>
+<section id="provoke" class="in"><h2>挑発が効く確率</h2><p>基本⟦pc(p["provoke"]["base"])⟧%に、知略の差1点につき⟦pc(p["provoke"]["wit"])⟧点を足し引きし、相手の性格で補正します。慎重・冷静な将でも、くり返せば乗ることがあります。</p>
+<label style="max-width:320px">挑発する将<select id="who"></select></label><div class="bars" id="bars"></div>
+<p class="fine">性格の補正: 猛進 +⟦pc(p["provoke"]["trait"]["rush"])⟧、功名 +⟦pc(p["provoke"]["trait"]["glory"])⟧、義侠 ⟦p["provoke"]["trait"]["chivalry"]⟧、慎重 −⟦pc(-p["provoke"]["trait"]["caution"])⟧、冷静 −⟦pc(-p["provoke"]["trait"]["calm"])⟧（ポイント）。</p></section>
+<section id="combo" class="calc"><div class="in"><h2>重ねると強い組み合わせ</h2><div class="two">
+<ol class="steps"><li><h3>挑発 → 橋 → 罠 → 伏兵</h3><p>挑発で足を動かし、罠で止め、隠れた隊で囲みます。橋は一隊ずつしか通れないので、助けも届きません。三戦目の灘梓はこの形で、千の兵を一時間で381まで減らしました。</p></li>
+<li><h3>偽の旗 → 罠 → 三方の弓</h3><p>旗は見破られても働きます。確かめに来る道が決まるので、その道に罠と弓を置けます。深見静馬の隊がこれで消えました。</p></li></ol>
+<ol class="steps"><li><h3>味方の体で、怒った将を止める</h3><p>怒った隊は、前に味方がいると通り抜けられません。味方が挑発されたら、敵との間に別の隊を一つ立てます。白嶺軍は檜山源吾をこうして橋の西にとどめました。</p></li>
+<li><h3>挑発 → 火計</h3><p>怒った隊の進む森に火を放ちます。燃える森へは踏み込まないので、敵がもう森の中にいる時を狙います。三戦目の檜山源吾は、火が回る前に逃れました。</p></li></ol></div></div></section>
+<section id="base" class="in"><h2>地形と相性</h2><div class="two"><div><h3>地形</h3><table><thead><tr><th>場所</th><th>入る力</th><th>攻め</th><th>守り</th><th>隠れる</th></tr></thead><tbody id="ter"></tbody></table><p class="fine">行軍力は槍⟦c["arms"]["spear"]["move"]⟧、弓⟦c["arms"]["bow"]["move"]⟧、騎馬⟦c["arms"]["cavalry"]["move"]⟧。登りは標高1ごとに+⟦f["climb_cost"]⟧。足りない分は次の時間に持ち越します。守りの倍率は、受ける損害をその数で割ります。「隠れる」は、敵がこのマス数まで近づかないと見えないという意味で、伏兵と潜伏なら1マスになります。</p></div>
+<div><h3>兵種の相性</h3><table><thead><tr><th>攻める＼受ける</th><th>槍</th><th>騎馬</th><th>弓</th></tr></thead><tbody id="mat"></tbody></table><p class="fine">弓は射撃で×⟦c["arms"]["bow"]["ranged"]⟧、隣り合っての戦いで×⟦c["arms"]["bow"]["melee"]⟧が別に掛かります。ただし二マス先から射れば、槍と騎馬からは反撃されません。</p>
+<h3 style="margin-top:28px">士気</h3><p>兵を1%失うごとに⟦m["per_loss_percent"]⟧下がります。士気100なら攻めは×⟦round(b["morale_base"]+b["morale_scale"],2)⟧、25なら×⟦round(b["morale_base"]+b["morale_scale"]/4,2)⟧。⟦m["waver"]⟧以下で攻められると毎時⟦pc(m["waver_rout_chance"])⟧%の確率で壊走し、⟦m["rout"]⟧以下になると壊走します。兵が開戦時の⟦pc(b["destroy_ratio"])⟧%を切った隊は潰滅です。</p></div></div></section>
+<section id="win" class="calc"><div class="in"><h2>勝ちにつながる三つの道</h2><div class="two"><ol class="steps"><li><h3>敵の本陣に⟦c["hq_hold_turns"]⟧時間居座る</h3><p>踏み込んだ時、守る側の全隊の士気が⟦-m["hq_entered"]⟧下がります。一戦目の決着です。</p></li><li><h3>戦える敵を⟦c["army_break"]⟧隊以下にする</h3><p>それが⟦c["army_break_turns"]⟧時間続くと総崩れです。間に⟦c["army_break"]+1⟧隊まで立て直せば免れます。壊走中の隊は、戦える隊に数えません。三戦目の決着です（当時は2隊以下で、すぐに決着）。</p></li></ol><ol class="steps"><li><h3>時間切れの判定で上回る</h3><p>残る兵の割合の⟦round(c["judge"]["weight_troops"]*10)⟧割と、敵の本陣への接近度の⟦round(c["judge"]["weight_approach"]*10)⟧割を足して比べます。接近度は、敵の本陣に近い⟦c["judge"]["nearest"]⟧隊の平均です。一騎だけの駆け込みでは大きく動きません。差が⟦pc(c["judge"]["draw_margin"])⟧ポイント未満なら引き分け。二戦目の決着です。</p></li></ol></div>
+<p class="fine">数値は「ルール⟦c["rules"]⟧」のもので、設定から自動で作っています。「三戦の実績」は、それより前のルールで戦った時の数です。スキルと性格による命令違反は、ここでは扱っていません。</p></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+const T=[
+["計略","戦う前に、敵の足と心を崩す手です。",[
+["罠","兵の⟦pc(f["trap_loss"])⟧%と足を奪う","かかった隊は兵の⟦pc(f["trap_loss"])⟧%と士気⟦-f["trap_morale"]⟧を失い、その時間はもう動けません。千の隊なら⟦round(f["trap_loss"]*1000)⟧の損です。罠は一度かかると消えます。","⟦f["trap_turns"]⟧時間、戦わずに同じマスにいること。本陣、橋、浅瀬、川には置けません。1隊⟦f["traps_per_unit"]⟧つまで。","敵が罠から⟦f["trap_radius"]⟧マス以内に入ると働きます。知略×⟦pc(f["trap_spot"])⟧%の確率で見破られます（知略90で⟦pc(90*f["trap_spot"])⟧%、40で⟦pc(40*f["trap_spot"])⟧%）。","50のうち32がかかった"],
+["挑発","⟦p["provoke"]["turns"]⟧時間、命令を奪う","怒った将は軍師の命令を聞かず、挑発した隊を追います。罠や橋の出口へ引き出せます。","⟦p["provoke"]["range"]⟧マス以内の、見えている敵。一度使うと、次は⟦p["provoke"]["cool"]⟧時間後。","追う側の前に味方を立てて道をふさぐ。知略の高い、冷静な将を前に置く。","40回のうち25回効いた"],
+["見せ旗","一隊を二隊に見せる","敵の軍師の盤面に、本物と同じ姿で映ります。道をためらわせ、進む向きを変えさせます。","⟦p["decoy"]["turns"]⟧時間、戦わずに同じマスにいること。一隊が立てておけるのは一つだけで、作れるのは⟦p["decoy"]["limit"]⟧回まで。","⟦p["decoy"]["expose"]⟧マスまで近づかれるか、本物も同時に見られるとばれます。士気は、立てた隊の士気から本物らしく動きます。","10本のうち9本がばれた"],
+["火計","毎時、兵の⟦pc(p["fire"]["loss"])⟧%を焼く","森を⟦p["fire"]["burn"]⟧時間燃やします。中の隊は敵味方とも毎時、兵の⟦pc(p["fire"]["loss"])⟧%と士気⟦-p["fire"]["morale"]⟧を失います。火がついた時に中にいた隊は、逃げる前に必ず一度焼かれます。隣の森へは、1マスごとに毎時⟦pc(p["fire"]["spread"])⟧%で燃え移ります。跡は隠れられない焼け跡になります。","隣の森。弓なら⟦p["fire"]["bow_range"]⟧マス先まで。1隊⟦p["fire"]["limit"]⟧回まで。","成功率は⟦pc(p["fire"]["base"])⟧%+知略×⟦pc(p["fire"]["wit"])⟧%（知略90で⟦pc(p["fire"]["base"]+90*p["fire"]["wit"])⟧%、40で⟦pc(p["fire"]["base"]+40*p["fire"]["wit"])⟧%）。火のマスには誰も踏み込まないので、道をふさぐ使い方もできます。","9回燃え、焼けた隊は3回"]]],
+["隠れる・忍び寄る","見つかっていないことが、そのまま攻めの力になります。",[
+["伏兵","最初の一撃 ×⟦f["ambush_attack"]⟧","⟦f["ambush_spring"]⟧マス以内に来た敵へ自分から襲いかかります。不意をつかれた隊は士気も⟦-f["ambush_morale"]⟧失います。敵から見えていない隊なら、攻撃や射撃の命令でも奇襲になります。","伏せられるのは森、村、険しい山。攻める時まで見つかっていないこと。","⟦f["ambush_conceal"]⟧マスまで近づかれると見つかります。怪しい森は火で焼くか、罠を覚悟で槍を先に出します。","奇襲は15回"],
+["潜伏","敵をやり過ごす","敵がそばを通っても手を出しません。見つからない限り、射られもしません。やり過ごして背後へ出る時や、傷んだ隊を隠す時に使います。","伏兵と同じ場所。","⟦f["ambush_conceal"]⟧マスまで近づかれると見つかります。歩き出すと、普通の隊と同じ距離から見えます。","4時間。帆坂律が山頂の見張りで"],
+["夜襲","夜の攻め ×⟦k["night_raid_attack"]⟧","夜はふだん攻めが×⟦k["night_attack"]⟧、弓は×⟦k["night_shot"]⟧に落ちます。夜襲ならその分を取り返し、相手の士気も⟦-k["night_raid_morale"]⟧下げます。","夜⟦k["night_from"]-12⟧時から朝⟦k["night_to"]-1⟧時台。どちらも直前の1時間に戦っておらず、相手が守備か待機、自分は攻撃か進軍の命令であること。","攻撃や射撃など、守備と待機以外の命令を出しておけば夜襲になりません。","4回"],
+["偵察","見えれば、選べる","昼は⟦f["sight"]⟧マス先まで、標高1ごとに⟦f["sight_per_height"]⟧マス遠くまで見えます。夜は⟦k["night_sight"]⟧マスまで。見えていない敵には攻撃も挑発もできません。","どの隊でもできます。高い山に弓を上げると遠見になります。","尾根の向こうは見えません。森の敵は⟦c["terrain"]["forest"]["conceal"]⟧マス、村の敵は⟦c["terrain"]["village"]["conceal"]⟧マスまで近づかないと見えません。",""]]],
+["位置取り","同じ兵でも、立つ場所で損害が変わります。",[
+["挟み撃ち","前後から ×⟦b["pincer_attack"]⟧","前後から隣り合えば×⟦b["pincer_attack"]⟧、二方向なら×⟦b["side_attack"]⟧。挟まれた隊は毎時、士気も⟦-m["pincered"]⟧失います（二方向なら⟦-m["side_attacked"]⟧）。","隣り合って戦う隊が二つ以上。矢だけでは成り立ちません。","背中を味方か川で守る。橋の上なら、横は川なので囲まれにくくなります。",""],
+["高所","一段につき +⟦pc(f["height_attack"])⟧%","高い側から攻めると標高差1ごとに+⟦pc(f["height_attack"])⟧%、上限は+⟦pc(f["height_attack_max"])⟧%。低い側は同じだけ弱まります。標高⟦f["hill_height"]⟧以上なら、弓は⟦c["arms"]["bow"]["range"]+c["terrain"]["hill"]["range_bonus"]⟧マス先まで届きます。","標高のある場所。登るには行軍力が余分に要ります。","正面から登らず、回り込むか射程の外で待つ。",""],
+["橋の出口をふさぐ","一隊ずつ受ける","橋の守りの倍率は平地と同じです。強みは、敵が一列になり、こちらは二、三隊で一つの隊を打てること。","橋や浅瀬を渡りきった先のマスを囲みます。弓は2マス離します。","鳴瀬、葦、早瀬の浅瀬へ回る。三戦目では橋の西詰で朱浜の三隊が崩れました。",""],
+["射撃","動かずに射る","弓隊がその場から、選んだ敵を射ます。守備のまま射るより⟦round((1/b["stance_attack"]["defend"]-1)*100)⟧%強く、敵を追って前へ出ません。","弓隊だけ。⟦c["arms"]["bow"]["range"]⟧マス以内（標高⟦f["hill_height"]⟧以上なら⟦c["arms"]["bow"]["range"]+c["terrain"]["hill"]["range_bonus"]⟧マス）。","騎馬で詰め寄る。騎馬は弓に×⟦c["matchup"]["cavalry"]["bow"]⟧です。","三戦目で142回の命令"]]],
+["兵を保つ","長い戦では、休ませた隊が最後に効きます。",[
+["守備","受ける損害 ⟦round((1-1/b["stance_defense"]["defend"])*10)⟧割減","代わりに自分の攻めは×⟦b["stance_attack"]["defend"]⟧になります。森や村で守れば、受ける損害はさらに減ります。","どこでも。","弓で離れた所から射る。火で追い出す。",""],
+["休息","毎時 兵⟦k["return_per_turn"]⟧が戻る","疲れは毎時⟦k["rest"]⟧、本陣か押さえた村の⟦k["shelter_range"]⟧マス以内なら⟦k["rest_shelter"]⟧とれます。疲れ100では攻めが⟦round(k["tired_attack"]*10)⟧割弱まります。戦いで失った兵は、⟦round(k["return_rate"]*10)⟧割までが毎時⟦k["return_per_turn"]⟧ずつ戻ります。","兵が戻るのは、本陣か押さえた村の⟦k["shelter_range"]⟧マス以内だけ。動かず、戦わないこと。罠と火で失った兵は戻りません。","敵の村を奪う。休む隊を夜襲する。",""],
+["後退と交代","傷んだ隊を下げる","後退は、見えている敵の隣をなるべく避けます。味方の列は⟦f["drill"]["pass"]⟧隊まで通り抜けられます。","通り抜けた先に空いたマスがあり、行軍力が足りること。","退く隊は受ける損害が約⟦round((1/b["stance_defense"]["retreat"]-1)*100)⟧%増えます。壊走した隊への攻めは×⟦b["vs_routed"]⟧。",""]]]];
+$('tacs').innerHTML=T.map(([g,s,r])=>`<div class="group"><h3>${g}</h3><p>${s}</p>${r.map(x=>`<article class="tac"><h4>${x[0]}<span>${x[1]}</span></h4><div class="ef">${x[2]}${x[5]?`<br><small>三戦の実績: ${x[5].replace('三戦目で','三戦目に')}</small>`:''}</div><dl><dt>使える条件</dt><dd>${x[3]}</dd></dl><dl><dt>働き方と破り方</dt><dd>${x[4]}</dd></dl></article>`).join('')}</div>`).join('');
+const C={rate:⟦b["damage_rate"]⟧,base:⟦b["morale_base"]⟧,scale:⟦b["morale_scale"]⟧,spread:⟦b["random_spread"]⟧,loss:⟦m["per_loss_percent"]⟧,pv:⟦js(p["provoke"])⟧},Z=⟦js(c["terrain"])⟧;
+const G=[["平地","plain"],["街道・橋","road"],["森","forest"],["村","village"],["本陣","hq"],["険しい山","mountain"],["浅瀬","ford"],["川","river"],["焼け跡","burnt"]].map(([n,k])=>[n,Z[k].cost,Z[k].attack,Z[k].defense,Z[k].conceal]);
+$('ter').innerHTML=G.map(g=>`<tr><td>${g[0]}</td><td>${g[0]=='森'?'⟦c["terrain"]["forest"]["cost"]⟧（騎馬⟦c["terrain"]["forest"]["cost"]+f["cavalry_forest"]⟧）':g[1]}</td><td>${g[0]=='森'?'×1（騎馬⟦c["terrain"]["forest"]["attack_by_arm"]["cavalry"]⟧）':'×'+g[2]}</td><td>×${g[3]}</td><td>${g[4]?g[4]+'マス':'—'}</td></tr>`).join('');
+$('at').innerHTML=$('dt').innerHTML=G.map((g,i)=>`<option value="${i}">${g[0]}</option>`).join('');
+const M=⟦js(c["matchup"])⟧,N={spear:'槍',cavalry:'騎馬',bow:'弓'};
+$('mat').innerHTML=Object.keys(M).map(a=>`<tr><td>${N[a]}</td>${Object.values(M[a]).map(v=>`<td>${v>1?`<b class="up">×${v}</b>`:'×'+v}</td>`).join('')}</tr>`).join('');
+const num=(i,a,b)=>Math.max(a,Math.min(b,+$(i).value||0));
+const calc=()=>{
+ const far=$('a').value=='bow',a=$('a').value.slice(0,3)=='bow'?'bow':$('a').value,d=$('d').value,n=num('n',0,1000),r=$('ds').value=='r',ng=$('ni').checked;
+ const ga=G[$('at').value],gd=G[$('dt').value],atk=ga[2]*(a=='cavalry'&&ga[0]=='森'?Z.forest.attack_by_arm.cavalry:1);
+ const can=ng&&!r&&['⟦b["stance_defense"]["defend"]⟧','⟦b["stance_defense"]["wait"]⟧'].includes($('ds').value)&&['1','⟦b["stance_attack"]["move"]⟧'].includes($('as').value);
+ $('ra').disabled=!can;$('ral').classList.toggle('dim',!can);$('p').disabled=far;
+ const am=$('am').checked&&!r;
+ const f=[[a=='bow'?(far?'弓の射撃':'弓の接近戦'):N[a]+'の攻め',a=='bow'?(far?⟦c["arms"]["bow"]["ranged"]⟧:⟦c["arms"]["bow"]["melee"]⟧):1],[`相性（${N[a]}→${N[d]}）`,M[a][d]],['地形',atk/gd[3]],['士気',C.base+C.scale*num('m',0,100)/100],['構え',+$('as').value/(r?1:+$('ds').value)],['壊走した敵への追撃',r?⟦b["vs_routed"]⟧:1],['囲み',far?1:+$('p').value],['高低差',1+Math.max(-⟦f["height_attack_max"]⟧,Math.min(⟦f["height_attack_max"]⟧,num('h',-9,9)*⟦f["height_attack"]⟧))],['奇襲',am?⟦f["ambush_attack"]⟧:1],['疲れ',1-⟦k["tired_attack"]⟧*num('t',0,100)/100],['夜',ng?(far?⟦k["night_shot"]⟧:⟦k["night_attack"]⟧):1],['夜襲',can&&$('ra').checked?⟦k["night_raid_attack"]⟧:1]];
+ const v=f.reduce((x,y)=>x*y[1],n*C.rate);
+ $('out').textContent=Math.round(v);$('rng').textContent=`運で±⟦pc(b["random_spread"])⟧%ぶれるので、${Math.round(v*(1-C.spread))}〜${Math.round(v*(1+C.spread))}。受ける隊が千人なら、損害だけで士気が約${Math.round(v/10*C.loss)}下がります。`;
+ $('fx').innerHTML=`<li><span>出発点: 攻める兵${n}の⟦pc(b["damage_rate"])⟧%</span><b>${Math.round(n*C.rate)}</b></li>`+f.filter(x=>Math.abs(x[1]-1)>.0005).map(x=>`<li><span>${x[0]}</span><b class="${x[1]>1?'up':'dn'}">×${x[1].toFixed(2)}</b></li>`).join('');
+ return v};
+const P=[["鷹取豪介",42,0,0],["深見静馬",66,4,0],["早瀬小夜",84,3,0],["沢渡伊織",56,2,0],["黒柳団蔵",62,1,0],["霧島楓",90,4,0],["岩代重蔵",62,3,0],["雪代冬馬",78,4,0],["檜山源吾",40,0,0],["葛見凛",74,1,0],["灘梓",52,1,1],["迫水烈",44,0,1],["潮見千景",86,4,1],["磯貝巌",64,3,1],["浪川宗八",56,2,1],["汐田真澄",90,4,1],["鮫島鉄心",62,3,1],["渚蔵之介",78,4,1],["岬隼人",40,0,1],["帆坂律",74,1,1]],K=[["猛進","rush"],["功名","glory"],["義侠","chivalry"],["慎重","caution"],["冷静","calm"]].map(([n,k])=>[n,C.pv.trait[k]*100]);
+$('who').innerHTML=['白嶺軍','朱浜軍'].map((s,k)=>`<optgroup label="${s}">${P.map((p,i)=>p[3]==k?`<option value="${i}"${i==5?' selected':''}>${p[0]}（知略${p[1]}）</option>`:'').join('')}</optgroup>`).join('');
+const bars=()=>{const w=P[$('who').value];$('bars').innerHTML=P.filter(p=>p[3]!=w[3]).map(p=>[p,Math.max(0,Math.min(100,C.pv.base*100+(w[1]-p[1])*C.pv.wit*100+K[p[2]][1]))]).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<div><span>${p[0]}</span><small>${K[p[2]][0]}</small><i><u style="width:${v}%"></u></i><b>${Math.round(v)}%</b></div>`).join('')};
+const F=[...document.querySelectorAll('select,input')],val=e=>e.type=='checkbox'?e.checked:e.value,draw=()=>{calc();bars()};
+addEventListener('input',draw);
+const hot=window.claude?.hot;hot?.snapshot(()=>Object.fromEntries(F.map(e=>[e.id,val(e)])));
+const boot=s=>{F.forEach(e=>{if(s&&e.id in s)e.type=='checkbox'?e.checked=s[e.id]:e.value=s[e.id]});draw()};
+draw();hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script></body></html>

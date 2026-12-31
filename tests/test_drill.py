@@ -92,7 +92,7 @@ class Drill(unittest.TestCase):
     def test_brief_names_every_order_and_limit(self):
         for side in ("west", "east"):
             text = duel.brief(DUEL, CFG, side)
-            for word in ("| hide |", "| shoot |", "戻せる兵", "4割まで", "接近度", "3隊まで"):
+            for word in ("| hide |", "| shoot |", "戻せる兵", "40%まで", "接近度", "3隊まで"):
                 self.assertIn(word, text)
 
 

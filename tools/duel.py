@@ -22,12 +22,21 @@ from cortegis.board import SIDES, Board, dist  # noqa: E402
 from cortegis.engine import ACTION_NAME, STATE_NAME, new_battle, step  # noqa: E402
 from cortegis.orders import validate  # noqa: E402
 from cortegis.record import dump, load, load_setting, save_battle  # noqa: E402
+from cortegis.spec import rules, skill  # noqa: E402
 from cortegis.view import _told, build_view  # noqa: E402
 
 # 自軍にこれが起きたら、予定の時間を待たずに軍師へ知らせる
 ALARM = {"sighted", "first_clash", "ambush", "trap_sprung", "night_raid", "provoked", "decoy_exposed", "fire", "burned", "rout", "destroyed", "hq_breach"}
 ONCE = {"provoke", "fire"}  # 一度だけ行う命令
 MAX_HOURS = 8
+
+
+def pause(cfg, passed, kinds):
+    """予定の時間より早く軍議を開くか。council の決まりがあれば、前の命令から respite 時間は、急ぎの知らせでだけ止まる。"""
+    c = cfg.get("council")
+    if not c:
+        return bool(kinds & ALARM)
+    return bool(kinds & set(c["urgent"])) or passed >= c["respite"] and bool(kinds & (ALARM | {"crumbling"}))
 
 
 def put(path, text):
@@ -98,7 +107,7 @@ def fight(sc, cfg, seed, until, ask, done, names=None):
         hours = [r.get("hours") if type(r.get("hours")) is int else 3 for r in got.values()]
         why.append({"turn": state["turn"] + 1, **{s: {"plan": plans[s], "why": str(got[s].get("why", "")), "hours": got[s].get("hours"), "orders": got[s].get("orders", [])} for s in SIDES}})
         since = len(records)
-        for _ in range(max(1, min(MAX_HOURS, *hours))):
+        for passed in range(1, max(1, min(MAX_HOURS, *hours)) + 1):
             reply, board = {}, Board(sc, cfg).set_turn(state["turn"] + 1).load(state)
             for s in SIDES:
                 v = build_view(state, sc, cfg, s, records)
@@ -111,8 +120,8 @@ def fight(sc, cfg, seed, until, ask, done, names=None):
             state, rec = step(state, reply, sc, cfg)
             records.append(rec)
             replies.append(reply)
-            if state["result"] or state["turn"] >= until or any(
-                    e["type"] in ALARM and _told(e, s, {i for i, u in state["units"].items() if u["side"] == s}, True) for e in rec["events"] for s in SIDES):
+            heard = {e["type"] for e in rec["events"] for s in SIDES if _told(e, s, {i for i, u in state["units"].items() if u["side"] == s}, True)}
+            if state["result"] or state["turn"] >= until or pause(cfg, passed, heard):
                 break
         done({"initial": initial, "final": state, "records": records, "strategists": names or {s: "agent" for s in SIDES}}, replies, why)
         print(k, state["turn"], [e["text"] for e in rec["events"] if e["type"] in ALARM][:4], flush=True)
@@ -224,6 +233,8 @@ def tell(v, sc, cfg, side, records, held, k):
     for s, text in ((side, "敵本陣に居座って"), ("east" if side == "west" else "west", "自軍の本陣に居座られて")):
         if v["hq_hold"][s]:
             out += ["", f"【本陣】{text}{v['hq_hold'][s]}ターン。あと{cfg['hq_hold_turns'] - v['hq_hold'][s]}ターンで決着"]
+    if v.get("thin"):
+        out += ["", f"【瀬戸際】戦える自軍が{cfg['army_break']}隊以下になって{v['thin']}ターン。{cfg['army_break_turns']}ターン続くと総崩れで負ける"]
     if v["score"] and v["score"].get(side):
         sc_ = v["score"][side]
         out += ["", f"今の自軍の判定値: 残る兵{sc_['troops'] * 100:.0f}%、敵本陣への接近度{sc_['approach'] * 100:.0f}%（時間切れになった時に比べる）"]
@@ -233,63 +244,27 @@ def tell(v, sc, cfg, side, records, held, k):
 
 
 def brief(sc, cfg, side):
-    a, f = sc["armies"][side], cfg["field"]
-    p, arms = f["plots"], cfg["arms"]
-    flip = (f"敵の本陣は{tuple(sc['armies'][[s for s in SIDES if s != side][0]]['hq'])}")
-    units = "\n".join(f"- {u['id']} {u['name']}（{arms[u['arm']]['name']}、{cfg['traits'][u['trait']]['name']}）武勇{u['valor']} 統率{u['command']} 知略{u['wit']}　開始{tuple(u['pos'])}　{u['persona']}　技「{u['skill']['name']}」{u['skill']['text']}" for u in a["units"])
-    rows = "\n".join(f"{y:2} {r}" for y, r in enumerate(sc["map"]))
-    high = "\n".join(f"{y:2} {r}" for y, r in enumerate(sc["height"]))
+    """軍師用の説明書。決まりの部分は、仕様書と同じ文を設定から作る。"""
+    a, foe = sc["armies"][side], sc["armies"]["east" if side == "west" else "west"]
+    units = "\n".join(f"- {u['id']} {u['name']}（{cfg['arms'][u['arm']]['name']}、{cfg['traits'][u['trait']]['name']}）武勇{u['valor']} 統率{u['command']} 知略{u['wit']}　開始{tuple(u['pos'])}　{u['persona']}　技「{u['skill']['name']}」{skill(u, cfg)}" for u in a["units"])
+    grid = lambda rows: "\n".join(f"{y:2} {r}" for y, r in enumerate(rows))
+    used = {sc["legend"][ch] for r in sc["map"] for ch in r}
+    kinds = [k for k in cfg["terrain"] if k in used or k == "burnt" and "forest" in used]
+    marks = "　".join(f"{ch} {cfg['terrain'][k]['name']}" for ch, k in sc["legend"].items() if k in used and k != "hq")
     return f"""# {a['name']}の軍師へ
 
-{sc['name']}。{a['name']}{len(a['units'])}隊と敵{len(a['units'])}隊（1隊1000人）が戦う。本陣は{tuple(a['hq'])}、{flip}。地図は{len(sc['map'][0])}×{len(sc['map'])}マス、1マス約1km、1ターン1時間。開戦は1日目の朝{f['calendar']['start_hour']}時、最大{cfg['max_turns']}ターン。地形は180度の点対称で、条件は対等。
+{sc['name']}。{a['name']}{len(a['units'])}隊と敵{len(foe['units'])}隊（1隊1000人）が戦う。本陣は{tuple(a['hq'])}、敵の本陣は{tuple(foe['hq'])}。地図は{len(sc['map'][0])}×{len(sc['map'])}マス、1マス約1km、1ターン1時間。開戦は1日目の朝{cfg['field']['calendar']['start_hour']}時、最大{cfg['max_turns']}ターン。地形は180度の点対称で、条件は対等。
 **見えるのは自軍の部隊から見える敵だけ。** 敵の編成も位置も、見えるまで分からない。
 
-## 勝ち方
-- 敵本陣のマスに{cfg['hq_hold_turns']}ターン居座る。または、戦える敵を{cfg['army_break']}隊以下にする。
-- 時間切れなら、残る兵の割合（6割）と、敵本陣への接近度（4割）を足して比べる。接近度は「その時、戦える隊のうち敵本陣にいちばん近い一隊」だけで決まり、両本陣の距離をどれだけ詰めたかの割合（敵本陣に着けば100%）。途中で近づいていても、終わりの時に離れていれば数えない。
-
-## 動き
-- 1時間の行軍力は槍{arms["spear"]["move"]}・弓{arms["bow"]["move"]}・騎馬{arms["cavalry"]["move"]}。距離は縦横のマス数の合計で数える。入るのに要る力: 街道1、橋1、平地2、村2、森4（騎馬6）、浅瀬4、川9、険しい山9。登りは標高1ごとに+1。足りない分は次の時間に持ち越して越える。
-- 味方のいるマスでは止まれないが、続けて{f['drill']['pass']}隊までなら、列のあいだを通り抜けて向こうの空いたマスへ出られる（行軍力は通ったマスの分だけ使う）。怒って敵を追う隊は、前に味方がいると通れない。向かい合う味方どうしは入れ替われる。
-- 進んで敵に隣り合うと、そこで足が止まる。隣り合った後でも、次の時間に離れることはできる。
-- `move` と `retreat` は、ほかに道があれば、見えている敵の隣を避けて通る（狭い道しかなければ隣も通る）。見えていない敵は避けられない。
-
-## 戦い
-- 槍は騎馬に強く（1.3倍）、騎馬は弓に強く（1.35倍）、弓は槍に強い（1.25倍）。弓は2マス先まで射てる（標高{f['hill_height']}以上なら3マス）。離れて射れば反撃されない。
-- 挟み撃ち、高い側からの攻撃は強い。守備は受ける損害を減らす。森は守りに強く、川や浅瀬の中は弱い。橋や浅瀬の出口を押さえると有利。
-- 兵の割合が大きく減るか士気が10以下で壊走する。味方と離れて孤立すると士気が下がる。疲れると攻撃が最大4割弱まる。敵と離れて守備・待機・伏兵・潜伏で休むと疲れがとれ、自軍の本陣か、押さえた村の{f['calendar']['shelter_range']}マス以内で休めば、散った兵が1時間に{f['calendar']['return_per_turn']}ずつ戻る。ただし戻るのは、戦いで失った兵の{f['calendar']['return_rate'] * 10:.0f}割まで（盤面の「戻せる兵」が残り）。罠と火で失った兵は戻らない。
-
-## 目と夜
-- 昼は6マス先まで見える（標高1ごとに+1）。森・険しい山の部隊は3マス、村は4マス、伏兵中は1マスまで近づかないと見えない。尾根の向こうは見えない。
-- 夜は19時から翌4時台まで。3マスしか見えず、攻撃は弱く、行軍は疲れる。戦っていない敵へ忍び寄って攻めると夜襲（1.6倍）。
-
-## 命令
-| action | target | 内容 |
-|---|---|---|
-| attack | 敵のID | 見えている敵を攻める。見失えば最後に見た所まで追う |
-| move | [x,y] | 進む。行く手に敵がいれば戦う |
-| defend | なし | その場で守る |
-| support | 味方のID | 付き従い、助ける |
-| retreat | [x,y]（省略時は本陣） | 戦いを避けて退く |
-| wait | なし | 休む |
-| ambush | なし | 森・村・険しい山で伏せる。敵が{f['ambush_spring']}マス以内に来ると襲い、最初の一撃は{f['ambush_attack']}倍 |
-| hide | なし | ambush と同じ場所で息をひそめ、敵が近くを通っても自分からは攻めない。1マスまで近づかれなければ見つからず、射られもしない。敵をやり過ごす時に使う。歩き出すと、普通の隊と同じ距離から見える |
-| shoot | 敵のID | 弓隊だけ。その場から動かず、見えている敵を狙って射る。届かなければ届く別の敵を射る。敵を追わない（attack は追う）。守備中の弓も動かずに射るが、相手は選べず威力が2割落ちる |
-| trap | なし | 今いるマスに{f['trap_turns']}時間かけて罠を張る（1隊{f['traps_per_unit']}つまで）。敵が罠から{f['trap_radius']}マス以内に入ると兵の8%を失い足が止まる |
-| provoke | 敵のID | {p['provoke']['range']}マス以内の敵将を怒らせ、{p['provoke']['turns']}時間、自分を追わせる。知略で上回り、相手が猛進・功名の将なら効きやすい。次まで{p['provoke']['cool']}時間あく |
-| decoy | なし | {p['decoy']['turns']}時間かけて今いるマスに見せ旗を立てる。敵には自分の隊に見える。敵が{p['decoy']['expose']}マス以内に来るか、本物の姿を見られるとばれる（1隊{p['decoy']['limit']}回） |
-| fire | [x,y] | 隣（弓は2マス先まで）の森に火を放つ。知略が高いほど成功しやすい。{p['fire']['burn']}時間燃え、隣の森へ広がることがある。中の隊は敵味方とも毎時9%の兵と士気を失う（1隊{p['fire']['limit']}回） |
-
-将は性格によって、まれに命令に背く。壊走中の隊には命令できない（自分で立て直すのを待つ）。罠と見せ旗は、本陣・橋・浅瀬・川には置けない。
-
+{rules(cfg, kinds)}
 ## 命令書（JSON）
 ```json
 {{"plan": "今の作戦を一文で（120字以内）", "why": "何を読み、なぜそうするか（200字以内）", "hours": 6,
  "orders": [{{"unit": "ID", "action": "move", "target": [20, 18], "then": "ambush", "aim": "この隊の狙い（40字以内）"}}]}}
 ```
-- 書かなかった隊は前の命令を続ける。**最初の命令書には全10隊を書く。**
+- 書かなかった隊は前の命令を続ける。**最初の命令書には全{len(a['units'])}隊を書く。**
 - `then` は着いたあと、仕掛け終えたあとの行動（ambush / hide / defend / trap / decoy / wait、省略時は defend）。
-- `hours` は次に命令を出すまでの時間（1〜{MAX_HOURS}）。両軍の短いほうが使われ、大きな動きがあれば予定より早く止まる。
+- `hours` は次に命令を出すまでの時間（1〜{MAX_HOURS}）。
 
 ## 自軍の部隊
 {units}
@@ -297,14 +272,14 @@ def brief(sc, cfg, side):
 ## 地名
 {'、'.join(f"{m['name']}({m['pos'][0]},{m['pos'][1]})" for m in sc['landmarks'])}
 
-## 地図（左端は y、x は左から0。. 平地　= 街道　F 森　M 険しい山　R 川　D 浅瀬　B 橋　V 村　W 白嶺軍本陣　E 朱浜軍本陣）
+## 地図（左端は y、x は左から0。{marks}　W 白嶺軍本陣　E 朱浜軍本陣）
 ```
-{rows}
+{grid(sc["map"])}
 ```
 
 ## 標高（0〜5）
 ```
-{high}
+{grid(sc["height"])}
 ```
 """
 

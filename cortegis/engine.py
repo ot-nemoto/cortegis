@@ -26,6 +26,8 @@ def new_battle(scenario, cfg, seed):
         state.update(traps=[], known={s: {} for s in SIDES})
         if cfg["field"].get("plots"):
             state.update(decoys=[], fires=[], burnt=[])
+    if cfg.get("army_break_turns"):
+        state["thin"] = {s: 0 for s in SIDES}  # 戦える隊が足りない時間が、何ターン続いているか
     return state
 
 
@@ -46,6 +48,7 @@ class _Turn:
         self.turn = state["turn"]
         self.rng = random.Random(f"{state['seed']}:{self.turn}")
         self.units = state["units"]
+        self.scorched = set()  # このターンに火で焼かれた隊。同じターンに二度は焼かれない
         self.events, self.clashes, self.results = [], [], []
         self.moved = {i: 0 for i in self.units}
         self.field = self.board.field
@@ -196,8 +199,19 @@ class _Turn:
                 self.s["fires"].append({"pos": list(p), "left": c["burn"], "by": uid})
                 self.board.load(self.s)
                 self.ev("fire", f"{u['name']}隊が{place}に火を放った", unit=uid, place=place, pos=list(p))
+                caught = next((v for v in self.units.values() if alive(v) and pos(v) == p), None)
+                if c.get("sudden") and caught:  # 火がついた時に中にいた隊は、逃げる前に焼かれる
+                    self.scorch(caught, uid)
             else:
                 self.ev("fire_failed", f"{u['name']}隊が{place}に火を放とうとしたが、燃え広がらなかった", unit=uid, place=place)
+
+    def scorch(self, u, by):
+        c, place = self.plots["fire"], self.board.place(pos(u))
+        self.scorched.add(u["id"])
+        lost = int(u["troops"] * c["loss"])
+        u["troops"] -= lost
+        self.shift(u, c["morale"])
+        self.ev("burned", f"{u['name']}隊が{place}で火に巻かれ、{lost}を失った", unit=u["id"], by=by, loss=lost, place=place)
 
     def burning(self):
         """燃えている森にいる隊は、敵味方を問わず焼かれる。火は隣の森へ燃え移ることがある。"""
@@ -206,11 +220,8 @@ class _Turn:
         for f in self.s["fires"]:
             p = tuple(f["pos"])
             u = at.get(p)
-            if u and u["troops"]:
-                lost = int(u["troops"] * c["loss"])
-                u["troops"] -= lost
-                self.shift(u, c["morale"])
-                self.ev("burned", f"{u['name']}隊が{self.board.place(p)}で火に巻かれ、{lost}を失った", unit=u["id"], by=f["by"], loss=lost, place=self.board.place(p))
+            if u and u["troops"] and u["id"] not in self.scorched:
+                self.scorch(u, f["by"])
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 q = (p[0] + dx, p[1] + dy)
                 if self.board.inside(q) and self.board.terrain(q) == "forest" and q not in self.board.fires and q not in fresh and self.rng.random() < c["spread"]:
@@ -242,7 +253,8 @@ class _Turn:
             if u["decoy_work"] >= c["turns"]:
                 u["decoy_work"], u["decoy_made"] = 0, u.get("decoy_made", 0) + 1
                 self.s["decoys"] = [d for d in self.s["decoys"] if d["by"] != uid]  # 一人が立てておけるのは一つだけ
-                self.s["decoys"].append({"pos": list(u["pos"]), "side": u["side"], "by": uid, "troops": u["troops"], "turn": self.turn, "seen": False})
+                self.s["decoys"].append({"pos": list(u["pos"]), "side": u["side"], "by": uid, "troops": u["troops"], "turn": self.turn, "seen": False,
+                                         **({"morale": u["morale"], "initial": u["initial"]} if c.get("lively") else {})})
                 place = self.board.place(pos(u))
                 self.ev("decoy_set", f"{u['name']}隊が{place}に見せ旗を立て、大軍がいるように装った", unit=uid, side=u["side"], place=place)
 
@@ -926,13 +938,14 @@ class _Turn:
         self.waver_check()
 
     def score(self):
-        """接近度（最も近い隊が開戦時の距離をどれだけ詰めたか）と残存兵力の割合。時間切れの判定に使う。"""
+        """接近度（敵本陣に近い隊が、両本陣の距離をどれだけ詰めたか）と残存兵力の割合。時間切れの判定に使う。"""
         out, j = {}, self.cfg["judge"]
         full = dist(self.board.hq["west"], self.board.hq["east"])
         for side in SIDES:
             mine = [u for u in self.units.values() if u["side"] == side]
-            near = min((dist(pos(u), self.board.hq[foe(side)]) for u in mine if active(u)), default=full)
-            approach = max(0.0, 1 - near / full)
+            n = j.get("nearest", 1)  # 近い順に何隊の平均をとるか。足りない分は、少しも近づいていないと数える
+            near = sorted(dist(pos(u), self.board.hq[foe(side)]) for u in mine if active(u))[:n]
+            approach = sum(max(0.0, 1 - d / full) for d in near) / n
             troops = sum(u["troops"] for u in mine) / sum(u["initial"] for u in mine)
             out[side] = {"approach": round(approach, 3), "troops": round(troops, 3), "active": sum(active(u) for u in mine),
                          "total": round(j["weight_approach"] * approach + j["weight_troops"] * troops, 3)}
@@ -943,6 +956,18 @@ class _Turn:
         captured = [x for x in SIDES if self.s["hq_hold"][x] >= self.cfg["hq_hold_turns"]]
         rest = self.cfg.get("army_break", 0)  # 戦える部隊がこの数まで減ると総崩れになる
         broken = [x for x in SIDES if s[x]["active"] <= rest]
+        need = self.cfg.get("army_break_turns")
+        if need:  # しばらく持ちこたえる間に立て直せば、総崩れを免れる
+            thin = self.s["thin"]
+            for x in SIDES:
+                if x in broken:
+                    thin[x] += 1
+                    if thin[x] == 1 and s[x]["active"]:
+                        self.ev("crumbling", f"{names[x]}は戦える部隊が{s[x]['active']}隊に減り、総崩れの瀬戸際に立った。あと{need - 1}ターンのうちに{rest + 1}隊まで立て直せなければ崩れる", side=x)
+                elif thin[x]:
+                    thin[x] = 0
+                    self.ev("recovered", f"{names[x]}は戦える部隊が{s[x]['active']}隊に戻り、総崩れの瀬戸際を脱した", side=x)
+            broken = [x for x in broken if thin[x] >= need or not s[x]["active"]]
         winner = how = None
         if captured:
             how = "hq_captured"
