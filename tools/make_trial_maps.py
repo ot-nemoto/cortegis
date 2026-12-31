@@ -1,6 +1,6 @@
 """軍師の腕試しに使う小さな戦場を三つ作る: python3 tools/make_trial_maps.py [--write]
 
-どれも31×19マスで、180度の点対称。36時間で決着が見えるよう、両軍を初めから近くに置く。
+どれも31×19マスで、180度の点対称。60時間で決着が見えるよう、両軍を初めから近くに置く。
   sewatari 川と橋（渡れる所が少ない） / miyama 森と山（見通しが悪く高低差がある） / hirono 平原と村（開けている）
 """
 import json
@@ -113,7 +113,7 @@ def main():
     for name, (title, text) in TITLE.items():
         rows, high, marks = make(name)
         assert [r[::-1].translate(str.maketrans("WE", "EW")) for r in rows[::-1]] == rows and [r[::-1] for r in high[::-1]] == high, name
-        sc = {"id": f"trial_{name}", "name": title, "place": title[:2], "description": text + "36時間の腕試し。地形は180度の点対称。",
+        sc = {"id": f"trial_{name}", "name": title, "place": title[:2], "description": text + "60時間の腕試し。地形は180度の点対称。",
               "legend": base["legend"], "landmarks": marks, "map": rows, "height": high,
               "balance": ["rules_v1.json", "balance_trial.json"], "armies": json.loads(json.dumps(base["armies"]))}
         for s in ("west", "east"):
