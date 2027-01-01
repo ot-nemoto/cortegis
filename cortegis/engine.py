@@ -479,7 +479,11 @@ class _Turn:
         known = self.seen0[u["side"]]
         enemies = {p for p, v in occ.items() if v["side"] != u["side"] and (v["id"] in known or dist(p, here) <= 1)}
         allies = {p for p, v in occ.items() if v["side"] == u["side"] and p != here}
-        step_to = lambda goal, extra=(): self.board.next_step(here, goal, enemies | set(extra), allies, u["side"] == "east", u["arm"])
+        detour = self.drill.get("detour", 0) if self.drill and u["id"] not in self.angry and self.reach(u) == 1 else 0  # 第3版から。怒って追う隊は、前の味方が止める
+
+        def step_to(goal):
+            held = allies & self.board.beside([goal]) if detour else ()
+            return self.board.next_step(here, goal, enemies, allies, u["side"] == "east", u["arm"], (), held, detour)
         if self.board.fires:  # 火の中へは踏み込まない
             enemies |= {p for p in self.board.fires if p != here}
         home = self.board.hq[u["side"]]

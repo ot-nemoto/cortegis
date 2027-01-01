@@ -151,13 +151,15 @@ python3 tools/battle.py battles/yatsudani-duel-4 --scenario config/scenario_yats
 
 （第3版で終わりにした取り組み）戦で得たノウハウを版を重ねて育て、効き目を小さな戦場で測る仕組みは `knowhow/README.md` にある。`tools/learn.py` が記録からノウハウを書かせ、`tools/trial.py` が二つの版を東西を入れ替えて6戦させる。戦場は `tools/make_trial_maps.py` で作る。どちらの道具も、隔離した `claude -p` を起動する。
 
-五戦目からは、ルール第2版を使う（`config/scenario_yatsudani_free.json`。決まりは `docs/rules_v2.md`）。第1版との違いは、開戦前に軍師が各隊の置き場所を選ぶことだけ。本陣から8マス以内で、5時間の行軍で着けるマスから選ぶ（川・浅瀬・橋・険しい山は除く）。街道沿いは遠くまで、森や坂の先は近くまで置ける。範囲は `config/rules_v2.json` で変えられる。選んだ場所と狙いは `deploy.json` に残る。
+五戦目は、ルール第2版で戦った（`config/scenario_yatsudani_free.json`。決まりは `docs/rules_v2.md`）。第1版との違いは、開戦前に軍師が各隊の置き場所を選ぶことだけ。本陣から8マス以内で、5時間の行軍で着けるマスから選ぶ（川・浅瀬・橋・険しい山は除く）。街道沿いは遠くまで、森や坂の先は近くまで置ける。範囲は `config/rules_v2.json` で変えられる。選んだ場所と狙いは `deploy.json` に残る。
 
 ```bash
-python3 tools/battle.py battles/yatsudani-duel-5 --west 堅守 --east 奇策
+python3 tools/battle.py battles/yatsudani-duel-5 --scenario config/scenario_yatsudani_free.json --west 堅守 --east 奇策
 ```
 
 その五戦目の記録は `battles/yatsudani-duel-5`（[戦況報告](battles/yatsudani-duel-5/report.md)は15回分）、画面は `mockups/yatsudani-duel-5.html`。最後の2時間、深見静馬が空いた隣マスへ回らず、味方のいるマスを選んで動けなかった。攻めの命令の道選びの弱点で、同じ局面から深見が回れた場合は本陣が守られる。記録の勝敗はそのままにしている。
+
+六戦目からは、ルール第3版を使う（`config/scenario_yatsudani_v3.json`、決まりは `docs/rules_v3.md`。道具の既定）。第2版との違いは、`attack` と `support` で敵へ向かう槍と騎馬が、敵と組み合っている味方を避けて空いた脇へ回ることだけ。
 
 `--west`、`--east` は軍師の流儀（`config/styles.json`）。何を重んじるかを2〜3文で、その軍の軍師にだけ渡す。付けなければ仕様だけになる。
 

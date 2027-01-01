@@ -1,6 +1,6 @@
 """隔離した二人の軍師に、仕様だけを渡して合戦を一つ戦わせる。
 
-  python3 tools/battle.py <保存先> [--scenario config/scenario_yatsudani_free.json] [--west 堅守] [--east 奇策]
+  python3 tools/battle.py <保存先> [--scenario config/scenario_yatsudani_v3.json] [--west 堅守] [--east 奇策]
 
 流儀（config/styles.json）を付けると、その軍の軍師の説明書にだけ書き足す。相手の流儀は知らせない。
 
@@ -141,7 +141,7 @@ def play(sc, cfg, save, make=trial.Agent, styles=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("save"), p.add_argument("--scenario", default="config/scenario_yatsudani_free.json")
+    p.add_argument("save"), p.add_argument("--scenario", default="config/scenario_yatsudani_v3.json")
     for s in SIDES:
         p.add_argument(f"--{s}", choices=list(load(STYLES)), help="軍師の流儀")
     o = p.parse_args()

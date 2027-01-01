@@ -166,10 +166,11 @@ class Board:
     def _west_bank(self, p):
         return not any(self.terrain((x, p[1])) in ("river", "bridge", "ford") for x in range(0, p[0]))
 
-    def next_step(self, start, goal, blocked, slow, flip=False, arm=None, wary=()):
+    def next_step(self, start, goal, blocked, slow, flip=False, arm=None, wary=(), held=(), detour=0):
         """start から goal への最短路の次の一歩。goal 自体は塞がっていても目指せる。
 
         wary は敵のそばのマス。ほかに道があれば避ける。
+        held は味方が敵と組み合っていて空かないマス。detour の重さをかけて、脇へ回る道を選ばせる。
         flip は同点時の選び方を点対称にするためのもの（東軍で True）。
         """
         if start == goal:
@@ -188,7 +189,7 @@ class Board:
                 limit = f  # 同じ重さの道をすべて調べ終えてから止める（選び方を東西で対称にするため）
                 continue
             crowd = self.field.get("slow_cost", 3) if p in slow else 0
-            crowd += fear if p in wary else 0
+            crowd += (fear if p in wary else 0) + (detour if p in held else 0)
             for dx, dy in DIRS:
                 q = (p[0] + dx, p[1] + dy)
                 if not self.inside(q) or (q in blocked and q != start):
@@ -205,5 +206,5 @@ class Board:
             if q in best and (q == goal or q not in blocked):
                 tie = (-q[0], -q[1]) if flip else q
                 options.append((best[q] + (self.enter_cost(start, q, arm) if self.heights else self.cost(q))
-                                + (self.field.get("slow_cost", 3) if q in slow else 0) + (fear if q in wary else 0), dist(q, goal), tie, q))
+                                + (self.field.get("slow_cost", 3) if q in slow else 0) + (fear if q in wary else 0) + (detour if q in held else 0), dist(q, goal), tie, q))
         return min(options)[3] if options else None

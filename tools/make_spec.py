@@ -1,4 +1,4 @@
-"""設定から、仕様書 docs/rules.md（第1版）、docs/rules_v2.md（第2版）と作戦の手引き mockups/tactics.html を作る。
+"""設定から、仕様書 docs/rules.md（第1版）、docs/rules_v2.md（第2版）、docs/rules_v3.md（第3版）と作戦の手引き mockups/tactics.html を作る。
 
   python3 tools/make_spec.py          作り直す
   python3 tools/make_spec.py --check  設定と食い違っていないかだけ調べる
@@ -21,8 +21,9 @@ def build():
     cfgs = [load_setting(ROOT / "config/balance.json", ROOT / f"config/scenario_{f}.json") for f in FIELDS]
     cfg = cfgs[0][0]
     out = {ROOT / "docs/rules.md": book(cfg, [(sc, c) for c, sc in cfgs])}
-    new, sc = load_setting(ROOT / "config/balance.json", ROOT / "config/scenario_yatsudani_free.json")
-    out[ROOT / "docs/rules_v2.md"] = book(new, [(sc, new)], "`config/rules_v1.json` と `config/rules_v2.json`")
+    for n, name in ((2, "free"), (3, "v3")):
+        new, sc = load_setting(ROOT / "config/balance.json", ROOT / f"config/scenario_yatsudani_{name}.json")
+        out[ROOT / f"docs/rules_v{n}.md"] = book(new, [(sc, new)], " と ".join(f"`config/rules_v{i}.json`" for i in range(1, n + 1)))
     page = ROOT / "mockups/tactics.src.html"
     if page.exists():
         out[ROOT / "mockups/tactics.html"] = fill(page.read_text(encoding="utf-8"), cfg)
