@@ -1,12 +1,14 @@
 """ルール第1版の決まり（総崩れの猶予、接近度、見せ旗、火計、軍議）と、仕様書が設定とずれていないことの検査。"""
 import copy
+import json
 import sys
 import unittest
 from pathlib import Path
 
 from cortegis.board import dist, merge
 from cortegis.engine import new_battle, step
-from cortegis.record import load_setting
+from cortegis.record import load, load_battle, load_setting
+from cortegis.runner import replay
 from cortegis.spec import book
 from cortegis.view import build_view
 
@@ -142,6 +144,19 @@ class Spec(unittest.TestCase):
             if book(c, [(SC, c)]) == before:
                 silent.add(path)
         self.assertEqual(silent, SILENT)
+
+
+class Frozen(unittest.TestCase):
+    """ルール第1版は凍結した。落ちたら第1版を直さず、rules_v2.json を作って版を上げる。"""
+    def test_numbers_and_engine_have_not_moved(self):
+        for field in ("sewatari", "miyama"):
+            folder = ROOT / f"trials/rules-v1-check/{field}-60h"
+            old = load_battle(folder)
+            cfg, sc = load_setting(ROOT / "config/balance.json", ROOT / f"config/scenario_trial_{field}.json")
+            self.assertEqual(old["config"], json.loads(json.dumps(cfg)))
+            self.assertEqual({k: old["scenario"][k] for k in ("map", "height", "armies")}, {k: sc[k] for k in ("map", "height", "armies")})
+            new = json.loads(json.dumps(replay(old["scenario"], old["config"], old["seed"], load(folder / "replies.json"))))
+            self.assertTrue(new["records"] == old["records"] and new["final"] == old["final"], f"{field} の戦を再現できない")
 
 
 if __name__ == "__main__":
