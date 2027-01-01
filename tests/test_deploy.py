@@ -82,7 +82,7 @@ class Battle(unittest.TestCase):
                 f, cfg = Path(t) / "a", merge(CFG, {"max_turns": 12})
                 test_battle.Fake.left = 5
                 with self.assertRaises(battle.trial.Limit):
-                    battle.play(SC, cfg, f, test_battle.Fake)
+                    battle.play(SC, cfg, f, test_battle.Fake, {"west": "堅守", "east": "奇策"})
                 test_battle.Fake.left = 10**9
                 battle.play(SC, cfg, f, test_battle.Fake)
                 b = load_battle(f)
@@ -93,6 +93,9 @@ class Battle(unittest.TestCase):
         self.assertEqual(sum("置き場所を決める" in x for x in seen), 2)
         again = [x for x in seen if "これまでの自軍の記録" in x]
         self.assertTrue(again)
+        for x in (y for y in seen if "の軍師へ" in y):  # 続きから始めた時も、自分の流儀だけが渡る
+            own, other = ("堅守", "奇策") if "白嶺軍の軍師へ" in x else ("奇策", "堅守")
+            self.assertTrue(f"あなたの流儀: {own}" in x and other not in x)
         for x in again:
             own, other = ("west", "east") if "白嶺軍の軍師へ" in x else ("east", "west")
             self.assertTrue(f"{own}の布陣" in x and f"{other}の布陣" not in x)

@@ -154,8 +154,10 @@ python3 tools/battle.py battles/yatsudani-duel-4 --scenario config/scenario_yats
 五戦目からは、ルール第2版を使う（`config/scenario_yatsudani_free.json`。決まりは `docs/rules_v2.md`）。第1版との違いは、開戦前に軍師が各隊の置き場所を選ぶことだけ。本陣から8マス以内で、5時間の行軍で着けるマスから選ぶ（川・浅瀬・橋・険しい山は除く）。街道沿いは遠くまで、森や坂の先は近くまで置ける。範囲は `config/rules_v2.json` で変えられる。選んだ場所と狙いは `deploy.json` に残る。
 
 ```bash
-python3 tools/battle.py battles/yatsudani-duel-5
+python3 tools/battle.py battles/yatsudani-duel-5 --west 堅守 --east 奇策
 ```
+
+`--west`、`--east` は軍師の流儀（`config/styles.json`）。何を重んじるかを2〜3文で、その軍の軍師にだけ渡す。付けなければ仕様だけになる。
 
 作戦の一覧と効果の数値は `mockups/tactics.html`（作戦の手引き。損害の計算と、挑発の確率の早見表つき）。
 

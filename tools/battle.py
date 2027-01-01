@@ -1,6 +1,8 @@
 """隔離した二人の軍師に、仕様だけを渡して合戦を一つ戦わせる。
 
-  python3 tools/battle.py <保存先> [--scenario config/scenario_yatsudani_free.json]
+  python3 tools/battle.py <保存先> [--scenario config/scenario_yatsudani_free.json] [--west 堅守] [--east 奇策]
+
+流儀（config/styles.json）を付けると、その軍の軍師の説明書にだけ書き足す。相手の流儀は知らせない。
 
 途中で止まっても、同じ命令で続きから始められる。それまでの命令書で同じ所まで進め直し、軍師には自軍の戦の記録を渡す。
 長い戦では、一定の回数ごとに軍師の会話を新しくする。引き継ぐのは、その軍に知らされた出来事と、自分の作戦だけ。
@@ -24,6 +26,7 @@ from cortegis.board import SIDES, Board  # noqa: E402
 from cortegis.deploy import place, request  # noqa: E402
 from cortegis.record import dump, load, load_setting  # noqa: E402
 
+STYLES = ROOT / "config/styles.json"
 RENEW = 20  # 何回の命令ごとに会話を新しくするか
 
 
@@ -41,12 +44,15 @@ def memory(past):
     return "\n".join(out)
 
 
-def play(sc, cfg, save, make=trial.Agent):
+def play(sc, cfg, save, make=trial.Agent, styles=None):
     save = Path(save)
     plan = save / "plan.json"
-    seed = load(plan)["seed"] if plan.exists() else secrets.randbelow(10**6)
+    old = load(plan) if plan.exists() else {}
+    seed = old["seed"] if old else secrets.randbelow(10**6)
+    styles = old.get("styles", {}) if old else {s: n for s, n in (styles or {}).items() if n}  # 続きは、始めた時の流儀のまま
+    creed = {s: f"\n## あなたの流儀: {n}\n{load(STYLES)[n]}\n勝利を目指しつつ、判断に迷う所ではこの流儀に従う。\n" for s, n in styles.items()}
     save.mkdir(parents=True, exist_ok=True)
-    dump(plan, {"scenario": sc["id"], "rules": cfg["rules"], "seed": seed, "brief": "仕様のみ"})
+    dump(plan, {"scenario": sc["id"], "rules": cfg["rules"], "seed": seed, "brief": "仕様と流儀" if styles else "仕様のみ", "styles": styles})
     done = load(save / "councils.json") if (save / "councils.json").exists() else []
     spent = Counter(load(save / "tokens.json")) if (save / "tokens.json").exists() else Counter()
     logs, who, past = {s: [] for s in SIDES}, {}, {s: [] for s in SIDES}
@@ -65,7 +71,7 @@ def play(sc, cfg, save, make=trial.Agent):
             if s in who:
                 who[s].close()
             who[s] = make(logs[s])
-            text = duel.brief(sc, cfg, s) + trial.ASK + "\n---\n\n" + (memory(past[s]) + "\n---\n\n" if past[s] else "") + text
+            text = duel.brief(sc, cfg, s) + creed.get(s, "") + trial.ASK + "\n---\n\n" + (memory(past[s]) + "\n---\n\n" if past[s] else "") + text
         r = speak(s, text + "\n\n命令書を返すこと。")
         if r and "ask" in r and "orders" not in r:
             now, out = duel.now(view), []
@@ -85,7 +91,7 @@ def play(sc, cfg, save, make=trial.Agent):
     def camp(s):
         """開戦前の布陣を軍師に選ばせる。書き直しは一度だけ。"""
         who[s] = make(logs[s])
-        r = speak(s, duel.brief(sc, cfg, s) + trial.ASK + "\n---\n\n" + request(sc, cfg, s)) or {}
+        r = speak(s, duel.brief(sc, cfg, s) + creed.get(s, "") + trial.ASK + "\n---\n\n" + request(sc, cfg, s)) or {}
         bad = place(sc, cfg, s, r.get("place"))[1]
         if bad:
             r = speak(s, "布陣に不備がある。直した全隊の布陣を、同じ形で返すこと（次は不備のある隊だけ仮の場所になる）\n" + "\n".join(bad)) or r
@@ -136,11 +142,13 @@ def play(sc, cfg, save, make=trial.Agent):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("save"), p.add_argument("--scenario", default="config/scenario_yatsudani_free.json")
+    for s in SIDES:
+        p.add_argument(f"--{s}", choices=list(load(STYLES)), help="軍師の流儀")
     o = p.parse_args()
     cfg, sc = load_setting(ROOT / "config/balance.json", ROOT / o.scenario)
     for tries in range(1, 6):
         try:
-            print("結果", json.dumps(play(sc, cfg, o.save)["result"], ensure_ascii=False))
+            print("結果", json.dumps(play(sc, cfg, o.save, styles={s: getattr(o, s) for s in SIDES})["result"], ensure_ascii=False))
             break
         except trial.Limit as err:
             sys.exit(f"上限で止まった。同じ命令で続きから始められる: {err}")
