@@ -1,6 +1,6 @@
 """隔離した二人の軍師に、仕様だけを渡して合戦を一つ戦わせる。
 
-  python3 tools/battle.py <保存先> [--scenario config/scenario_yatsudani_duel.json]
+  python3 tools/battle.py <保存先> [--scenario config/scenario_yatsudani_free.json]
 
 途中で止まっても、同じ命令で続きから始められる。それまでの命令書で同じ所まで進め直し、軍師には自軍の戦の記録を渡す。
 長い戦では、一定の回数ごとに軍師の会話を新しくする。引き継ぐのは、その軍に知らされた出来事と、自分の作戦だけ。
@@ -21,6 +21,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import duel  # noqa: E402
 import trial  # noqa: E402
 from cortegis.board import SIDES, Board  # noqa: E402
+from cortegis.deploy import place, request  # noqa: E402
 from cortegis.record import dump, load, load_setting  # noqa: E402
 
 RENEW = 20  # 何回の命令ごとに会話を新しくするか
@@ -60,7 +61,7 @@ def play(sc, cfg, save, make=trial.Agent):
                 spent.update(Counter(who[s].tokens) - before)
 
     def turn(s, k, text, flaws, view):
-        if s not in who or (k - 1) % RENEW == 0:
+        if s not in who or k > 1 and (k - 1) % RENEW == 0:
             if s in who:
                 who[s].close()
             who[s] = make(logs[s])
@@ -81,6 +82,15 @@ def play(sc, cfg, save, make=trial.Agent):
             bad = flaws(s, r)
         return {} if bad and "形式" in bad[0] else r
 
+    def camp(s):
+        """開戦前の布陣を軍師に選ばせる。書き直しは一度だけ。"""
+        who[s] = make(logs[s])
+        r = speak(s, duel.brief(sc, cfg, s) + trial.ASK + "\n---\n\n" + request(sc, cfg, s)) or {}
+        bad = place(sc, cfg, s, r.get("place"))[1]
+        if bad:
+            r = speak(s, "布陣に不備がある。直した全隊の布陣を、同じ形で返すこと（次は不備のある隊だけ仮の場所になる）\n" + "\n".join(bad)) or r
+        return {"plan": str(r.get("plan", "")), "why": str(r.get("why", "")), "place": r.get("place")}
+
     def ask(k, texts, flaws, views):
         if k <= len(done):
             got = {s: done[k - 1][s] for s in SIDES}
@@ -100,6 +110,17 @@ def play(sc, cfg, save, make=trial.Agent):
             store(battle, replies, why)
             dump(save / "tokens.json", dict(spent))
     try:
+        if "deploy" in cfg:
+            spot = save / "deploy.json"
+            if not spot.exists():
+                with ThreadPoolExecutor(2) as ex:
+                    wait = {s: ex.submit(camp, s) for s in SIDES}
+                    dump(spot, {s: wait[s].result() for s in SIDES})
+                dump(save / "tokens.json", dict(spent))
+            for s, r in load(spot).items():
+                sc, _ = place(sc, cfg, s, r["place"])
+                past[s].append({"when": "開戦前の布陣", "told": "", "plan": r["plan"], "why": r["why"]})
+            store = duel.keep(save, sc, cfg)
         state, _, _ = duel.fight(sc, cfg, seed, cfg["max_turns"], ask, after)
     finally:
         for a in who.values():
@@ -114,7 +135,7 @@ def play(sc, cfg, save, make=trial.Agent):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("save"), p.add_argument("--scenario", default="config/scenario_yatsudani_duel.json")
+    p.add_argument("save"), p.add_argument("--scenario", default="config/scenario_yatsudani_free.json")
     o = p.parse_args()
     cfg, sc = load_setting(ROOT / "config/balance.json", ROOT / o.scenario)
     for tries in range(1, 6):

@@ -13,6 +13,7 @@ from cortegis.record import clock_name, load, load_battle, turn_name  # noqa: E4
 from cortegis.report import read_narration  # noqa: E402
 
 from cortegis.board import SIDES, Board  # noqa: E402
+from cortegis.deploy import zone  # noqa: E402
 from cortegis.view import _told  # noqa: E402
 
 site = Path(sys.argv[3]) if sys.argv[2:3] == ["--site"] else None
@@ -68,6 +69,10 @@ def star(words, r):
 
 first = snap(units)
 turns = [{"name": "開戦前", "title": "両軍、川を挟む", "text": text["序"], "ev": [], "fight": [], "after": first, **field(first)}]
+if "deploy" in cfg:  # 布陣を選べる合戦では、開戦前に、置けた範囲と軍師の狙いを見せる
+    turns[0]["zone"] = {s: sorted({p for a in cfg["arms"] for p in zone(sc, cfg, s, a)}) for s in SIDES}
+    if (folder / "deploy.json").exists():
+        turns[0]["plans"] = {s: f"{d['plan']}\n\n軍師の読み　{d['why']}" for s, d in load(folder / "deploy.json").items()}
 for r in b["records"]:
     top = [e for i in r["highlights"] for e in r["events"] if e["id"] == i]
     if not told or sparse:  # 本文がない合戦では、出来事を多めに見せる
@@ -85,6 +90,8 @@ data = {"sparse": sparse, "live": {**b["live"], "over": bool(b["result"])} if b.
     **{k: u[k] for k in ("name", "kana", "glyph", "side", "arm", "initial", "persona")}, "armname": cfg["arms"][u["arm"]]["name"],
     "trait": cfg["traits"][u["trait"]]["name"], "skill": u["skill"]["name"], "skilltext": u["skill"]["text"]} for i, u in units.items()}}
 extra = "大きく動いた時刻に戦況報告があります。「次の報告へ」で続きを読めます。" if sparse else "" if told else "戦況報告の本文はまだなく、両軍の策と記録の出来事をそのまま出しています。×印の丸は罠です。" + ("1ターンは1時間です。" if cfg.get("field", {}).get("calendar") else "")
+if "deploy" in cfg:
+    extra += f"開戦前の地図の白と朱の線は、各軍が隊を置けた範囲です（本陣から最大{cfg['deploy']['radius']}マス、1マスは約1km）。"
 page = (HERE / "template.html").read_text("utf-8")
 for k, v in {"/*DIORAMA*/": (HERE / "diorama.js").read_text("utf-8") if board.field else "", "/*DATA*/": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"), "/*NAME*/": sc["name"] + ("（AI軍師の対決）" if councils else ""), "/*SEED*/": str(b["seed"]), "/*EXTRA*/": extra}.items():
     page = page.replace(k, v)

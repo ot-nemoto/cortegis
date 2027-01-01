@@ -144,12 +144,18 @@ python3 tools/duel.py host /tmp/duel --until 150 --save battles/yatsudani-duel-1
 四戦目からは、ルール第1版で、仕様だけを渡した隔離した軍師に戦わせる。途中で止まっても、同じ命令で続きから始められる。
 
 ```bash
-python3 tools/battle.py battles/yatsudani-duel-4
+python3 tools/battle.py battles/yatsudani-duel-4 --scenario config/scenario_yatsudani_duel.json
 ```
 
 その四戦目の記録は `battles/yatsudani-duel-4`（[戦況報告](battles/yatsudani-duel-4/report.md)は19回分）、画面は `mockups/yatsudani-duel-4.html`。
 
 （第3版で終わりにした取り組み）戦で得たノウハウを版を重ねて育て、効き目を小さな戦場で測る仕組みは `knowhow/README.md` にある。`tools/learn.py` が記録からノウハウを書かせ、`tools/trial.py` が二つの版を東西を入れ替えて6戦させる。戦場は `tools/make_trial_maps.py` で作る。どちらの道具も、隔離した `claude -p` を起動する。
+
+五戦目からは、ルール第2版を使う（`config/scenario_yatsudani_free.json`。決まりは `docs/rules_v2.md`）。第1版との違いは、開戦前に軍師が各隊の置き場所を選ぶことだけ。本陣から8マス以内で、5時間の行軍で着けるマスから選ぶ（川・浅瀬・橋・険しい山は除く）。街道沿いは遠くまで、森や坂の先は近くまで置ける。範囲は `config/rules_v2.json` で変えられる。選んだ場所と狙いは `deploy.json` に残る。
+
+```bash
+python3 tools/battle.py battles/yatsudani-duel-5
+```
 
 作戦の一覧と効果の数値は `mockups/tactics.html`（作戦の手引き。損害の計算と、挑発の確率の早見表つき）。
 

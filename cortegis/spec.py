@@ -85,7 +85,13 @@ def rules(cfg, kinds=None):
     council = cfg.get("council")
     stop = (f"前の命令から{council['respite']}時間たてば、敵の発見、奇襲、挑発、壊走などの大きな動きで、予定より早く止まる。本陣に踏み込まれた時、夜襲、総崩れの瀬戸際では、すぐに止まる"
             if council else "大きな動きがあれば予定より早く止まる")
-    return f"""## 勝ち方
+    dep = cfg.get("deploy")
+    camp = f"""## 開戦前の布陣
+両軍の軍師が、開戦の前に自軍の各隊の置き場所を選ぶ。選べるのは、本陣から縦横の合計で{dep['radius']}マス以内で、しかも本陣から{dep['hours']}時間の行軍で着けるマス。だから街道沿いは遠くまで、森や坂の先は近くまで置ける。騎馬は槍や弓より広く置ける。
+{'・'.join(cfg['terrain'][t]['name'] for t in dep['forbidden'])}には置けない。1マスに1隊。敵の布陣は、見えるまで分からない。
+
+""" if dep else ""
+    return f"""{camp}## 勝ち方
 次の三つ。上から順に調べる。
 1. **本陣制圧**: 戦える隊が、敵本陣のマスに{cfg['hq_hold_turns']}時間続けて居座る。踏み込んだ時、守る側の全隊の士気が{-m['hq_entered']}下がる。
 2. **総崩れ**: 戦える敵を{rest}隊以下にし、{f'それが{need}時間続く。間に{rest + 1}隊まで立て直せば免れる。1隊も残らなければ、すぐに負け' if need > 1 else 'た時'}。壊走中の隊は、戦える隊に数えない。
@@ -187,7 +193,7 @@ def rules(cfg, kinds=None):
 """
 
 
-def book(cfg, scenarios):
+def book(cfg, scenarios, source="`config/rules_v1.json`"):
     """仕様書の全文。scenarios は [(戦場の名, 設定, 大きさ)]。"""
     fields = "\n".join(f"| {sc['name']} | {len(sc['map'][0])}×{len(sc['map'])} | {len(sc['armies']['west']['units'])}隊ずつ | {x['max_turns']}時間 | 朝{x['field']['calendar']['start_hour']}時 |" for sc, x in scenarios)
     skills, seen = [], set()
@@ -199,7 +205,7 @@ def book(cfg, scenarios):
                     skills.append(f"| {u['name']} | {x['arms'][u['arm']]['name']} | {x['traits'][u['trait']]['name']} | {u['valor']}・{u['command']}・{u['wit']} | {u['skill']['name']}: {skill(u, x)} |")
     return f"""# 合戦の決まり（{cfg['rules']}）
 
-この文書は `config/rules_v1.json` から `python3 tools/make_spec.py` で作っている。手で直さず、設定を直して作り直す。
+この文書は {source} から `python3 tools/make_spec.py` で作っている。手で直さず、設定を直して作り直す。
 1ターンは1時間、1マスは約1km。1隊は1000人。
 
 | 戦場 | 広さ | 隊 | 長さ | 開戦 |
